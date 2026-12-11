@@ -1,1 +1,14 @@
-<p>admin-layout works!</p>
+@if (auth.currentUser(); as user) {
+  <header class="admin-header">
+    <div class="admin-user">
+      <span class="admin-user__name">{{ user.name }}</span>
+      <span class="admin-user__role">{{ user.role }}</span>
+    </div>
+
+    <button type="button" (click)="logout()">Cerrar sesión</button>
+  </header>
+}
+
+<main class="admin-content">
+  <router-outlet />
+</main>

@@ -1,1 +1,79 @@
-<p>login-page works!</p>
+<main class="login-container">
+  <section class="login-card" aria-labelledby="login-title">
+    <!-- Franja superior con los acentos de sabor de La Rosinelda -->
+    <div class="flavor-ribbon" aria-hidden="true">
+      <span class="ribbon-red"></span>
+      <span class="ribbon-yellow"></span>
+      <span class="ribbon-sky"></span>
+    </div>
+
+    <div class="card-body">
+      <!-- Cabecera de marca -->
+      <header class="login-header">
+        <div class="brand-badge">
+          <span class="brand-tag">HELADERÍA ARTESANAL</span>
+          <!-- Reemplaza el h1 por <img> si ya tienes el archivo oficial del logo -->
+          <h1 id="login-title" class="brand-name">La Rosinelda</h1>
+        </div>
+        <p class="subtitle">Panel de administración</p>
+      </header>
+
+      <!-- Formulario -->
+      <form class="login-form" (ngSubmit)="onSubmit()">
+        <div class="form-group">
+          <label for="email">Correo electrónico</label>
+          <div class="input-wrapper">
+            <input
+              id="email"
+              type="email"
+              name="email"
+              [(ngModel)]="email"
+              placeholder="correo@ejemplo.com"
+              autocomplete="username"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Contraseña</label>
+          <div class="input-wrapper">
+            <input
+              id="password"
+              type="password"
+              name="password"
+              [(ngModel)]="password"
+              placeholder="Ingresa tu contraseña"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+        </div>
+
+        @if (errorMessage) {
+          <div class="error-banner" role="alert">
+            <span class="error-dot" aria-hidden="true"></span>
+            <p class="error-message">{{ errorMessage }}</p>
+          </div>
+        }
+
+        <button
+          type="submit"
+          class="btn-submit"
+          [disabled]="loading || !email || !password"
+        >
+          @if (loading) {
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Ingresando...</span>
+          } @else {
+            <span>Iniciar sesión</span>
+          }
+        </button>
+      </form>
+    </div>
+
+    <footer class="login-footer">
+      <span>Sistema interno · Gestión de tienda y caja</span>
+    </footer>
+  </section>
+</main>
