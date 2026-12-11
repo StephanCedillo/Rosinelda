@@ -1,1 +1,71 @@
-<p>restock-form works!</p>
+<div class="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
+      <form
+        [formGroup]="form"
+        (ngSubmit)="submit()"
+        class="w-full max-w-md rounded-xl border bg-zinc-900 text-zinc-100 p-6 space-y-4"
+      >
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-bold">Reponer insumo</h2>
+          <button
+            type="button"
+            (click)="cancelled.emit()"
+            class="text-sm opacity-75 hover:opacity-100"
+            aria-label="Cerrar"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div>
+          <label class="block text-sm mb-1">Insumo</label>
+          <select
+            formControlName="supplyId"
+            class="w-full px-3 py-2 rounded border bg-zinc-800"
+          >
+            @for (s of supplies; track s.id) {
+              <option [ngValue]="s.id">
+                {{ s.name }} ({{ s.stock }} {{ s.unit }})
+              </option>
+            }
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm mb-1">Cantidad a sumar</label>
+          <input
+            type="number"
+            step="any"
+            min="0.01"
+            formControlName="quantity"
+            class="w-full px-3 py-2 rounded border bg-zinc-800"
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm mb-1">Nota (opcional)</label>
+          <input
+            type="text"
+            formControlName="note"
+            placeholder="Compra semanal..."
+            class="w-full px-3 py-2 rounded border bg-zinc-800"
+          />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-zinc-700">
+          <button
+            type="button"
+            (click)="cancelled.emit()"
+            class="px-4 py-2 rounded border"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            [disabled]="form.invalid || saving()"
+            class="px-4 py-2 rounded bg-amber-600 text-white font-medium disabled:opacity-50"
+          >
+            {{ saving() ? 'Registrando...' : 'Confirmar reposición' }}
+          </button>
+        </div>
+      </form>
+    </div>

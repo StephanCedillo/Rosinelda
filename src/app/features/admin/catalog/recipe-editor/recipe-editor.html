@@ -1,1 +1,54 @@
-<p>recipe-editor works!</p>
+<div class="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
+      <div class="w-full max-w-xl rounded-xl border bg-zinc-900 text-zinc-100 p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-bold">Receta: {{ product.name }}</h2>
+          <button type="button" (click)="closed.emit()" class="text-sm opacity-75">✕</button>
+        </div>
+
+        <div class="flex gap-2">
+          <select [(ngModel)]="newSupplyId" class="flex-1 px-3 py-2 rounded border bg-zinc-800">
+            <option [ngValue]="null">Selecciona insumo...</option>
+            @for (supply of supplies(); track supply.id) {
+              <option [ngValue]="supply.id">{{ supply.name }} ({{ supply.unit }})</option>
+            }
+          </select>
+          <input
+            type="number"
+            min="0.01"
+            step="any"
+            [(ngModel)]="newQuantity"
+            placeholder="Cantidad"
+            class="w-28 px-3 py-2 rounded border bg-zinc-800"
+          />
+          <button type="button" (click)="addItem()" class="px-3 py-2 rounded bg-amber-600 text-white">
+            Agregar
+          </button>
+        </div>
+
+        <div class="space-y-2 max-h-64 overflow-y-auto">
+          @for (item of items(); track item.supplyId; let i = $index) {
+            <div class="flex items-center justify-between px-3 py-2 rounded border border-zinc-700">
+              <span>{{ getSupplyLabel(item.supplyId) }}</span>
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-sm">{{ item.quantity }} {{ getSupplyUnit(item.supplyId) }}</span>
+                <button type="button" (click)="removeItem(i)" class="text-red-400 text-sm">Quitar</button>
+              </div>
+            </div>
+          } @empty {
+            <p class="text-sm opacity-70">Este producto aún no tiene insumos asignados.</p>
+          }
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-zinc-700">
+          <button type="button" (click)="closed.emit()" class="px-4 py-2 rounded border">Cerrar</button>
+          <button
+            type="button"
+            (click)="save()"
+            [disabled]="saving()"
+            class="px-4 py-2 rounded bg-amber-600 text-white font-medium"
+          >
+            {{ saving() ? 'Guardando...' : 'Guardar receta' }}
+          </button>
+        </div>
+      </div>
+    </div>

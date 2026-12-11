@@ -7,6 +7,19 @@
 
     <button type="button" (click)="logout()">Cerrar sesión</button>
   </header>
+
+  <nav class="admin-nav">
+    @for (item of visibleNavItems(); track item.path) {
+      <a
+        class="admin-nav__link"
+        [href]="item.path"
+        routerLink="{{ item.path }}"
+        routerLinkActive="admin-nav__link--active"
+      >
+        {{ item.label }}
+      </a>
+    }
+  </nav>
 }
 
 <main class="admin-content">

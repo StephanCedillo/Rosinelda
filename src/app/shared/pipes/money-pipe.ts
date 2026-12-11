@@ -1,6 +1,12 @@
-import { Injectable } from '@angular/core';
+import { Pipe, PipeTransform } from '@angular/core';
+import { formatUsd } from '../../core/utils/money';
 
-@Injectable({
-  providedIn: 'root',
+@Pipe({
+  name: 'money',
+  standalone: true,
 })
-export class MoneyPipe {}
+export class MoneyPipe implements PipeTransform {
+  transform(cents: number | null | undefined): string {
+    return formatUsd(cents ?? 0);
+  }
+}

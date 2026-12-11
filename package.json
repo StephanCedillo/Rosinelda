@@ -21,6 +21,8 @@
     "@libsql/client": "^0.18.0",
     "@vercel/blob": "^2.9.0",
     "bcryptjs": "^3.0.3",
+    "dotenv": "^18.0.10",
+    "formidable": "^3.5.4",
     "jose": "^6.3.1",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
@@ -30,6 +32,7 @@
     "@angular/cli": "^21.2.19",
     "@angular/compiler-cli": "^21.2.0",
     "@types/bcryptjs": "^2.4.6",
+    "@types/formidable": "^3.5.1",
     "@types/node": "^26.6.12",
     "@vercel/node": "^39.0.1",
     "jsdom": "^28.0.0",

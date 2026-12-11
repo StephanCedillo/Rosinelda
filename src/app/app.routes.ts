@@ -1,5 +1,3 @@
-
-
 import { Routes } from '@angular/router';
 
 import { authGuard } from './core/guards/auth-guard';
@@ -17,53 +15,129 @@ import { PromotionsPage } from './features/public/promotions-page/promotions-pag
 import { ContactPage } from './features/public/contact-page/contact-page';
 
 export const routes: Routes = [
-    // Sitio público
-    {
+  // Sitio público
+  {
+    path: '',
+    component: PublicLayout,
+    children: [
+      {
         path: '',
-        component: PublicLayout,
-        children: [
-            {
-                path: '',
-                component: HomePage,
-            },
-            {
-                path: 'catalogo',
-                component: CatalogPage,
-            },
-            {
-                path: 'promociones',
-                component: PromotionsPage,
-            },
-            {
-                path: 'contacto',
-                component: ContactPage,
-            },
-        ],
-    },
+        component: HomePage,
+      },
+      {
+        path: 'catalogo',
+        component: CatalogPage,
+      },
+      {
+        path: 'promociones',
+        component: PromotionsPage,
+      },
+      {
+        path: 'contacto',
+        component: ContactPage,
+      },
+    ],
+  },
 
-    // Inicio de sesión
-    {
-        path: 'login',
-        component: LoginPage,
-    },
+  // Inicio de sesión
+  {
+    path: 'login',
+    component: LoginPage,
+  },
 
-    // Área administrativa
-   {
-  path: 'admin',
-  component: AdminLayout,
-  canActivate: [authGuard],
-  children: []
-},
+  // Área administrativa
+  {
+    path: 'admin',
+    component: AdminLayout,
+    canActivate: [authGuard],
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        redirectTo: 'dashboard',
+      },
+      {
+        path: 'dashboard',
+        canActivate: [roleGuard],
+        data: { roles: ['admin', 'cajero'] },
+        loadComponent: () =>
+          import('./features/admin/dashboard/dashboard-page/dashboard-page').then(
+            (m) => m.DashboardPage,
+          ),
+      },
+      {
+        path: 'pos',
+        canActivate: [roleGuard],
+        data: { roles: ['admin', 'cajero'] },
+        loadComponent: () =>
+          import('./features/admin/pos/pos-page/pos-page').then((m) => m.PosPage),
+      },
+      {
+        path: 'invoices',
+        canActivate: [roleGuard],
+        data: { roles: ['admin', 'cajero'] },
+        loadComponent: () =>
+          import('./features/admin/invoices/invoice-list-page/invoice-list-page').then(
+            (m) => m.InvoiceListPage,
+          ),
+      },
+      {
+        path: 'catalog',
+        canActivate: [roleGuard],
+        data: { roles: ['admin'] },
+        loadComponent: () =>
+          import('./features/admin/catalog/product-list-page/product-list-page').then(
+            (m) => m.ProductListPage,
+          ),
+      },
+      {
+        path: 'inventory',
+        canActivate: [roleGuard],
+        data: { roles: ['admin'] },
+        loadComponent: () =>
+          import('./features/admin/inventory/supply-list-page/supply-list-page').then(
+            (m) => m.SupplyListPage,
+          ),
+      },
+      {
+        path: 'promotions',
+        canActivate: [roleGuard],
+        data: { roles: ['admin'] },
+        loadComponent: () =>
+          import('./features/admin/promotions-admin/promotion-list-page/promotion-list-page').then(
+            (m) => m.PromotionListPage,
+          ),
+      },
+      {
+        path: 'users',
+        canActivate: [roleGuard],
+        data: { roles: ['admin'] },
+        loadComponent: () =>
+          import('./features/admin/users/user-list-page/user-list-page').then(
+            (m) => m.UserListPage,
+          ),
+      },
+      {
+        path: 'settings',
+        canActivate: [roleGuard],
+        data: { roles: ['admin'] },
+        loadComponent: () =>
+          import('./features/admin/settings/settings-page/settings-page').then(
+            (m) => m.SettingsPage,
+          ),
+      },
+    ],
+  },
 
-    // Acceso denegado
-    {
-        path: 'acceso-denegado',
-        component: AccessDenied,
-    },
+  // Acceso denegado
+  {
+    path: 'acceso-denegado',
+    component: AccessDenied,
+  },
 
-    // Ruta inexistente
-    {
-        path: '**',
-        redirectTo: '',
-    },
+  // Ruta inexistente
+  {
+    path: '**',
+    redirectTo: '',
+  },
 ];

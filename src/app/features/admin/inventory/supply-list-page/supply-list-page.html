@@ -1,1 +1,113 @@
-<p>supply-list-page works!</p>
+<section class="p-6 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-bold">Inventario de Insumos</h1>
+          <p class="text-sm opacity-75">
+            Stock actual, alertas de stock mínimo y reposición
+          </p>
+        </div>
+        <button
+          type="button"
+          (click)="openRestock()"
+          class="px-4 py-2 rounded bg-amber-600 text-white font-medium"
+        >
+          + Reponer stock
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-4">
+        <input
+          type="text"
+          [(ngModel)]="searchTerm"
+          placeholder="Buscar insumo..."
+          class="px-3 py-2 rounded border bg-transparent"
+        />
+        <label class="flex items-center gap-2 text-sm cursor-pointer">
+          <input type="checkbox" [(ngModel)]="onlyLowStock" />
+          Solo stock bajo
+        </label>
+      </div>
+
+      @if (loading()) {
+        <p class="opacity-70">Cargando insumos...</p>
+      } @else {
+        <div class="overflow-x-auto rounded-lg border">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b text-sm opacity-75">
+                <th class="p-3">Insumo</th>
+                <th class="p-3">Stock actual</th>
+                <th class="p-3">Mínimo</th>
+                <th class="p-3">Estado</th>
+                <th class="p-3">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (supply of filteredSupplies(); track supply.id) {
+                <tr class="border-b">
+                  <td class="p-3 font-medium">{{ supply.name }}</td>
+                  <td class="p-3 font-mono">
+                    {{ supply.stock }} {{ supply.unit }}
+                  </td>
+                  <td class="p-3 font-mono opacity-75">
+                    {{ supply.minStock }} {{ supply.unit }}
+                  </td>
+                  <td class="p-3">
+                    @if (supply.stock <= supply.minStock) {
+                      <span
+                        class="px-2 py-0.5 rounded text-xs bg-red-500/20 text-red-400"
+                      >
+                        Stock bajo
+                      </span>
+                    } @else {
+                      <span
+                        class="px-2 py-0.5 rounded text-xs bg-emerald-500/20 text-emerald-400"
+                      >
+                        OK
+                      </span>
+                    }
+                  </td>
+                  <td class="p-3 flex items-center gap-3">
+                    <button
+                      type="button"
+                      (click)="openRestock(supply)"
+                      class="text-sm underline"
+                    >
+                      Reponer
+                    </button>
+                    <button
+                      type="button"
+                      (click)="selectSupplyHistory(supply)"
+                      class="text-sm opacity-75 hover:opacity-100 underline"
+                    >
+                      Movimientos
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="5" class="p-4 text-center opacity-70">
+                    No hay insumos que coincidan con el filtro.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @if (showRestock()) {
+        <app-restock-form
+          [supplies]="supplies()"
+          [preselectedSupply]="selectedSupply()"
+          (restocked)="onRestocked()"
+          (cancelled)="showRestock.set(false)"
+        />
+      }
+
+      <app-movement-history
+        [supplyId]="historySupplyId()"
+        [supplyName]="historySupplyName()"
+        [refreshTrigger]="movementsVersion()"
+      />
+    </section>

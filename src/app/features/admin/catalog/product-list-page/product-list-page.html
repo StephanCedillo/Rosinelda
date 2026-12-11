@@ -1,1 +1,105 @@
-<p>product-list-page works!</p>
+<section class="p-6 space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold">Catálogo — La Rosinelda</h1>
+      <p class="text-sm opacity-75">Productos, precios, fotos y recetas de insumos</p>
+    </div>
+    <button
+      type="button"
+      (click)="openNewProduct()"
+      class="px-4 py-2 rounded font-medium bg-amber-600 text-white"
+    >
+      + Nuevo producto
+    </button>
+  </div>
+
+  <div class="flex flex-wrap gap-3">
+    <input
+      type="text"
+      [(ngModel)]="searchTerm"
+      placeholder="Buscar producto..."
+      class="px-3 py-2 rounded border bg-transparent"
+    />
+    <select
+      [(ngModel)]="selectedCategoryId"
+      class="px-3 py-2 rounded border bg-transparent"
+    >
+      <option [ngValue]="null">Todas las categorías</option>
+      @for (cat of categories(); track cat.id) {
+        <option [ngValue]="cat.id">{{ cat.name }}</option>
+      }
+    </select>
+  </div>
+
+  @if (loading()) {
+    <p class="opacity-70">Cargando productos...</p>
+  } @else {
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      @for (product of filteredProducts(); track product.id) {
+        <article class="rounded-lg border p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-2">
+            @if (product.imageUrl) {
+              <img
+                [src]="product.imageUrl"
+                [alt]="product.name"
+                class="w-full h-40 object-cover rounded"
+              />
+            }
+            <div class="flex items-start justify-between gap-2">
+              <h2 class="font-semibold text-lg">{{ product.name }}</h2>
+              <span class="font-bold">{{ product.priceCents | money }}</span>
+            </div>
+            <p class="text-xs opacity-70">{{ product.categoryName ?? 'Sin categoría' }}</p>
+            @if (product.description) {
+              <p class="text-sm opacity-85">{{ product.description }}</p>
+            }
+          </div>
+
+          <div class="flex items-center justify-between pt-2 border-t gap-2">
+            <button
+              type="button"
+              (click)="editingRecipeProduct.set(product)"
+              class="text-sm underline"
+            >
+              Receta
+            </button>
+            <div class="flex gap-2">
+              <button
+                type="button"
+                (click)="editProduct(product)"
+                class="px-3 py-1 rounded border text-sm"
+              >
+                Editar
+              </button>
+              <button
+                type="button"
+                (click)="removeProduct(product)"
+                class="px-3 py-1 rounded border text-sm text-red-500"
+              >
+                Eliminar
+              </button>
+            </div>
+          </div>
+        </article>
+      } @empty {
+        <p class="opacity-70 col-span-full">No hay productos para mostrar.</p>
+      }
+    </div>
+  }
+
+  @if (showForm()) {
+    <app-product-form
+      [categories]="categories()"
+      [product]="selectedProduct()"
+      (saved)="onSaved()"
+      (cancelled)="closeForm()"
+    />
+  }
+
+  @if (editingRecipeProduct(); as targetProduct) {
+    <app-recipe-editor
+      [product]="targetProduct"
+      (closed)="editingRecipeProduct.set(null)"
+    />
+  }
+</section>
