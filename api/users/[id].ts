@@ -75,9 +75,9 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       }
 
       const name =
-        typeof body.name === 'string' && body.name.trim()
-          ? body.name.trim()
-          : String(current.name);
+       typeof body['name'] === 'string'
+    ? body['name'].trim()
+    : String(current['name'] ?? '');
 
       const email =
         typeof body.email === 'string' && body.email.trim()
