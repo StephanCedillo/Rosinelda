@@ -1,19 +1,30 @@
-
-import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnChanges, Output, inject, signal } from '@angular/core';
+import { CommonModule, DOCUMENT } from '@angular/common';
+import {
+  Component,
+  EventEmitter,
+  HostListener,
+  Input,
+  OnChanges,
+  OnInit,
+  Output,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Product, ProductCategory } from '../../../../core/models/product.model';
 import { ProductService } from '../../../../core/services/product';
 import { centsToUsd, usdToCents } from '../../../../core/utils/money';
+
 @Component({
   selector: 'app-product-form',
   imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './product-form.html',
   styleUrl: './product-form.scss',
 })
-export class ProductForm implements OnChanges {
+export class ProductForm implements OnInit, OnChanges {
   private readonly fb = inject(FormBuilder);
   private readonly productService = inject(ProductService);
+  private readonly doc = inject(DOCUMENT);
 
   @Input() categories: ProductCategory[] = [];
   @Input() product: Product | null = null;
@@ -22,6 +33,7 @@ export class ProductForm implements OnChanges {
 
   saving = signal(false);
   uploading = signal(false);
+  modalTopPx = signal<number>(24);
 
   form = this.fb.group({
     name: ['', Validators.required],
@@ -32,7 +44,13 @@ export class ProductForm implements OnChanges {
     active: [true],
   });
 
+  ngOnInit(): void {
+    this.updateModalPosition();
+  }
+
   ngOnChanges(): void {
+    this.updateModalPosition();
+
     if (this.product) {
       this.form.patchValue({
         name: this.product.name,
@@ -52,6 +70,22 @@ export class ProductForm implements OnChanges {
         active: true,
       });
     }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (!this.saving() && !this.uploading()) {
+      this.cancelled.emit();
+    }
+  }
+
+  private updateModalPosition(): void {
+    const win = this.doc.defaultView;
+    const scrollY =
+      win?.scrollY ?? win?.pageYOffset ?? this.doc.documentElement.scrollTop ?? 0;
+    const vh = win?.innerHeight ?? 700;
+    const topOffset = Math.min(48, Math.max(16, vh * 0.06));
+    this.modalTopPx.set(Math.round(scrollY + topOffset));
   }
 
   onFileSelected(event: Event): void {

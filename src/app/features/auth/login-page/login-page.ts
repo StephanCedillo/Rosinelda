@@ -1,12 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../../core/services/auth';
 
 @Component({
   selector: 'app-login-page',
-  imports: [FormsModule],
+  imports: [FormsModule,RouterLink],
   templateUrl: './login-page.html',
   styleUrl: './login-page.scss',
 })
@@ -33,7 +33,8 @@ export class LoginPage {
       .subscribe({
         next: (response) => {
           this.loading = false;
-          const targetRoute = response.user.role === 'admin' ? ['/admin'] : ['/'];
+          const targetRoute =
+            response.user.role === 'admin' ? ['/admin'] : ['/admin/pos'];
           void this.router.navigate(targetRoute);
         },
         error: (error: HttpErrorResponse) => {

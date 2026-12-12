@@ -1,3 +1,5 @@
+@use 'sass:color';
+
 // ==========================================================================
 // Paleta Oficial · La Rosinelda
 // ==========================================================================
@@ -28,7 +30,7 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
 @keyframes loginCardIn {
   from {
     opacity: 0;
-    transform: translateY(14px) scale(0.98);
+    transform: translateY(14px) scale(0.985);
   }
   to {
     opacity: 1;
@@ -54,7 +56,7 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
 }
 
 // ==========================================================================
-// Estilos Modernos de Inicio de Sesión
+// Estilos de Inicio de Sesión
 // ==========================================================================
 :host {
   display: block;
@@ -63,34 +65,32 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
 }
 
 .login-container {
-  min-height: 100vh;
+  min-height: 100dvh;
   padding: 1.5rem;
   box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: $font-primary;
   color: $color-marron;
   background:
-    radial-gradient(circle at top right, rgba($color-celeste, 0.24), transparent 44%),
-    radial-gradient(circle at top left, rgba($color-amarillo, 0.26), transparent 42%),
-    radial-gradient(circle at bottom left, rgba($color-rojo, 0.1), transparent 45%),
-    linear-gradient(180deg, $color-blanco-crema 0%, mix($color-blanco-crema, $color-beige, 86%) 100%);
+    radial-gradient(circle at 88% 12%, rgba($color-celeste, 0.25), transparent 44%),
+    radial-gradient(circle at 14% 10%, rgba($color-amarillo, 0.28), transparent 42%),
+    radial-gradient(circle at 15% 88%, rgba($color-rojo, 0.11), transparent 45%),
+    linear-gradient(180deg, $color-blanco-crema 0%, color.mix($color-blanco-crema, $color-beige, 86%) 100%);
 }
 
-// Tarjeta principal con efecto glassmorphism suave
 .login-card {
   width: 100%;
   max-width: 27rem;
   overflow: hidden;
   border-radius: 24px;
   border: 1.5px solid rgba($color-beige, 0.95);
-  background: rgba($color-blanco-crema, 0.92);
+  background: rgba($color-blanco-crema, 0.94);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   box-shadow:
     0 24px 60px -14px rgba($color-marron, 0.24),
-    0 6px 18px -4px rgba($color-marron-claro, 0.1),
+    0 6px 18px -4px rgba($color-marron-claro, 0.12),
     inset 0 1px 0 rgba($color-blanco-crema, 0.95);
   animation: loginCardIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -116,17 +116,71 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
 }
 
 .card-body {
-  padding: 1.75rem 1.65rem 1.35rem;
+  padding: 1.35rem 1.65rem 1.4rem;
 
   @media (max-width: 480px) {
-    padding: 1.45rem 1.2rem 1.15rem;
+    padding: 1.15rem 1.2rem 1.2rem;
+  }
+}
+
+// Barra superior con botón de volver al inicio
+.card-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: 0.75rem;
+}
+
+.btn-back-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid rgba($color-beige, 0.95);
+  background-color: rgba($color-beige, 0.22);
+  color: $color-marron;
+  font-family: $font-primary;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.14s ease,
+    color 0.18s ease;
+
+  .back-arrow {
+    font-size: 0.92rem;
+    line-height: 1;
+    transition: transform 0.16s ease;
+  }
+
+  &:hover {
+    background-color: rgba($color-amarillo, 0.34);
+    border-color: $color-marron-claro;
+    color: $color-marron;
+
+    .back-arrow {
+      transform: translateX(-2px);
+    }
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-color: $color-celeste;
+    box-shadow: 0 0 0 3px rgba($color-celeste, 0.35);
   }
 }
 
 // Cabecera de marca
 .login-header {
   text-align: center;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.45rem;
   padding-bottom: 1.1rem;
   border-bottom: 1.5px dashed rgba($color-beige, 0.9);
 }
@@ -146,9 +200,9 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
   text-transform: uppercase;
   color: $color-marron;
   background-color: rgba($color-amarillo, 0.42);
-  border: 1px solid rgba(darken($color-amarillo, 12%), 0.75);
+  border: 1px solid rgba(color.adjust($color-amarillo, $lightness: -12%), 0.75);
   border-radius: 999px;
-  padding: 0.22rem 0.78rem;
+  padding: 0.24rem 0.8rem;
 }
 
 .brand-name {
@@ -198,13 +252,13 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
     width: 100%;
     box-sizing: border-box;
     font-family: $font-primary;
-    font-weight: 700;
-    font-size: 0.92rem;
+    font-weight: 500;
+    font-size: 0.94rem;
     color: $color-marron;
     background-color: $color-blanco-crema;
     border: 1.5px solid rgba($color-beige, 0.95);
     border-radius: 12px;
-    padding: 0.65rem 0.9rem;
+    padding: 0.68rem 0.92rem;
     box-shadow: 0 2px 6px rgba($color-marron, 0.04);
     transition:
       border-color 0.18s ease,
@@ -212,7 +266,7 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
       background-color 0.18s ease;
 
     &::placeholder {
-      color: rgba($color-marron-claro, 0.6);
+      color: rgba($color-marron-claro, 0.62);
       font-weight: 400;
     }
 
@@ -224,7 +278,7 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
       outline: none;
       border-color: $color-celeste;
       box-shadow:
-        0 0 0 3.5px rgba($color-celeste, 0.32),
+        0 0 0 3.5px rgba($color-celeste, 0.34),
         0 4px 12px rgba($color-marron, 0.08);
     }
   }
@@ -273,7 +327,7 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
   font-size: 0.96rem;
   letter-spacing: 0.01em;
   color: $color-blanco-crema;
-  background: linear-gradient(135deg, $color-rojo 0%, darken($color-rojo, 6%) 100%);
+  background: linear-gradient(135deg, $color-rojo 0%, color.adjust($color-rojo, $lightness: -6%) 100%);
   border: 1.5px solid $color-rojo;
   border-radius: 14px;
   padding: 0.78rem 1.2rem;
@@ -286,7 +340,7 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
     opacity 0.18s ease;
 
   &:hover:not(:disabled) {
-    background: linear-gradient(135deg, lighten($color-rojo, 4%) 0%, $color-rojo 100%);
+    background: linear-gradient(135deg, color.adjust($color-rojo, $lightness: 4%) 0%, $color-rojo 100%);
     transform: translateY(-1.5px);
     box-shadow: 0 14px 26px -6px rgba($color-rojo, 0.54);
   }

@@ -3,11 +3,25 @@
     [formGroup]="form"
     (ngSubmit)="submit()"
     class="modal-card"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="product ? 'Editar producto' : 'Nuevo producto'"
+    [style.marginTop.px]="modalTopPx()"
     (click)="$event.stopPropagation()"
   >
-    <h2 class="modal-title">
-      {{ product ? 'Editar producto' : 'Nuevo producto' }}
-    </h2>
+    <div class="modal-header">
+      <h2 class="modal-title">
+        {{ product ? 'Editar producto' : 'Nuevo producto' }}
+      </h2>
+      <button
+        type="button"
+        class="btn-close-x"
+        aria-label="Cerrar modal"
+        (click)="cancelled.emit()"
+      >
+        ✕
+      </button>
+    </div>
 
     <div class="field">
       <label class="field-label" for="prod-name">Nombre</label>

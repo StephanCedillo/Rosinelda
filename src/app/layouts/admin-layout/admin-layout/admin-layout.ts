@@ -1,4 +1,3 @@
-
 import { Component, OnInit, computed, inject } from '@angular/core';
 import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../../core/services/auth';
@@ -23,17 +22,17 @@ export class AdminLayout implements OnInit {
   readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
-  readonly navItems: AdminNavItem[] = [
-    { label: 'Dashboard', path: '/admin/dashboard', roles: ['admin', 'cajero'] as AppRole[] },
-    { label: 'POS', path: '/admin/pos', roles: ['admin', 'cajero'] as AppRole[] },
-    { label: 'Facturas', path: '/admin/invoices', roles: ['admin', 'cajero'] as AppRole[] },
+ readonly navItems: AdminNavItem[] = [
+    { label: 'Dashboard', path: '/admin/dashboard', roles: ['admin'] as AppRole[] },
+    { label: 'POS', path: '/admin/pos', roles: ['admin', 'cashier'] as AppRole[] },
+    { label: 'Facturas', path: '/admin/invoices', roles: ['admin', 'cashier'] as AppRole[] },
     { label: 'Catálogo', path: '/admin/catalog', roles: ['admin'] as AppRole[] },
     { label: 'Inventario', path: '/admin/inventory', roles: ['admin'] as AppRole[] },
     { label: 'Promociones', path: '/admin/promotions', roles: ['admin'] as AppRole[] },
     { label: 'Usuarios', path: '/admin/users', roles: ['admin'] as AppRole[] },
     { label: 'Configuración', path: '/admin/settings', roles: ['admin'] as AppRole[] },
   ];
-
+  
   readonly visibleNavItems = computed(() => {
     const user = this.auth.currentUser();
     if (!user) return [];
@@ -42,9 +41,6 @@ export class AdminLayout implements OnInit {
 
   ngOnInit(): void {
     if (this.auth.currentUser()) {
-      if (!this.auth.hasRole(['admin'])) {
-        this.auth.logout();
-      }
       return;
     }
 
@@ -54,11 +50,6 @@ export class AdminLayout implements OnInit {
     }
 
     this.auth.loadSession().subscribe({
-      next: ({ user }) => {
-        if (user.role !== 'admin') {
-          this.auth.logout();
-        }
-      },
       error: () => {
         void this.router.navigate(['/login']);
       },

@@ -1,8 +1,5 @@
 @use 'sass:color';
 
-// ==========================================================================
-// Paleta Oficial · La Rosinelda
-// ==========================================================================
 $color-marron: #61340e;
 $color-marron-claro: #875c38;
 $color-beige: #d9c090;
@@ -11,27 +8,17 @@ $color-amarillo: #fbd356;
 $color-celeste: #7dcbe3;
 $color-blanco-crema: #ffffff;
 
-// ==========================================================================
-// Tipografía
-// ==========================================================================
-$font-primary: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+$font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-// ==========================================================================
-// Animaciones
-// ==========================================================================
 @keyframes modalBackdropIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes modalCardIn {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.985);
+    transform: translateY(10px) scale(0.985);
   }
   to {
     opacity: 1;
@@ -40,31 +27,33 @@ $font-primary: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
 }
 
 @keyframes pulseSoft {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.62;
-  }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.62; }
 }
 
-// ==========================================================================
-// Modal de Producto
-// ==========================================================================
+:host {
+  display: block;
+  font-family: $font-primary;
+  color: $color-marron;
+}
+
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1.25rem;
+  z-index: 2000;
+  display: block;
+  padding: 0 0.75rem 3rem;
   font-family: $font-primary;
-  background-color: rgba($color-marron, 0.45);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
+  background-color: rgba($color-marron, 0.52);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   overflow-y: auto;
-  animation: modalBackdropIn 0.18s ease-out both;
+  -webkit-overflow-scrolling: touch;
+  animation: modalBackdropIn 0.16s ease-out both;
+
+  @media (min-width: 600px) {
+    padding: 0 1.5rem 3.5rem;
+  }
 }
 
 form.modal-card,
@@ -72,15 +61,15 @@ form.modal-card,
   position: relative;
   width: 100%;
   max-width: 640px;
-  max-height: calc(100dvh - 2.5rem);
+  margin-left: auto;
+  margin-right: auto;
   display: flex;
   flex-direction: column;
-  gap: 0.95rem;
-  margin: 0;
-  padding: 1.45rem 1.55rem;
+  gap: 0.85rem;
+  padding: 1rem 1rem 1.1rem;
   box-sizing: border-box;
-  overflow-y: auto;
-  border-radius: 22px;
+  overflow: visible;
+  border-radius: 20px;
   border: 1.5px solid rgba($color-beige, 0.95);
   color: $color-marron;
   background:
@@ -92,9 +81,15 @@ form.modal-card,
       color.mix($color-blanco-crema, $color-beige, $weight: 93%) 100%
     );
   box-shadow:
-    0 24px 54px -16px rgba($color-marron, 0.34),
+    0 24px 54px -16px rgba($color-marron, 0.36),
     0 6px 18px rgba($color-marron-claro, 0.12);
-  animation: modalCardIn 0.22s ease-out both;
+  animation: modalCardIn 0.2s ease-out both;
+
+  @media (min-width: 600px) {
+    gap: 0.95rem;
+    padding: 1.45rem 1.55rem;
+    border-radius: 22px;
+  }
 
   &::before {
     content: '';
@@ -103,6 +98,8 @@ form.modal-card,
     left: 0;
     right: 0;
     height: 4px;
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
     background: linear-gradient(
       90deg,
       $color-rojo 0%,
@@ -112,13 +109,20 @@ form.modal-card,
   }
 }
 
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1.5px solid rgba($color-beige, 0.85);
+}
+
 .modal-title {
   margin: 0;
-  padding-bottom: 0.85rem;
-  border-bottom: 1.5px solid rgba($color-beige, 0.85);
   font-family: $font-primary;
   font-weight: 700;
-  font-size: 1.28rem;
+  font-size: clamp(1.1rem, 3.6vw, 1.32rem);
   letter-spacing: -0.015em;
   color: $color-marron;
   display: flex;
@@ -135,10 +139,38 @@ form.modal-card,
   }
 }
 
+.btn-close-x {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1.5px solid rgba($color-beige, 0.95);
+  background: $color-blanco-crema;
+  color: $color-marron;
+  font-family: $font-primary;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.14s ease;
+
+  &:hover {
+    background-color: rgba($color-rojo, 0.1);
+    border-color: $color-rojo;
+    color: $color-rojo;
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
 .grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.9rem;
+  gap: 0.85rem;
 
   @media (max-width: 560px) {
     grid-template-columns: 1fr;
@@ -149,12 +181,13 @@ form.modal-card,
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
+  min-width: 0;
 }
 
 .field-label {
   font-family: $font-primary;
   font-weight: 700;
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: $color-marron-claro;
@@ -162,6 +195,7 @@ form.modal-card,
 
 .field-control {
   width: 100%;
+  min-width: 0;
   box-sizing: border-box;
   font-family: $font-primary;
   font-weight: 600;
@@ -170,11 +204,8 @@ form.modal-card,
   background-color: $color-blanco-crema;
   border: 1.5px solid rgba($color-beige, 0.95);
   border-radius: 12px;
-  padding: 0.58rem 0.8rem;
-  transition:
-    border-color 0.16s ease,
-    box-shadow 0.16s ease,
-    background-color 0.16s ease;
+  padding: 0.56rem 0.78rem;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
 
   &::placeholder {
     font-weight: 500;
@@ -206,7 +237,7 @@ select.field-control {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  padding: 0.85rem 0.95rem;
+  padding: 0.8rem 0.9rem;
   border-radius: 16px;
   background-color: color.mix($color-blanco-crema, $color-beige, $weight: 91%);
   border: 1.5px dashed rgba($color-beige, 0.98);
@@ -214,22 +245,23 @@ select.field-control {
 
 .file-input {
   width: 100%;
+  max-width: 100%;
   font-family: $font-primary;
   font-weight: 600;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   color: $color-marron-claro;
   cursor: pointer;
 
   &::file-selector-button {
     font-family: $font-primary;
     font-weight: 700;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     color: $color-marron;
     background-color: rgba($color-celeste, 0.28);
     border: 1px solid rgba(color.adjust($color-celeste, $lightness: -16%), 0.7);
     border-radius: 10px;
-    padding: 0.42rem 0.8rem;
-    margin-right: 0.75rem;
+    padding: 0.4rem 0.75rem;
+    margin-right: 0.65rem;
     cursor: pointer;
     transition: background-color 0.15s ease, transform 0.14s ease;
 
@@ -248,14 +280,14 @@ select.field-control {
   background-color: rgba($color-amarillo, 0.32);
   border: 1px solid rgba(color.adjust($color-amarillo, $lightness: -12%), 0.65);
   border-radius: 10px;
-  padding: 0.42rem 0.75rem;
+  padding: 0.4rem 0.75rem;
   width: fit-content;
   animation: pulseSoft 1.3s infinite ease-in-out;
 }
 
 .preview-img {
   width: 100%;
-  max-height: 170px;
+  max-height: 160px;
   object-fit: cover;
   border-radius: 12px;
   border: 1.5px solid rgba($color-beige, 0.95);
@@ -267,6 +299,7 @@ select.field-control {
   align-items: center;
   gap: 0.6rem;
   width: fit-content;
+  max-width: 100%;
   padding: 0.48rem 0.8rem;
   border-radius: 12px;
   background-color: rgba($color-beige, 0.24);
@@ -284,6 +317,7 @@ select.field-control {
     width: 17px;
     height: 17px;
     margin: 0;
+    flex-shrink: 0;
     accent-color: $color-rojo;
     cursor: pointer;
   }
@@ -300,9 +334,9 @@ select.field-control {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 0.75rem;
-  margin-top: 0.25rem;
-  padding-top: 0.95rem;
+  gap: 0.7rem;
+  margin-top: 0.2rem;
+  padding-top: 0.85rem;
   border-top: 1.5px solid rgba($color-beige, 0.85);
 
   @media (max-width: 460px) {
@@ -316,14 +350,9 @@ select.field-control {
     font-weight: 700;
     font-size: 0.88rem;
     border-radius: 12px;
-    padding: 0.6rem 1.2rem;
+    padding: 0.58rem 1.15rem;
     cursor: pointer;
-    transition:
-      transform 0.15s ease,
-      background 0.16s ease,
-      border-color 0.16s ease,
-      box-shadow 0.16s ease,
-      opacity 0.16s ease;
+    transition: transform 0.15s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
 
     &:active:not(:disabled) {
       transform: translateY(0) scale(0.98);

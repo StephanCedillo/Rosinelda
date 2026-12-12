@@ -1,7 +1,9 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { RedirectCommand, Router, Routes } from '@angular/router';
 
 import { authGuard } from './core/guards/auth-guard';
 import { roleGuard } from './core/guards/role-guard';
+import { AuthService } from './core/services/auth';
 
 import { PublicLayout } from './layouts/public-layout/public-layout/public-layout';
 import { AdminLayout } from './layouts/admin-layout/admin-layout/admin-layout';
@@ -54,12 +56,21 @@ export const routes: Routes = [
       {
         path: '',
         pathMatch: 'full',
-        redirectTo: 'dashboard',
+        canActivate: [
+          () => {
+            const auth = inject(AuthService);
+            const router = inject(Router);
+            const role = auth.currentUser()?.role;
+            const target = role?.toLowerCase() === 'cashier' ? '/admin/pos' : '/admin/dashboard';
+            return new RedirectCommand(router.parseUrl(target));
+          },
+        ],
+        children: [],
       },
       {
         path: 'dashboard',
         canActivate: [roleGuard],
-        data: { roles: ['admin', 'cajero'] },
+        data: { roles: ['admin'] },
         loadComponent: () =>
           import('./features/admin/dashboard/dashboard-page/dashboard-page').then(
             (m) => m.DashboardPage,
@@ -68,14 +79,14 @@ export const routes: Routes = [
       {
         path: 'pos',
         canActivate: [roleGuard],
-        data: { roles: ['admin', 'cajero'] },
+        data: { roles: ['admin', 'cashier'] },
         loadComponent: () =>
           import('./features/admin/pos/pos-page/pos-page').then((m) => m.PosPage),
       },
       {
         path: 'invoices',
         canActivate: [roleGuard],
-        data: { roles: ['admin', 'cajero'] },
+        data: { roles: ['admin', 'cashier'] },
         loadComponent: () =>
           import('./features/admin/invoices/invoice-list-page/invoice-list-page').then(
             (m) => m.InvoiceListPage,
