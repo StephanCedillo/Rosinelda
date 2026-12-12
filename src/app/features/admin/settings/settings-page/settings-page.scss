@@ -1,0 +1,427 @@
+// ==========================================================================
+// Paleta Oficial · La Rosinelda
+// ==========================================================================
+$color-marron: #61340e;        // Títulos, textos principales y montos estimados
+$color-marron-claro: #875c38;  // Subtítulos, etiquetas y detalles secundarios
+$color-beige: #d9c090;         // Bordes suaves, separadores y fondos cálidos
+$color-rojo: #bb1f34;          // Alertas de error (.alert.error) y botón Guardar IVA (.btn-primary)
+$color-amarillo: #fbd356;      // Tasas rápidas (.chip), insignia actual y resaltados cálidos
+$color-celeste: #7dcbe3;       // Confirmaciones (.alert.success), enfoque y caja de vista previa
+$color-blanco-crema: #ffffff;  // Superficie de tarjetas y campos limpios
+
+// ==========================================================================
+// Tipografía Oficial
+// ==========================================================================
+$font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+@font-face {
+  font-family: 'Myriad Pro';
+  src: url('/assets/fonts/MyriadPro-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+// ==========================================================================
+// Animaciones
+// ==========================================================================
+@keyframes settingsPageIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseSoft {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.62;
+  }
+}
+
+// ==========================================================================
+// Estilos Modernos de Configuración del Sistema
+// ==========================================================================
+:host {
+  display: block;
+  font-family: $font-primary;
+  color: $color-marron;
+}
+
+.settings-page {
+  font-family: $font-primary;
+  color: $color-marron;
+  padding: 1.5rem;
+  border-radius: 24px;
+  border: 1.5px solid rgba($color-beige, 0.9);
+  background:
+    radial-gradient(circle at top right, rgba($color-celeste, 0.16), transparent 42%),
+    radial-gradient(circle at top left, rgba($color-amarillo, 0.18), transparent 38%),
+    linear-gradient(180deg, $color-blanco-crema 0%, mix($color-blanco-crema, $color-beige, 92%) 100%);
+  box-shadow: 0 14px 36px -14px rgba($color-marron, 0.14);
+  animation: settingsPageIn 0.24s ease-out both;
+}
+
+// Encabezado de página
+.page-header {
+  padding-bottom: 1.05rem;
+  margin-bottom: 1.2rem;
+  border-bottom: 1.5px solid rgba($color-beige, 0.85);
+
+  h1 {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+    letter-spacing: -0.02em;
+    color: $color-marron;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+
+    &::before {
+      content: '';
+      width: 11px;
+      height: 24px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, $color-rojo 0%, $color-amarillo 100%);
+      flex-shrink: 0;
+    }
+  }
+
+  p {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: $color-marron-claro;
+    margin: 0.3rem 0 0;
+  }
+}
+
+// Alertas de éxito y error
+.alert {
+  font-family: $font-primary;
+  font-weight: 700;
+  font-size: 0.86rem;
+  border-radius: 14px;
+  padding: 0.78rem 1rem;
+  margin-bottom: 1rem;
+
+  &.success {
+    color: $color-marron;
+    background-color: rgba($color-celeste, 0.24);
+    border: 1.5px solid rgba($color-celeste, 0.92);
+    border-left: 5px solid $color-celeste;
+  }
+
+  &.error {
+    color: $color-rojo;
+    background-color: rgba($color-rojo, 0.08);
+    border: 1.5px solid rgba($color-rojo, 0.45);
+    border-left: 5px solid $color-rojo;
+  }
+}
+
+// Tarjeta principal de IVA
+.card.tax-card {
+  position: relative;
+  max-width: 38rem;
+  background: $color-blanco-crema;
+  border: 1.5px solid rgba($color-beige, 0.95);
+  border-radius: 20px;
+  padding: 1.35rem 1.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  overflow: hidden;
+  box-shadow:
+    0 14px 32px -12px rgba($color-marron, 0.15),
+    0 3px 8px rgba($color-marron-claro, 0.06);
+
+  // Franja decorativa superior con los colores oficiales de La Rosinelda
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: linear-gradient(
+      90deg,
+      $color-rojo 0%,
+      $color-amarillo 35%,
+      $color-celeste 70%,
+      $color-marron-claro 100%
+    );
+  }
+
+  > p {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: $color-marron-claro;
+    background-color: rgba($color-amarillo, 0.25);
+    border: 1px solid rgba($color-amarillo, 0.85);
+    border-radius: 12px;
+    padding: 0.7rem 0.95rem;
+    display: inline-block;
+    width: fit-content;
+    margin: 0;
+    animation: pulseSoft 1.4s infinite ease-in-out;
+  }
+}
+
+// Encabezado de tarjeta e insignia de tasa actual
+.card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding-top: 0.25rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1.5px solid rgba($color-beige, 0.85);
+
+  h2 {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 1.24rem;
+    letter-spacing: -0.015em;
+    color: $color-marron;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    &::before {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background-color: $color-celeste;
+      box-shadow: 0 0 0 3px rgba($color-amarillo, 0.7);
+      flex-shrink: 0;
+    }
+  }
+}
+
+.current-badge {
+  font-family: $font-primary;
+  font-weight: 700;
+  font-size: 0.78rem;
+  color: $color-marron;
+  background-color: rgba($color-amarillo, 0.42);
+  border: 1px solid rgba(darken($color-amarillo, 12%), 0.75);
+  border-radius: 999px;
+  padding: 0.24rem 0.75rem;
+  white-space: nowrap;
+}
+
+// Campo numérico de porcentaje de IVA
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+
+  label {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: $color-marron-claro;
+  }
+
+  input[type='number'] {
+    width: 100%;
+    max-width: 16rem;
+    box-sizing: border-box;
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 1rem;
+    color: $color-marron;
+    background-color: $color-blanco-crema;
+    border: 1.5px solid rgba($color-beige, 0.95);
+    border-radius: 12px;
+    padding: 0.6rem 0.85rem;
+    box-shadow: 0 2px 6px rgba($color-marron, 0.04);
+    transition:
+      border-color 0.18s ease,
+      box-shadow 0.18s ease,
+      background-color 0.18s ease;
+
+    &:hover:not(:focus):not(:disabled) {
+      border-color: $color-marron-claro;
+    }
+
+    &:focus {
+      outline: none;
+      border-color: $color-celeste;
+      box-shadow:
+        0 0 0 3.5px rgba($color-celeste, 0.32),
+        0 4px 10px rgba($color-marron, 0.08);
+    }
+
+    &:disabled {
+      opacity: 0.58;
+      cursor: not-allowed;
+      background-color: rgba($color-beige, 0.25);
+    }
+  }
+
+  small {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.8rem;
+    color: $color-marron-claro;
+
+    strong {
+      color: $color-marron;
+      background-color: rgba($color-beige, 0.35);
+      border-radius: 6px;
+      padding: 0.08rem 0.4rem;
+    }
+  }
+}
+
+// Botones rápidos de porcentaje ("0%", "5%", "12%", "15%")
+.quick-rates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  .chip {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.82rem;
+    color: $color-marron;
+    background: linear-gradient(135deg, rgba($color-amarillo, 0.35) 0%, rgba($color-amarillo, 0.65) 100%);
+    border: 1.5px solid rgba(darken($color-amarillo, 12%), 0.75);
+    border-radius: 999px;
+    padding: 0.34rem 0.85rem;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba($color-marron, 0.06);
+    transition:
+      transform 0.14s ease,
+      background-color 0.16s ease,
+      border-color 0.16s ease,
+      box-shadow 0.16s ease;
+
+    &:hover {
+      background: linear-gradient(135deg, $color-amarillo 0%, darken($color-amarillo, 5%) 100%);
+      border-color: darken($color-amarillo, 14%);
+      transform: translateY(-1px);
+      box-shadow: 0 5px 12px rgba($color-marron, 0.12);
+    }
+
+    &:active {
+      transform: translateY(0) scale(0.97);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba($color-celeste, 0.55);
+    }
+  }
+}
+
+// Caja de ejemplo / vista previa sobre $10.00
+.preview-box {
+  background-color: mix($color-blanco-crema, $color-beige, 86%);
+  border: 1.5px solid rgba($color-beige, 0.92);
+  border-radius: 16px;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  > small {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.78rem;
+    color: $color-marron-claro;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px dashed rgba($color-beige, 0.95);
+  }
+}
+
+.preview-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-family: $font-primary;
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: $color-marron-claro;
+
+  strong {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: $color-marron;
+    background-color: rgba($color-celeste, 0.25);
+    border: 1px solid rgba($color-celeste, 0.85);
+    border-radius: 999px;
+    padding: 0.18rem 0.68rem;
+  }
+
+  &:last-child strong {
+    background-color: $color-amarillo;
+    border-color: darken($color-amarillo, 10%);
+  }
+}
+
+// Acciones de la tarjeta ("Guardar IVA")
+.card-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.95rem;
+  border-top: 1.5px solid rgba($color-beige, 0.85);
+
+  .btn-primary {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: $color-blanco-crema;
+    background: linear-gradient(135deg, $color-rojo 0%, darken($color-rojo, 6%) 100%);
+    border: 1.5px solid $color-rojo;
+    border-radius: 12px;
+    padding: 0.6rem 1.25rem;
+    cursor: pointer;
+    box-shadow: 0 8px 18px -6px rgba($color-rojo, 0.42);
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.18s ease,
+      background 0.18s ease,
+      opacity 0.18s ease;
+
+    &:hover:not(:disabled) {
+      background: linear-gradient(135deg, lighten($color-rojo, 4%) 0%, $color-rojo 100%);
+      transform: translateY(-1.5px);
+      box-shadow: 0 12px 22px -6px rgba($color-rojo, 0.5);
+    }
+
+    &:active:not(:disabled) {
+      transform: translateY(0) scale(0.98);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3.5px rgba($color-amarillo, 0.75);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+  }
+}

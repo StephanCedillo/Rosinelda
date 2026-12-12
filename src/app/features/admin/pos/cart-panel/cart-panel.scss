@@ -1,0 +1,432 @@
+// ==========================================================================
+// Paleta Oficial · La Rosinelda
+// ==========================================================================
+$color-marron: #61340e;        // Títulos, textos principales y total final
+$color-marron-claro: #875c38;  // Subtítulos, precios unitarios y detalles secundarios
+$color-beige: #d9c090;         // Bordes suaves, separadores y fondos cálidos
+$color-rojo: #bb1f34;          // Botón principal Cobrar (.btn-checkout), eliminar y descuentos
+$color-amarillo: #fbd356;      // Botón Limpiar, resaltados y acentos cálidos
+$color-celeste: #7dcbe3;       // Controles de cantidad, enfoque y toques frescos
+$color-blanco-crema: #ffffff;  // Superficie del panel y filas de la orden
+
+// ==========================================================================
+// Tipografía Oficial
+// ==========================================================================
+$font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+@font-face {
+  font-family: 'Myriad Pro';
+  src: url('/assets/fonts/MyriadPro-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+// ==========================================================================
+// Animaciones
+// ==========================================================================
+@keyframes cartPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes lineSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+// ==========================================================================
+// Estilos Modernos del Panel de Orden Actual
+// ==========================================================================
+:host {
+  display: block;
+  font-family: $font-primary;
+  color: $color-marron;
+}
+
+.cart-panel {
+  position: relative;
+  font-family: $font-primary;
+  color: $color-marron;
+  background: linear-gradient(
+    180deg,
+    $color-blanco-crema 0%,
+    mix($color-blanco-crema, $color-beige, 90%) 100%
+  );
+  border: 1.5px solid rgba($color-beige, 0.95);
+  border-radius: 22px;
+  padding: 1.3rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  overflow: hidden;
+  box-shadow:
+    0 18px 40px -14px rgba($color-marron, 0.18),
+    0 4px 12px rgba($color-marron-claro, 0.06);
+  animation: cartPanelIn 0.24s ease-out both;
+
+  // Franja decorativa superior con los colores oficiales de La Rosinelda
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: linear-gradient(
+      90deg,
+      $color-rojo 0%,
+      $color-amarillo 35%,
+      $color-celeste 70%,
+      $color-marron-claro 100%
+    );
+  }
+}
+
+// Cabecera ("Orden actual" + "Limpiar")
+.cart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.25rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1.5px solid rgba($color-beige, 0.85);
+
+  h2 {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 1.3rem;
+    letter-spacing: -0.015em;
+    color: $color-marron;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    &::before {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background-color: $color-rojo;
+      box-shadow: 0 0 0 3px rgba($color-amarillo, 0.7);
+      flex-shrink: 0;
+    }
+  }
+
+  .btn-secondary {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.8rem;
+    color: $color-marron;
+    background-color: rgba($color-amarillo, 0.35);
+    border: 1.5px solid rgba(darken($color-amarillo, 12%), 0.75);
+    border-radius: 10px;
+    padding: 0.36rem 0.8rem;
+    cursor: pointer;
+    transition:
+      background-color 0.16s ease,
+      border-color 0.16s ease,
+      transform 0.14s ease;
+
+    &:hover {
+      background-color: $color-amarillo;
+      border-color: darken($color-amarillo, 14%);
+      transform: translateY(-1px);
+    }
+
+    &:active {
+      transform: translateY(0) scale(0.97);
+    }
+  }
+}
+
+// Carrito vacío
+.empty-cart {
+  font-family: $font-primary;
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: $color-marron-claro;
+  background-color: rgba($color-beige, 0.25);
+  border: 1.5px dashed rgba($color-beige, 0.95);
+  border-radius: 14px;
+  padding: 1.15rem 1rem;
+  text-align: center;
+  margin: 0;
+}
+
+// Lista de productos en la orden
+.cart-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  max-height: 22rem;
+  overflow-y: auto;
+  padding-right: 0.2rem;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: rgba($color-beige, 0.25);
+    border-radius: 999px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba($color-marron-claro, 0.45);
+    border-radius: 999px;
+
+    &:hover {
+      background: rgba($color-marron-claro, 0.7);
+    }
+  }
+}
+
+.cart-line {
+  background-color: $color-blanco-crema;
+  border: 1.5px solid rgba($color-beige, 0.88);
+  border-radius: 15px;
+  padding: 0.7rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  box-shadow: 0 4px 12px -6px rgba($color-marron, 0.1);
+  animation: lineSlideIn 0.2s ease-out both;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+
+  &:hover {
+    border-color: $color-celeste;
+    box-shadow: 0 8px 18px -8px rgba($color-marron, 0.14);
+  }
+}
+
+.line-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+
+  strong {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: $color-marron;
+    line-height: 1.25;
+  }
+
+  small {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.76rem;
+    color: $color-marron-claro;
+    white-space: nowrap;
+  }
+}
+
+.line-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  // Botones "-" y "+"
+  button:not(.btn-remove) {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.9rem;
+    line-height: 1;
+    width: 1.85rem;
+    height: 1.85rem;
+    border-radius: 9px;
+    color: $color-marron;
+    background-color: rgba($color-celeste, 0.24);
+    border: 1.5px solid rgba($color-celeste, 0.9);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.13s ease;
+
+    &:hover {
+      background-color: $color-celeste;
+      transform: translateY(-1px);
+    }
+
+    &:active {
+      transform: scale(0.95);
+    }
+  }
+
+  // Cantidad actual
+  > span {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.88rem;
+    min-width: 1.5rem;
+    text-align: center;
+    color: $color-marron;
+    background-color: mix($color-blanco-crema, $color-beige, 80%);
+    border: 1px solid rgba($color-beige, 0.9);
+    border-radius: 8px;
+    padding: 0.2rem 0.4rem;
+  }
+
+  // Subtotal de la línea
+  .line-total {
+    margin-left: auto;
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: $color-marron;
+    background-color: rgba($color-amarillo, 0.35);
+    border: 1px solid rgba(darken($color-amarillo, 10%), 0.55);
+    border-radius: 999px;
+    padding: 0.18rem 0.65rem;
+    white-space: nowrap;
+  }
+
+  // Botón eliminar "×"
+  .btn-remove {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1;
+    width: 1.85rem;
+    height: 1.85rem;
+    border-radius: 9px;
+    color: $color-rojo;
+    background-color: rgba($color-rojo, 0.08);
+    border: 1.5px solid rgba($color-rojo, 0.35);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.13s ease;
+
+    &:hover {
+      color: $color-blanco-crema;
+      background-color: $color-rojo;
+      border-color: $color-rojo;
+      transform: translateY(-1px);
+    }
+
+    &:active {
+      transform: scale(0.95);
+    }
+  }
+}
+
+// Resumen financiero (Subtotal, Descuento, IVA, Total)
+.summary {
+  background-color: $color-blanco-crema;
+  border: 1.5px solid rgba($color-beige, 0.9);
+  border-radius: 16px;
+  padding: 0.85rem 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  box-shadow: 0 4px 12px -6px rgba($color-marron, 0.1);
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.86rem;
+    color: $color-marron-claro;
+
+    span:last-child {
+      color: $color-marron;
+    }
+
+    &.discount {
+      color: $color-rojo;
+
+      span {
+        color: $color-rojo;
+      }
+    }
+
+    &.total {
+      margin-top: 0.35rem;
+      padding-top: 0.6rem;
+      border-top: 1.5px dashed rgba($color-beige, 0.95);
+      font-size: 1.08rem;
+      color: $color-marron;
+
+      strong {
+        font-weight: 700;
+        color: $color-marron;
+
+        &:last-child {
+          background-color: $color-amarillo;
+          border: 1px solid darken($color-amarillo, 10%);
+          border-radius: 999px;
+          padding: 0.22rem 0.78rem;
+          box-shadow: 0 3px 8px rgba($color-marron, 0.1);
+        }
+      }
+    }
+  }
+}
+
+// Botón principal de cobro ("Cobrar ...")
+.btn-checkout {
+  width: 100%;
+  font-family: $font-primary;
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+  color: $color-blanco-crema;
+  background: linear-gradient(135deg, $color-rojo 0%, darken($color-rojo, 6%) 100%);
+  border: 1.5px solid $color-rojo;
+  border-radius: 14px;
+  padding: 0.8rem 1.15rem;
+  cursor: pointer;
+  box-shadow: 0 10px 22px -6px rgba($color-rojo, 0.45);
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.18s ease,
+    background 0.18s ease,
+    opacity 0.18s ease;
+
+  &:hover:not(:disabled) {
+    background: linear-gradient(135deg, lighten($color-rojo, 4%) 0%, $color-rojo 100%);
+    transform: translateY(-1.5px);
+    box-shadow: 0 14px 26px -6px rgba($color-rojo, 0.54);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0) scale(0.985);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3.5px rgba($color-amarillo, 0.75);
+  }
+
+  &:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+  }
+}

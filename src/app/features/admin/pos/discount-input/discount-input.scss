@@ -1,0 +1,217 @@
+@use 'sass:color';
+
+// ==========================================================================
+// Paleta Oficial · La Rosinelda
+// ==========================================================================
+$color-marron: #61340e;        // Títulos, textos principales y montos
+$color-marron-claro: #875c38;  // Etiquetas, placeholders y detalles secundarios
+$color-beige: #d9c090;         // Bordes suaves, separadores y fondos cálidos
+$color-rojo: #bb1f34;          // Descuento aplicado (.discount-applied) y botón Quitar (.btn-clear)
+$color-amarillo: #fbd356;      // Resaltados y acentos cálidos
+$color-celeste: #7dcbe3;       // Enfoque del input y toques frescos
+$color-blanco-crema: #ffffff;  // Superficie del bloque y campo de entrada
+
+// ==========================================================================
+// Tipografía
+// ==========================================================================
+$font-primary: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+// ==========================================================================
+// Animaciones
+// ==========================================================================
+@keyframes discountFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// ==========================================================================
+// Estilos del Bloque de Descuento POS
+// ==========================================================================
+:host {
+  display: block;
+  font-family: $font-primary;
+  color: $color-marron;
+}
+
+.discount-box {
+  font-family: $font-primary;
+  color: $color-marron;
+  background-color: $color-blanco-crema;
+  border: 1.5px solid rgba($color-beige, 0.92);
+  border-radius: 16px;
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  box-shadow: 0 4px 12px -6px rgba($color-marron, 0.08);
+  animation: discountFadeIn 0.2s ease-out both;
+
+  > label {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: $color-marron-claro;
+    margin-bottom: -0.2rem;
+  }
+}
+
+.discount-select-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px dashed rgba($color-beige, 0.9);
+
+  label {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: $color-marron-claro;
+  }
+
+  select {
+    width: 100%;
+    box-sizing: border-box;
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: $color-marron;
+    background-color: color.mix($color-blanco-crema, $color-beige, $weight: 92%);
+    border: 1.5px solid rgba($color-beige, 0.95);
+    border-radius: 12px;
+    padding: 0.52rem 0.78rem;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba($color-marron, 0.04);
+    transition:
+      border-color 0.18s ease,
+      box-shadow 0.18s ease,
+      background-color 0.18s ease;
+
+    &:hover:not(:focus):not(:disabled) {
+      border-color: $color-marron-claro;
+      background-color: rgba($color-amarillo, 0.14);
+    }
+
+    &:focus {
+      outline: none;
+      border-color: color.adjust($color-celeste, $lightness: -14%);
+      background-color: $color-blanco-crema;
+      box-shadow:
+        0 0 0 3.5px rgba($color-celeste, 0.32),
+        0 4px 10px rgba($color-marron, 0.08);
+    }
+
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      background-color: rgba($color-beige, 0.25);
+    }
+  }
+}
+
+.discount-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+
+  input[type='number'] {
+    flex: 1;
+    min-width: 0;
+    box-sizing: border-box;
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: $color-marron;
+    background-color: $color-blanco-crema;
+    border: 1.5px solid rgba($color-beige, 0.95);
+    border-radius: 12px;
+    padding: 0.52rem 0.8rem;
+    box-shadow: 0 2px 6px rgba($color-marron, 0.04);
+    transition:
+      border-color 0.18s ease,
+      box-shadow 0.18s ease,
+      background-color 0.18s ease;
+
+    &::placeholder {
+      color: rgba($color-marron-claro, 0.6);
+      font-weight: 400;
+    }
+
+    &:hover:not(:focus):not(:disabled) {
+      border-color: $color-marron-claro;
+    }
+
+    &:focus {
+      outline: none;
+      border-color: color.adjust($color-celeste, $lightness: -14%);
+      box-shadow:
+        0 0 0 3.5px rgba($color-celeste, 0.32),
+        0 4px 10px rgba($color-marron, 0.08);
+    }
+
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      background-color: rgba($color-beige, 0.25);
+    }
+  }
+
+  .btn-clear {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.8rem;
+    color: $color-rojo;
+    background-color: rgba($color-rojo, 0.08);
+    border: 1.5px solid rgba($color-rojo, 0.38);
+    border-radius: 12px;
+    padding: 0.5rem 0.85rem;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 0.16s ease,
+      color 0.16s ease,
+      border-color 0.16s ease,
+      transform 0.14s ease;
+
+    &:hover {
+      color: $color-blanco-crema;
+      background-color: $color-rojo;
+      border-color: $color-rojo;
+      transform: translateY(-1px);
+    }
+
+    &:active {
+      transform: translateY(0) scale(0.97);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba($color-amarillo, 0.7);
+    }
+  }
+}
+
+.discount-applied {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  font-family: $font-primary;
+  font-weight: 700;
+  font-size: 0.78rem;
+  color: $color-rojo;
+  background-color: rgba($color-amarillo, 0.32);
+  border: 1px solid rgba(color.adjust($color-amarillo, $lightness: -12%), 0.65);
+  border-radius: 999px;
+  padding: 0.2rem 0.7rem;
+  animation: discountFadeIn 0.18s ease-out both;
+}

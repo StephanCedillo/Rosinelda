@@ -13,7 +13,6 @@ export interface PaymentConfirmPayload {
   reference: string | null;
   simulateDecline: boolean;
 }
-
 @Component({
   selector: 'app-payment-dialog',
   imports: [CommonModule, CashForm, CardForm, TransferForm],
@@ -31,6 +30,7 @@ export class PaymentDialog {
   readonly confirmPayment = output<PaymentConfirmPayload>();
 
   readonly method = signal<SalePaymentMethod>('cash');
+  readonly customCustomer = signal<boolean>(false);
   readonly customerName = signal<string>('Consumidor Final');
   readonly customerDoc = signal<string>('');
 
@@ -48,6 +48,19 @@ export class PaymentDialog {
     }
     return true;
   });
+
+  useConsumidorFinal(): void {
+    this.customCustomer.set(false);
+    this.customerName.set('Consumidor Final');
+    this.customerDoc.set('');
+  }
+
+  enableCustomCustomer(): void {
+    this.customCustomer.set(true);
+    if (this.customerName().trim() === 'Consumidor Final') {
+      this.customerName.set('');
+    }
+  }
 
   runSimulation(): void {
     this.simMessage.set(null);
@@ -96,8 +109,10 @@ export class PaymentDialog {
     if (!this.canConfirm()) return;
 
     const currentMethod = this.method();
-    const cleanDoc = this.customerDoc().trim();
-    const cleanName = this.customerName().trim() || 'Consumidor Final';
+    const cleanDoc = this.customCustomer() ? this.customerDoc().trim() : '';
+    const cleanName = this.customCustomer()
+      ? this.customerName().trim() || 'Consumidor Final'
+      : 'Consumidor Final';
 
     const payload: PaymentConfirmPayload = {
       method: currentMethod,

@@ -1,55 +1,106 @@
-@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap');
+// ==========================================================================
+// Paleta Oficial · La Rosinelda
+// ==========================================================================
+$color-marron: #61340e;        // Títulos, marca, textos principales y acentos fuertes
+$color-marron-claro: #875c38;  // Subtítulos, etiquetas, placeholders y pie
+$color-beige: #d9c090;         // Bordes suaves, separadores y fondos cálidos
+$color-rojo: #bb1f34;          // Franja sabor rojo, errores (.error-banner) y botón Iniciar sesión
+$color-amarillo: #fbd356;      // Franja sabor amarillo, etiqueta artesanal y acentos cálidos
+$color-celeste: #7dcbe3;       // Franja sabor celeste, enfoque de campos y toques frescos
+$color-blanco-crema: #ffffff;  // Superficie de la tarjeta y campos limpios
 
-// ==========================================
-// Paleta Oficial La Rosinelda (HEX exactos)
-// ==========================================
-$color-marron:       #61340E; // Títulos, textos principales
-$color-marron-claro: #875C38; // Detalles y texto secundario
-$color-beige:        #D9C090; // Fondos suaves y bordes cálidos
-$color-rojo:         #BB1F34; // Botones y llamadas a la acción
-$color-amarillo:     #FBD356; // Resaltados y acentos
-$color-celeste:      #7DCBE3; // Fondos y detalles frescos
-$color-blanco-crema: #FFFFFF; // Fondo principal de tarjeta
+// ==========================================================================
+// Tipografía Oficial
+// ==========================================================================
+$font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 
-$font-oficial: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+@font-face {
+  font-family: 'Myriad Pro';
+  src: url('/assets/fonts/MyriadPro-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
 
+// ==========================================================================
+// Animaciones
+// ==========================================================================
+@keyframes loginCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes errorSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes spinLoader {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// ==========================================================================
+// Estilos Modernos de Inicio de Sesión
+// ==========================================================================
 :host {
   display: block;
-  font-family: $font-oficial;
+  font-family: $font-primary;
   color: $color-marron;
 }
 
 .login-container {
-  min-height: 100dvh;
-  display: grid;
-  place-items: center;
+  min-height: 100vh;
   padding: 1.5rem;
-  // Fondo fresco y alegre combinando celeste suave, blanco crema y beige tipo barquillo
-  background-color: $color-blanco-crema;
-  background-image:
-    radial-gradient(circle at 12% 18%, rgba($color-celeste, 0.38) 0%, transparent 42%),
-    radial-gradient(circle at 88% 82%, rgba($color-amarillo, 0.35) 0%, transparent 45%),
-    linear-gradient(135deg, rgba($color-beige, 0.35) 0%, rgba($color-celeste, 0.16) 100%);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: $font-primary;
+  color: $color-marron;
+  background:
+    radial-gradient(circle at top right, rgba($color-celeste, 0.24), transparent 44%),
+    radial-gradient(circle at top left, rgba($color-amarillo, 0.26), transparent 42%),
+    radial-gradient(circle at bottom left, rgba($color-rojo, 0.1), transparent 45%),
+    linear-gradient(180deg, $color-blanco-crema 0%, mix($color-blanco-crema, $color-beige, 86%) 100%);
 }
 
+// Tarjeta principal con efecto glassmorphism suave
 .login-card {
   width: 100%;
-  max-width: 430px;
-  background-color: $color-blanco-crema;
-  border: 2px solid rgba($color-beige, 0.85);
-  border-radius: 22px;
+  max-width: 27rem;
   overflow: hidden;
+  border-radius: 24px;
+  border: 1.5px solid rgba($color-beige, 0.95);
+  background: rgba($color-blanco-crema, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   box-shadow:
-    0 18px 40px -12px rgba($color-marron, 0.18),
-    0 4px 12px -2px rgba($color-marron, 0.08);
-  transition: transform 0.25s ease;
+    0 24px 60px -14px rgba($color-marron, 0.24),
+    0 6px 18px -4px rgba($color-marron-claro, 0.1),
+    inset 0 1px 0 rgba($color-blanco-crema, 0.95);
+  animation: loginCardIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-// Franja tricolor superior (Rojo, Amarillo, Celeste)
+// Franja superior con los acentos de sabor de La Rosinelda
 .flavor-ribbon {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  height: 10px;
+  height: 6px;
+  width: 100%;
 
   .ribbon-red {
     background-color: $color-rojo;
@@ -65,74 +116,104 @@ $font-oficial: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
 }
 
 .card-body {
-  padding: 2.25rem 2rem 2rem;
+  padding: 1.75rem 1.65rem 1.35rem;
+
+  @media (max-width: 480px) {
+    padding: 1.45rem 1.2rem 1.15rem;
+  }
 }
 
+// Cabecera de marca
 .login-header {
   text-align: center;
-  margin-bottom: 1.85rem;
-
-  .brand-tag {
-    display: inline-block;
-    background-color: $color-amarillo;
-    color: $color-marron;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.09em;
-    padding: 0.3rem 0.85rem;
-    border-radius: 999px;
-    margin-bottom: 0.75rem;
-  }
-
-  .brand-name {
-    margin: 0;
-    font-size: 2rem;
-    font-weight: 700;
-    color: $color-marron;
-    line-height: 1.15;
-  }
-
-  .subtitle {
-    margin: 0.4rem 0 0;
-    font-size: 0.98rem;
-    font-weight: 600;
-    color: $color-marron-claro;
-  }
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.1rem;
+  border-bottom: 1.5px dashed rgba($color-beige, 0.9);
 }
 
+.brand-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.brand-tag {
+  font-family: $font-primary;
+  font-weight: 700;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: $color-marron;
+  background-color: rgba($color-amarillo, 0.42);
+  border: 1px solid rgba(darken($color-amarillo, 12%), 0.75);
+  border-radius: 999px;
+  padding: 0.22rem 0.78rem;
+}
+
+.brand-name {
+  font-family: $font-primary;
+  font-weight: 700;
+  font-size: clamp(1.75rem, 3.2vw, 2.15rem);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: $color-marron;
+  margin: 0;
+}
+
+.subtitle {
+  font-family: $font-primary;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: $color-marron-claro;
+  margin: 0.45rem 0 0;
+}
+
+// Formulario de acceso
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1.05rem;
 }
 
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.42rem;
 
   label {
-    font-size: 0.9rem;
+    font-family: $font-primary;
     font-weight: 700;
-    color: $color-marron;
-    padding-left: 0.15rem;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: $color-marron-claro;
   }
+}
+
+.input-wrapper {
+  position: relative;
 
   input {
     width: 100%;
     box-sizing: border-box;
-    padding: 0.82rem 1rem;
-    font-family: $font-oficial;
-    font-size: 0.96rem;
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.92rem;
     color: $color-marron;
-    background-color: rgba($color-beige, 0.16);
-    border: 2px solid $color-beige;
+    background-color: $color-blanco-crema;
+    border: 1.5px solid rgba($color-beige, 0.95);
     border-radius: 12px;
-    outline: none;
-    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    padding: 0.65rem 0.9rem;
+    box-shadow: 0 2px 6px rgba($color-marron, 0.04);
+    transition:
+      border-color 0.18s ease,
+      box-shadow 0.18s ease,
+      background-color 0.18s ease;
 
     &::placeholder {
-      color: rgba($color-marron-claro, 0.65);
+      color: rgba($color-marron-claro, 0.6);
+      font-weight: 400;
     }
 
     &:hover:not(:focus) {
@@ -140,113 +221,115 @@ $font-oficial: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
     }
 
     &:focus {
-      background-color: $color-blanco-crema;
+      outline: none;
       border-color: $color-celeste;
-      box-shadow: 0 0 0 4px rgba($color-celeste, 0.28);
+      box-shadow:
+        0 0 0 3.5px rgba($color-celeste, 0.32),
+        0 4px 12px rgba($color-marron, 0.08);
     }
   }
 }
 
+// Banner de error de autenticación
 .error-banner {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  padding: 0.75rem 0.95rem;
   background-color: rgba($color-rojo, 0.08);
-  border: 1.5px solid rgba($color-rojo, 0.35);
-  border-radius: 12px;
+  border: 1.5px solid rgba($color-rojo, 0.45);
+  border-left: 5px solid $color-rojo;
+  border-radius: 13px;
+  padding: 0.7rem 0.85rem;
+  animation: errorSlideIn 0.2s ease-out both;
 
   .error-dot {
     width: 8px;
     height: 8px;
-    border-radius: 50%;
+    border-radius: 9999px;
     background-color: $color-rojo;
     flex-shrink: 0;
   }
 
   .error-message {
-    margin: 0;
-    font-size: 0.88rem;
-    font-weight: 600;
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.84rem;
     color: $color-rojo;
+    margin: 0;
     line-height: 1.35;
   }
 }
 
+// Botón principal de envío ("Iniciar sesión" / "Ingresando...")
 .btn-submit {
   margin-top: 0.35rem;
   width: 100%;
-  padding: 0.92rem 1.25rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
-  font-family: $font-oficial;
-  font-size: 1rem;
+  gap: 0.55rem;
+  font-family: $font-primary;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  font-size: 0.96rem;
+  letter-spacing: 0.01em;
   color: $color-blanco-crema;
-  background-color: $color-rojo;
-  border: none;
-  border-radius: 12px;
+  background: linear-gradient(135deg, $color-rojo 0%, darken($color-rojo, 6%) 100%);
+  border: 1.5px solid $color-rojo;
+  border-radius: 14px;
+  padding: 0.78rem 1.2rem;
   cursor: pointer;
-  box-shadow: 0 6px 16px rgba($color-rojo, 0.28);
-  transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+  box-shadow: 0 10px 22px -6px rgba($color-rojo, 0.45);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.18s ease,
+    background 0.18s ease,
+    opacity 0.18s ease;
 
   &:hover:not(:disabled) {
-    background-color: darken($color-rojo, 6%);
-    transform: translateY(-1px);
-    box-shadow: 0 8px 20px rgba($color-rojo, 0.35);
+    background: linear-gradient(135deg, lighten($color-rojo, 4%) 0%, $color-rojo 100%);
+    transform: translateY(-1.5px);
+    box-shadow: 0 14px 26px -6px rgba($color-rojo, 0.54);
   }
 
   &:active:not(:disabled) {
-    transform: translateY(0);
+    transform: translateY(0) scale(0.985);
   }
 
   &:focus-visible {
-    outline: 3px solid $color-amarillo;
-    outline-offset: 2px;
+    outline: none;
+    box-shadow: 0 0 0 3.5px rgba($color-amarillo, 0.75);
   }
 
   &:disabled {
-    background-color: $color-beige;
-    color: $color-marron-claro;
-    box-shadow: none;
+    opacity: 0.48;
     cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .spinner {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 9999px;
+    border: 2.5px solid rgba($color-blanco-crema, 0.35);
+    border-top-color: $color-blanco-crema;
+    animation: spinLoader 0.75s linear infinite;
+    flex-shrink: 0;
   }
 }
 
-.spinner {
-  width: 16px;
-  height: 16px;
-  border: 2.5px solid rgba($color-blanco-crema, 0.4);
-  border-top-color: $color-blanco-crema;
-  border-radius: 50%;
-  animation: spin 0.75s linear infinite;
-}
-
+// Pie de la tarjeta
 .login-footer {
-  padding: 0.95rem 1.5rem;
   text-align: center;
-  background-color: rgba($color-beige, 0.28);
-  border-top: 1px solid rgba($color-beige, 0.65);
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: $color-marron-claro;
-}
+  padding: 0.85rem 1.25rem;
+  background-color: rgba($color-beige, 0.25);
+  border-top: 1px solid rgba($color-beige, 0.85);
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (max-width: 480px) {
-  .card-body {
-    padding: 1.85rem 1.35rem 1.65rem;
-  }
-
-  .login-header .brand-name {
-    font-size: 1.75rem;
+  span {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.76rem;
+    color: $color-marron-claro;
+    letter-spacing: 0.02em;
   }
 }

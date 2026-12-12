@@ -1,0 +1,217 @@
+// ==========================================================================
+// Paleta Oficial · La Rosinelda
+// ==========================================================================
+$color-marron: #61340e;        // Títulos, montos principales y vuelto estimado
+$color-marron-claro: #875c38;  // Etiquetas, subtítulos y detalles secundarios
+$color-beige: #d9c090;         // Bordes suaves, separadores y fondos cálidos
+$color-rojo: #bb1f34;          // Monto faltante (.insufficient) y énfasis de alerta
+$color-amarillo: #fbd356;      // Billetes rápidos (.chip), acentos cálidos y resaltados
+$color-celeste: #7dcbe3;       // Enfoque de campos, caja de vuelto y toques frescos
+$color-blanco-crema: #ffffff;  // Superficie del formulario y campos limpios
+
+// ==========================================================================
+// Tipografía Oficial
+// ==========================================================================
+$font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+@font-face {
+  font-family: 'Myriad Pro';
+  src: url('/assets/fonts/MyriadPro-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+// ==========================================================================
+// Animaciones
+// ==========================================================================
+@keyframes cashFormIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// ==========================================================================
+// Estilos Modernos del Formulario de Pago en Efectivo
+// ==========================================================================
+:host {
+  display: block;
+  font-family: $font-primary;
+  color: $color-marron;
+}
+
+.payment-form.cash-form {
+  position: relative;
+  font-family: $font-primary;
+  color: $color-marron;
+  background: linear-gradient(
+    180deg,
+    $color-blanco-crema 0%,
+    mix($color-blanco-crema, $color-beige, 90%) 100%
+  );
+  border: 1.5px solid rgba($color-beige, 0.95);
+  border-radius: 18px;
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  overflow: hidden;
+  box-shadow:
+    0 12px 26px -12px rgba($color-marron, 0.14),
+    0 2px 6px rgba($color-marron-claro, 0.06);
+  animation: cashFormIn 0.22s ease-out both;
+
+  // Franja decorativa superior con los colores oficiales
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(
+      90deg,
+      $color-rojo 0%,
+      $color-amarillo 35%,
+      $color-celeste 70%,
+      $color-marron-claro 100%
+    );
+  }
+}
+
+// Campo de efectivo recibido
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.15rem;
+
+  label {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: $color-marron-claro;
+  }
+
+  input[type='number'] {
+    width: 100%;
+    box-sizing: border-box;
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.98rem;
+    color: $color-marron;
+    background-color: $color-blanco-crema;
+    border: 1.5px solid rgba($color-beige, 0.95);
+    border-radius: 12px;
+    padding: 0.6rem 0.85rem;
+    box-shadow: 0 2px 6px rgba($color-marron, 0.04);
+    transition:
+      border-color 0.18s ease,
+      box-shadow 0.18s ease,
+      background-color 0.18s ease;
+
+    &:hover:not(:focus):not(:disabled) {
+      border-color: $color-marron-claro;
+    }
+
+    &:focus {
+      outline: none;
+      border-color: $color-celeste;
+      box-shadow:
+        0 0 0 3.5px rgba($color-celeste, 0.32),
+        0 4px 10px rgba($color-marron, 0.08);
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      background-color: rgba($color-beige, 0.25);
+    }
+  }
+}
+
+// Accesos rápidos de billetes / montos
+.quick-bills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+
+  .chip {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.8rem;
+    color: $color-marron;
+    background: linear-gradient(135deg, rgba($color-amarillo, 0.38) 0%, rgba($color-amarillo, 0.68) 100%);
+    border: 1.5px solid rgba(darken($color-amarillo, 12%), 0.75);
+    border-radius: 999px;
+    padding: 0.34rem 0.8rem;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba($color-marron, 0.06);
+    transition:
+      transform 0.14s ease,
+      background-color 0.16s ease,
+      border-color 0.16s ease,
+      box-shadow 0.16s ease;
+
+    &:hover {
+      background: linear-gradient(135deg, $color-amarillo 0%, darken($color-amarillo, 5%) 100%);
+      border-color: darken($color-amarillo, 14%);
+      transform: translateY(-1px);
+      box-shadow: 0 5px 12px rgba($color-marron, 0.12);
+    }
+
+    &:active {
+      transform: translateY(0) scale(0.97);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba($color-celeste, 0.55);
+    }
+  }
+}
+
+// Caja de vuelto estimado / monto faltante
+.change-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  background-color: rgba($color-celeste, 0.15);
+  border: 1.5px solid rgba($color-celeste, 0.85);
+  border-radius: 14px;
+  padding: 0.75rem 0.95rem;
+
+  span {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.86rem;
+    color: $color-marron-claro;
+  }
+
+  strong {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.98rem;
+    color: $color-marron;
+    background-color: $color-blanco-crema;
+    border: 1px solid rgba($color-celeste, 0.95);
+    border-radius: 999px;
+    padding: 0.2rem 0.75rem;
+    box-shadow: 0 2px 6px rgba($color-marron, 0.06);
+
+    &.insufficient {
+      color: $color-rojo;
+      background-color: rgba($color-rojo, 0.1);
+      border-color: rgba($color-rojo, 0.45);
+    }
+  }
+}

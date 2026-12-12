@@ -1,0 +1,487 @@
+// ==========================================================================
+// Paleta Oficial · La Rosinelda
+// ==========================================================================
+$color-marron: #61340e;        // Títulos, textos principales y pestañas/chips activos
+$color-marron-claro: #875c38;  // Etiquetas, subtítulos y detalles secundarios
+$color-beige: #d9c090;         // Bordes suaves, separadores y fondos cálidos
+$color-rojo: #bb1f34;          // Confirmar venta (.btn-primary) y errores de simulación (.sim-error)
+$color-amarillo: #fbd356;      // Resaltados, acentos cálidos y estado activo
+$color-celeste: #7dcbe3;       // Enfoque de campos, mensajes de simulación y toques frescos
+$color-blanco-crema: #ffffff;  // Superficie principal del modal y campos limpios
+
+// ==========================================================================
+// Tipografía Oficial
+// ==========================================================================
+$font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+@font-face {
+  font-family: 'Myriad Pro';
+  src: url('/assets/fonts/MyriadPro-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+// ==========================================================================
+// Animaciones
+// ==========================================================================
+@keyframes checkoutBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes checkoutModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes customerReveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// ==========================================================================
+// Estilos Modernos del Modal de Cobro
+// ==========================================================================
+:host {
+  font-family: $font-primary;
+  color: $color-marron;
+}
+
+// Backdrop del modal
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba($color-marron, 0.48);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: checkoutBackdropIn 0.2s ease-out forwards;
+}
+
+// Tarjeta principal del modal
+.modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 34rem;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  font-family: $font-primary;
+  color: $color-marron;
+  background: linear-gradient(
+    180deg,
+    $color-blanco-crema 0%,
+    mix($color-blanco-crema, $color-beige, 90%) 100%
+  );
+  border: 1.5px solid rgba($color-beige, 0.95);
+  border-radius: 22px;
+  padding: 1.35rem 1.45rem;
+  box-shadow:
+    0 24px 60px -12px rgba($color-marron, 0.3),
+    0 6px 18px -4px rgba($color-marron-claro, 0.14),
+    inset 0 1px 0 rgba($color-blanco-crema, 0.9);
+  animation: checkoutModalIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+
+  &::-webkit-scrollbar {
+    width: 7px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: rgba($color-beige, 0.25);
+    border-radius: 999px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba($color-marron-claro, 0.45);
+    border-radius: 999px;
+
+    &:hover {
+      background: rgba($color-marron-claro, 0.7);
+    }
+  }
+
+  // Franja superior con los colores oficiales de La Rosinelda
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: linear-gradient(
+      90deg,
+      $color-rojo 0%,
+      $color-amarillo 35%,
+      $color-celeste 70%,
+      $color-marron-claro 100%
+    );
+  }
+}
+
+// Encabezado del modal ("Cobrar — $..." + botón cerrar)
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.25rem;
+  padding-bottom: 0.8rem;
+  margin-bottom: 1rem;
+  border-bottom: 1.5px solid rgba($color-beige, 0.85);
+
+  h2 {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 1.32rem;
+    letter-spacing: -0.015em;
+    color: $color-marron;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+
+    &::before {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background-color: $color-rojo;
+      box-shadow: 0 0 0 3px rgba($color-amarillo, 0.7);
+      flex-shrink: 0;
+    }
+  }
+}
+
+.btn-close {
+  font-family: $font-primary;
+  font-weight: 700;
+  font-size: 1.15rem;
+  line-height: 1;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 10px;
+  color: $color-marron-claro;
+  background-color: rgba($color-beige, 0.25);
+  border: 1px solid rgba($color-beige, 0.85);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease,
+    border-color 0.16s ease,
+    transform 0.15s ease;
+
+  &:hover {
+    background-color: rgba($color-rojo, 0.12);
+    border-color: rgba($color-rojo, 0.45);
+    color: $color-rojo;
+    transform: rotate(90deg);
+  }
+}
+
+// Caja de selección de cliente ("Consumidor Final" / "Ingresar datos cliente")
+.customer-box {
+  background-color: $color-blanco-crema;
+  border: 1.5px solid rgba($color-beige, 0.9);
+  border-radius: 16px;
+  padding: 0.85rem 0.95rem;
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  box-shadow: 0 4px 12px -6px rgba($color-marron, 0.08);
+}
+
+.customer-mode-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  .chip {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.8rem;
+    color: $color-marron-claro;
+    background-color: rgba($color-beige, 0.25);
+    border: 1.5px solid rgba($color-beige, 0.9);
+    border-radius: 999px;
+    padding: 0.36rem 0.85rem;
+    cursor: pointer;
+    transition:
+      background-color 0.16s ease,
+      color 0.16s ease,
+      border-color 0.16s ease,
+      transform 0.14s ease,
+      box-shadow 0.16s ease;
+
+    &:hover {
+      background-color: rgba($color-amarillo, 0.32);
+      border-color: $color-amarillo;
+      color: $color-marron;
+      transform: translateY(-1px);
+    }
+
+    &.active {
+      color: $color-marron;
+      background: linear-gradient(135deg, $color-amarillo 0%, darken($color-amarillo, 6%) 100%);
+      border-color: darken($color-amarillo, 12%);
+      box-shadow: 0 4px 12px -4px rgba($color-marron, 0.2);
+    }
+  }
+}
+
+.customer-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+  animation: customerReveal 0.18s ease-out both;
+
+  @media (max-width: 520px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+
+  label {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: $color-marron-claro;
+  }
+
+  input[type='text'] {
+    width: 100%;
+    box-sizing: border-box;
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: $color-marron;
+    background-color: $color-blanco-crema;
+    border: 1.5px solid rgba($color-beige, 0.95);
+    border-radius: 12px;
+    padding: 0.55rem 0.8rem;
+    box-shadow: 0 2px 6px rgba($color-marron, 0.04);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+
+    &::placeholder {
+      color: rgba($color-marron-claro, 0.6);
+      font-weight: 400;
+    }
+
+    &:hover:not(:focus) {
+      border-color: $color-marron-claro;
+    }
+
+    &:focus {
+      outline: none;
+      border-color: $color-celeste;
+      box-shadow:
+        0 0 0 3.5px rgba($color-celeste, 0.32),
+        0 4px 10px rgba($color-marron, 0.08);
+    }
+  }
+}
+
+.customer-hint {
+  font-family: $font-primary;
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: $color-marron-claro;
+  background-color: rgba($color-celeste, 0.14);
+  border: 1px dashed rgba($color-celeste, 0.85);
+  border-radius: 11px;
+  padding: 0.48rem 0.75rem;
+  display: block;
+
+  strong {
+    color: $color-marron;
+  }
+}
+
+// Pestañas de método de pago ("Efectivo", "Tarjeta", "Transferencia")
+.method-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+  background-color: rgba($color-beige, 0.34);
+  border: 1.5px solid rgba($color-beige, 0.9);
+  border-radius: 15px;
+  padding: 0.35rem;
+  margin-bottom: 1rem;
+
+  button {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.84rem;
+    color: $color-marron-claro;
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    padding: 0.52rem 0.65rem;
+    cursor: pointer;
+    transition:
+      background-color 0.16s ease,
+      color 0.16s ease,
+      border-color 0.16s ease,
+      box-shadow 0.16s ease,
+      transform 0.14s ease;
+
+    &:hover:not(.active) {
+      color: $color-marron;
+      background-color: rgba($color-blanco-crema, 0.65);
+    }
+
+    &.active {
+      color: $color-marron;
+      background-color: $color-blanco-crema;
+      border-color: rgba($color-celeste, 0.95);
+      box-shadow:
+        0 4px 12px -4px rgba($color-marron, 0.18),
+        0 0 0 2px rgba($color-celeste, 0.25);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba($color-celeste, 0.5);
+    }
+  }
+}
+
+// Contenedor del formulario del método seleccionado
+.method-body {
+  margin-bottom: 1rem;
+}
+
+// Estado / resultado de simulación de pago
+.sim-status {
+  font-family: $font-primary;
+  font-weight: 700;
+  font-size: 0.84rem;
+  color: $color-marron;
+  background-color: rgba($color-celeste, 0.22);
+  border: 1.5px solid rgba($color-celeste, 0.9);
+  border-left: 5px solid $color-celeste;
+  border-radius: 13px;
+  padding: 0.68rem 0.9rem;
+  margin: 0 0 1rem;
+
+  &.sim-error {
+    color: $color-rojo;
+    background-color: rgba($color-rojo, 0.08);
+    border-color: rgba($color-rojo, 0.45);
+    border-left-color: $color-rojo;
+  }
+}
+
+// Pie del modal ("Cancelar", "Simular pago", "Confirmar venta")
+.modal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  padding-top: 1rem;
+  border-top: 1.5px solid rgba($color-beige, 0.85);
+
+  button {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.86rem;
+    border-radius: 12px;
+    padding: 0.58rem 1.05rem;
+    cursor: pointer;
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.18s ease,
+      background-color 0.18s ease,
+      border-color 0.18s ease,
+      color 0.18s ease,
+      opacity 0.18s ease;
+
+    &:active:not(:disabled) {
+      transform: translateY(0) scale(0.98);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+  }
+
+  .btn-secondary {
+    background-color: $color-blanco-crema;
+    color: $color-marron-claro;
+    border: 1.5px solid $color-beige;
+
+    &:hover:not(:disabled) {
+      background-color: rgba($color-beige, 0.32);
+      color: $color-marron;
+      border-color: $color-marron-claro;
+      transform: translateY(-1px);
+    }
+  }
+
+  .btn-outline {
+    background-color: rgba($color-celeste, 0.18);
+    color: $color-marron;
+    border: 1.5px solid rgba($color-celeste, 0.95);
+
+    &:hover:not(:disabled) {
+      background-color: rgba($color-amarillo, 0.45);
+      border-color: darken($color-amarillo, 12%);
+      transform: translateY(-1px);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba($color-celeste, 0.5);
+    }
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, $color-rojo 0%, darken($color-rojo, 6%) 100%);
+    color: $color-blanco-crema;
+    border: 1.5px solid $color-rojo;
+    box-shadow: 0 6px 16px -4px rgba($color-rojo, 0.42);
+
+    &:hover:not(:disabled) {
+      background: linear-gradient(135deg, lighten($color-rojo, 4%) 0%, $color-rojo 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px -4px rgba($color-rojo, 0.5);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3.5px rgba($color-amarillo, 0.75);
+    }
+  }
+}

@@ -1,0 +1,416 @@
+// ==========================================================================
+// Paleta Oficial · La Rosinelda
+// ==========================================================================
+$color-marron: #61340e;        // Títulos, textos principales y acentos fuertes
+$color-marron-claro: #875c38;  // Subtítulos, etiquetas de unidad y detalles secundarios
+$color-beige: #d9c090;         // Bordes suaves, separadores y tarjetas de insumos
+$color-rojo: #bb1f34;          // Llamadas a la acción principales (Guardar receta) y quitar
+$color-amarillo: #fbd356;      // Resaltados, botón Agregar y acentos de heladería
+$color-celeste: #7dcbe3;       // Enfoque de inputs/selects y acentos frescos
+$color-blanco-crema: #ffffff;  // Superficie del modal y contenedores limpios
+
+// ==========================================================================
+// Tipografía Oficial
+// ==========================================================================
+$font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+@font-face {
+  font-family: 'Myriad Pro';
+  src: url('/assets/fonts/MyriadPro-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+// ==========================================================================
+// Animaciones
+// ==========================================================================
+@keyframes recipeBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes recipeModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes itemSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// ==========================================================================
+// Estilos Modernos del Editor de Receta
+// ==========================================================================
+:host {
+  font-family: $font-primary;
+  color: $color-marron;
+}
+
+// Backdrop del modal
+.fixed.inset-0 {
+  background: rgba($color-marron, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: recipeBackdropIn 0.2s ease-out forwards;
+
+  // Caja principal del modal
+  > div.w-full.max-w-xl {
+    position: relative;
+    background: linear-gradient(
+      180deg,
+      $color-blanco-crema 0%,
+      mix($color-blanco-crema, $color-beige, 90%) 100%
+    );
+    color: $color-marron;
+    border: 1.5px solid rgba($color-beige, 0.95);
+    border-radius: 20px;
+    box-shadow:
+      0 24px 60px -12px rgba($color-marron, 0.28),
+      0 6px 18px -4px rgba($color-marron-claro, 0.14),
+      inset 0 1px 0 rgba($color-blanco-crema, 0.9);
+    overflow: hidden;
+    animation: recipeModalIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+
+    // Franja superior con los colores de La Rosinelda
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(
+        90deg,
+        $color-rojo 0%,
+        $color-amarillo 35%,
+        $color-celeste 70%,
+        $color-marron-claro 100%
+      );
+    }
+
+    // Encabezado del modal ("Receta: {{ product.name }}" + botón "✕")
+    > .flex.items-center.justify-between {
+      padding-top: 0.25rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1.5px solid rgba($color-beige, 0.8);
+
+      h2 {
+        font-family: $font-primary;
+        font-weight: 700;
+        font-size: 1.3rem;
+        letter-spacing: -0.015em;
+        color: $color-marron;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+
+        &::before {
+          content: '';
+          width: 10px;
+          height: 10px;
+          border-radius: 9999px;
+          background-color: $color-celeste;
+          box-shadow: 0 0 0 3px rgba($color-amarillo, 0.65);
+          flex-shrink: 0;
+        }
+      }
+
+      // Botón cerrar "✕"
+      button {
+        font-family: $font-primary;
+        font-weight: 700;
+        font-size: 0.95rem;
+        line-height: 1;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 10px;
+        color: $color-marron-claro;
+        background-color: rgba($color-beige, 0.25);
+        border: 1px solid rgba($color-beige, 0.8);
+        opacity: 1 !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition:
+          background-color 0.16s ease,
+          color 0.16s ease,
+          transform 0.15s ease,
+          border-color 0.16s ease;
+
+        &:hover {
+          background-color: rgba($color-rojo, 0.12);
+          border-color: rgba($color-rojo, 0.45);
+          color: $color-rojo;
+          transform: rotate(90deg);
+        }
+      }
+    }
+
+    // Fila para seleccionar insumo, cantidad y botón "Agregar"
+    > .flex.gap-2 {
+      align-items: stretch;
+
+      select,
+      input[type='number'] {
+        font-family: $font-primary;
+        font-weight: 700;
+        font-size: 0.9rem;
+        color: $color-marron;
+        background-color: $color-blanco-crema !important;
+        border: 1.5px solid rgba($color-beige, 0.95) !important;
+        border-radius: 12px;
+        padding: 0.58rem 0.85rem;
+        box-shadow: 0 2px 6px rgba($color-marron, 0.04);
+        transition:
+          border-color 0.18s ease,
+          box-shadow 0.18s ease,
+          background-color 0.18s ease;
+
+        &::placeholder {
+          color: rgba($color-marron-claro, 0.6);
+          font-weight: 400;
+        }
+
+        &:hover:not(:focus) {
+          border-color: $color-marron-claro !important;
+        }
+
+        &:focus {
+          outline: none;
+          border-color: $color-celeste !important;
+          box-shadow:
+            0 0 0 3.5px rgba($color-celeste, 0.32),
+            0 4px 10px rgba($color-marron, 0.08);
+        }
+      }
+
+      // Botón "Agregar"
+      button {
+        font-family: $font-primary;
+        font-weight: 700;
+        font-size: 0.875rem;
+        color: $color-marron;
+        background: linear-gradient(135deg, $color-amarillo 0%, darken($color-amarillo, 7%) 100%) !important;
+        border: 1.5px solid darken($color-amarillo, 10%);
+        border-radius: 12px;
+        padding: 0.58rem 1rem;
+        white-space: nowrap;
+        cursor: pointer;
+        box-shadow: 0 6px 14px -5px rgba($color-marron, 0.22);
+        transition:
+          transform 0.15s ease,
+          box-shadow 0.18s ease,
+          background 0.18s ease;
+
+        &:hover {
+          background: linear-gradient(135deg, lighten($color-amarillo, 4%) 0%, $color-amarillo 100%) !important;
+          transform: translateY(-1px);
+          box-shadow: 0 9px 18px -5px rgba($color-marron, 0.28);
+        }
+
+        &:active {
+          transform: translateY(0) scale(0.98);
+        }
+
+        &:focus-visible {
+          outline: none;
+          box-shadow: 0 0 0 3px rgba($color-celeste, 0.55);
+        }
+      }
+    }
+
+    // Lista de insumos asignados
+    > .space-y-2.max-h-64.overflow-y-auto {
+      padding-right: 0.25rem;
+
+      // Scrollbar estilizada y sutil
+      &::-webkit-scrollbar {
+        width: 7px;
+      }
+
+      &::-webkit-scrollbar-track {
+        background: rgba($color-beige, 0.25);
+        border-radius: 999px;
+      }
+
+      &::-webkit-scrollbar-thumb {
+        background: rgba($color-marron-claro, 0.45);
+        border-radius: 999px;
+
+        &:hover {
+          background: rgba($color-marron-claro, 0.7);
+        }
+      }
+
+      // Cada fila de insumo
+      > .flex.items-center.justify-between {
+        background-color: $color-blanco-crema;
+        border: 1.5px solid rgba($color-beige, 0.85) !important;
+        border-radius: 13px !important;
+        padding: 0.6rem 0.85rem !important;
+        box-shadow: 0 4px 12px -6px rgba($color-marron, 0.12);
+        animation: itemSlideIn 0.2s ease-out both;
+        transition:
+          border-color 0.18s ease,
+          transform 0.16s ease,
+          background-color 0.18s ease;
+
+        &:hover {
+          border-color: $color-celeste !important;
+          background-color: rgba($color-celeste, 0.08);
+          transform: translateX(2px);
+        }
+
+        // Nombre del insumo
+        > span:first-child {
+          font-family: $font-primary;
+          font-weight: 700;
+          font-size: 0.9rem;
+          color: $color-marron;
+        }
+
+        // Contenedor de cantidad + botón Quitar
+        > .flex.items-center.gap-3 {
+          span.font-mono {
+            font-family: $font-primary !important;
+            font-weight: 700;
+            font-size: 0.82rem;
+            color: $color-marron;
+            background-color: rgba($color-beige, 0.38);
+            border: 1px solid rgba($color-beige, 0.95);
+            border-radius: 999px;
+            padding: 0.2rem 0.65rem;
+            white-space: nowrap;
+          }
+
+          button {
+            font-family: $font-primary;
+            font-weight: 700;
+            font-size: 0.78rem;
+            color: $color-rojo !important;
+            background-color: rgba($color-rojo, 0.08);
+            border: 1px solid rgba($color-rojo, 0.35);
+            border-radius: 9px;
+            padding: 0.28rem 0.65rem;
+            cursor: pointer;
+            transition:
+              background-color 0.16s ease,
+              color 0.16s ease,
+              border-color 0.16s ease,
+              transform 0.14s ease;
+
+            &:hover {
+              color: $color-blanco-crema !important;
+              background-color: $color-rojo;
+              border-color: $color-rojo;
+              transform: translateY(-1px);
+            }
+
+            &:active {
+              transform: scale(0.97);
+            }
+          }
+        }
+      }
+
+      // Mensaje cuando no hay insumos asignados
+      p.text-sm.opacity-70 {
+        font-family: $font-primary;
+        font-weight: 700;
+        font-size: 0.85rem;
+        color: $color-marron-claro;
+        background-color: rgba($color-beige, 0.24);
+        border: 1.5px dashed rgba($color-beige, 0.95);
+        border-radius: 13px;
+        padding: 1rem;
+        text-align: center;
+        opacity: 1 !important;
+      }
+    }
+
+    // Footer de acciones (Cerrar / Guardar receta)
+    > .flex.justify-end.gap-2.pt-3.border-t {
+      border-top: 1.5px solid rgba($color-beige, 0.85) !important;
+      padding-top: 1rem !important;
+      margin-top: 0.25rem;
+
+      button {
+        font-family: $font-primary;
+        font-weight: 700;
+        font-size: 0.875rem;
+        border-radius: 12px;
+        padding: 0.58rem 1.15rem;
+        cursor: pointer;
+        transition:
+          transform 0.15s ease,
+          box-shadow 0.18s ease,
+          background-color 0.18s ease,
+          border-color 0.18s ease,
+          opacity 0.18s ease;
+
+        &:active:not(:disabled) {
+          transform: translateY(0) scale(0.98);
+        }
+      }
+
+      // Botón Cerrar
+      button:not(.bg-amber-600) {
+        background-color: $color-blanco-crema;
+        color: $color-marron-claro;
+        border: 1.5px solid $color-beige !important;
+
+        &:hover:not(:disabled) {
+          background-color: rgba($color-beige, 0.32);
+          color: $color-marron;
+          border-color: $color-marron-claro !important;
+          transform: translateY(-1px);
+        }
+      }
+
+      // Botón Guardar receta (CTA principal en Rojo oficial)
+      button.bg-amber-600 {
+        background: linear-gradient(135deg, $color-rojo 0%, darken($color-rojo, 6%) 100%) !important;
+        color: $color-blanco-crema;
+        border: 1.5px solid $color-rojo;
+        box-shadow: 0 6px 16px -4px rgba($color-rojo, 0.45);
+
+        &:hover:not(:disabled) {
+          background: linear-gradient(135deg, lighten($color-rojo, 4%) 0%, $color-rojo 100%) !important;
+          transform: translateY(-1px);
+          box-shadow: 0 10px 20px -4px rgba($color-rojo, 0.52);
+        }
+
+        &:focus-visible {
+          outline: none;
+          box-shadow: 0 0 0 3.5px rgba($color-amarillo, 0.75);
+        }
+
+        &:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+          box-shadow: none;
+          transform: none;
+        }
+      }
+    }
+  }
+}

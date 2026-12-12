@@ -1,0 +1,434 @@
+// ==========================================================================
+// Paleta Oficial · La Rosinelda
+// ==========================================================================
+$color-marron: #61340e;        // Títulos, textos principales y filas seleccionadas
+$color-marron-claro: #875c38;  // Subtítulos, encabezados de tabla y documentos
+$color-beige: #d9c090;         // Bordes suaves, separadores y superficies cálidas
+$color-rojo: #bb1f34;          // Facturas anuladas, errores y acción de anular
+$color-amarillo: #fbd356;      // Botón Actualizar, acentos cálidos y resaltados
+$color-celeste: #7dcbe3;       // Estado emitida, confirmaciones, enfoque y selección
+$color-blanco-crema: #ffffff;  // Superficie principal, filas y panel de detalle
+
+// ==========================================================================
+// Tipografía Oficial
+// ==========================================================================
+$font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+@font-face {
+  font-family: 'Myriad Pro';
+  src: url('/assets/fonts/MyriadPro-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+// ==========================================================================
+// Animaciones
+// ==========================================================================
+@keyframes invoicesPageIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseSoft {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.62;
+  }
+}
+
+// ==========================================================================
+// Estilos Modernos de Facturas
+// ==========================================================================
+:host {
+  display: block;
+  font-family: $font-primary;
+  color: $color-marron;
+}
+
+.invoices-page {
+  font-family: $font-primary;
+  color: $color-marron;
+  padding: 1.5rem;
+  border-radius: 24px;
+  border: 1.5px solid rgba($color-beige, 0.9);
+  background:
+    radial-gradient(circle at top right, rgba($color-celeste, 0.16), transparent 42%),
+    radial-gradient(circle at top left, rgba($color-amarillo, 0.18), transparent 38%),
+    linear-gradient(180deg, $color-blanco-crema 0%, mix($color-blanco-crema, $color-beige, 92%) 100%);
+  box-shadow: 0 14px 36px -14px rgba($color-marron, 0.14);
+  animation: invoicesPageIn 0.24s ease-out both;
+}
+
+// Cabecera y barra de filtros
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.1rem;
+  margin-bottom: 1.2rem;
+  border-bottom: 1.5px solid rgba($color-beige, 0.85);
+
+  h1 {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+    letter-spacing: -0.02em;
+    color: $color-marron;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+
+    &::before {
+      content: '';
+      width: 11px;
+      height: 24px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, $color-rojo 0%, $color-amarillo 100%);
+      flex-shrink: 0;
+    }
+  }
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+
+  input[type='search'],
+  select {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.86rem;
+    color: $color-marron;
+    background-color: $color-blanco-crema;
+    border: 1.5px solid rgba($color-beige, 0.95);
+    border-radius: 12px;
+    padding: 0.56rem 0.85rem;
+    box-shadow: 0 2px 6px rgba($color-marron, 0.04);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+
+    &::placeholder {
+      color: rgba($color-marron-claro, 0.6);
+      font-weight: 400;
+    }
+
+    &:hover:not(:focus) {
+      border-color: $color-marron-claro;
+    }
+
+    &:focus {
+      outline: none;
+      border-color: $color-celeste;
+      box-shadow:
+        0 0 0 3.5px rgba($color-celeste, 0.32),
+        0 4px 10px rgba($color-marron, 0.08);
+    }
+  }
+
+  input[type='search'] {
+    min-width: 240px;
+
+    @media (max-width: 600px) {
+      min-width: 100%;
+    }
+  }
+}
+
+// Botón Actualizar
+.btn-secondary {
+  font-family: $font-primary;
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: $color-marron;
+  background: linear-gradient(135deg, $color-amarillo 0%, darken($color-amarillo, 7%) 100%);
+  border: 1.5px solid darken($color-amarillo, 10%);
+  border-radius: 12px;
+  padding: 0.56rem 1.1rem;
+  cursor: pointer;
+  box-shadow: 0 6px 14px -5px rgba($color-marron, 0.22);
+  transition: transform 0.15s ease, box-shadow 0.18s ease, background 0.18s ease;
+
+  &:hover {
+    background: linear-gradient(135deg, lighten($color-amarillo, 4%) 0%, $color-amarillo 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 9px 18px -5px rgba($color-marron, 0.28);
+  }
+
+  &:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3.5px rgba($color-celeste, 0.55);
+  }
+}
+
+// Alertas de éxito y error
+.alert {
+  font-family: $font-primary;
+  font-weight: 700;
+  font-size: 0.86rem;
+  border-radius: 14px;
+  padding: 0.78rem 1rem;
+  margin-bottom: 1rem;
+
+  &.success {
+    color: $color-marron;
+    background-color: rgba($color-celeste, 0.24);
+    border: 1.5px solid rgba($color-celeste, 0.9);
+    border-left: 5px solid $color-celeste;
+  }
+
+  &.error {
+    color: $color-rojo;
+    background-color: rgba($color-rojo, 0.08);
+    border: 1.5px solid rgba($color-rojo, 0.45);
+    border-left: 5px solid $color-rojo;
+  }
+}
+
+// Layout de dos columnas: listado + detalle lateral
+.invoices-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+
+  @media (max-width: 1024px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.list-column {
+  background-color: mix($color-blanco-crema, $color-beige, 90%);
+  border: 1.5px solid rgba($color-beige, 0.9);
+  border-radius: 20px;
+  padding: 0.9rem 1rem;
+  box-shadow: 0 10px 24px -12px rgba($color-marron, 0.12);
+  overflow-x: auto;
+
+  > p:not(.empty-list) {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: $color-marron-claro;
+    background-color: rgba($color-amarillo, 0.24);
+    border: 1px solid rgba($color-amarillo, 0.85);
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    display: inline-block;
+    margin: 0;
+    animation: pulseSoft 1.4s infinite ease-in-out;
+  }
+
+  .empty-list {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: $color-marron-claro;
+    background-color: rgba($color-beige, 0.25);
+    border: 1.5px dashed rgba($color-beige, 0.95);
+    border-radius: 14px;
+    padding: 1.25rem;
+    text-align: center;
+    margin: 0;
+  }
+}
+
+// Tabla de facturas
+.invoices-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 0.45rem;
+
+  thead th {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.73rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: $color-marron-claro;
+    text-align: left;
+    padding: 0.35rem 0.7rem;
+    white-space: nowrap;
+
+    &:nth-child(4),
+    &:last-child {
+      text-align: right;
+    }
+  }
+
+  tbody tr {
+    background-color: $color-blanco-crema;
+    cursor: pointer;
+    transition: background-color 0.16s ease, transform 0.15s ease, box-shadow 0.16s ease;
+
+    &:hover {
+      background-color: rgba($color-amarillo, 0.2);
+      transform: translateY(-1px);
+    }
+
+    &.selected {
+      background-color: rgba($color-celeste, 0.22);
+      box-shadow: 0 6px 16px -8px rgba($color-marron, 0.22);
+
+      td {
+        border-top-color: $color-celeste;
+        border-bottom-color: $color-celeste;
+
+        &:first-child {
+          border-left: 3px solid $color-rojo;
+        }
+
+        &:last-child {
+          border-right-color: $color-celeste;
+        }
+      }
+    }
+
+    td {
+      font-family: $font-primary;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: $color-marron;
+      padding: 0.65rem 0.7rem;
+      border-top: 1px solid rgba($color-beige, 0.85);
+      border-bottom: 1px solid rgba($color-beige, 0.85);
+      vertical-align: middle;
+
+      &:first-child {
+        border-left: 1px solid rgba($color-beige, 0.85);
+        border-top-left-radius: 12px;
+        border-bottom-left-radius: 12px;
+        white-space: nowrap;
+      }
+
+      &:nth-child(2) {
+        div {
+          color: $color-marron;
+          font-weight: 700;
+          line-height: 1.25;
+        }
+
+        small {
+          font-size: 0.75rem;
+          color: $color-marron-claro;
+          display: block;
+          margin-top: 0.12rem;
+        }
+      }
+
+      &:nth-child(3) {
+        color: $color-marron-claro;
+        white-space: nowrap;
+      }
+
+      &:nth-child(4) {
+        text-align: right;
+        white-space: nowrap;
+
+        strong {
+          background-color: rgba($color-amarillo, 0.45);
+          border: 1px solid rgba(darken($color-amarillo, 12%), 0.5);
+          border-radius: 999px;
+          padding: 0.18rem 0.6rem;
+          color: $color-marron;
+        }
+      }
+
+      &:last-child {
+        text-align: right;
+        white-space: nowrap;
+        border-right: 1px solid rgba($color-beige, 0.85);
+        border-top-right-radius: 12px;
+        border-bottom-right-radius: 12px;
+      }
+    }
+  }
+}
+
+// Badges de estado ("Emitida" / "Anulada")
+.badge {
+  font-family: $font-primary;
+  font-weight: 700;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-radius: 999px;
+  padding: 0.22rem 0.65rem;
+  white-space: nowrap;
+  display: inline-block;
+
+  &.badge-issued {
+    color: $color-marron;
+    background-color: rgba($color-celeste, 0.35);
+    border: 1px solid rgba($color-celeste, 0.95);
+  }
+
+  &.badge-voided {
+    color: $color-rojo;
+    background-color: rgba($color-rojo, 0.12);
+    border: 1px solid rgba($color-rojo, 0.42);
+  }
+}
+
+// Botones de acción en fila ("Ver" / "Anular")
+.btn-link {
+  font-family: $font-primary;
+  font-weight: 700;
+  font-size: 0.78rem;
+  color: $color-marron;
+  background-color: rgba($color-beige, 0.3);
+  border: 1px solid rgba($color-beige, 0.95);
+  border-radius: 9px;
+  padding: 0.3rem 0.65rem;
+  margin-left: 0.35rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.14s ease;
+
+  &:first-child {
+    margin-left: 0;
+  }
+
+  &:hover {
+    background-color: $color-celeste;
+    border-color: $color-celeste;
+    transform: translateY(-1px);
+  }
+
+  &.danger {
+    color: $color-rojo;
+    background-color: rgba($color-rojo, 0.08);
+    border-color: rgba($color-rojo, 0.35);
+
+    &:hover {
+      color: $color-blanco-crema;
+      background-color: $color-rojo;
+      border-color: $color-rojo;
+    }
+  }
+}
+
+// Columna de detalle
+.detail-column {
+  position: sticky;
+  top: 1rem;
+
+  @media (max-width: 1024px) {
+    position: static;
+  }
+}

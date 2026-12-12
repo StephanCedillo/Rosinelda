@@ -1,0 +1,333 @@
+// ==========================================================================
+// Paleta Oficial · La Rosinelda
+// ==========================================================================
+$color-marron: #61340e;        // Títulos, nombres de usuario y textos principales
+$color-marron-claro: #875c38;  // Subtítulos, correos, roles y encabezados de tabla
+$color-beige: #d9c090;         // Bordes suaves, separadores y fondos cálidos
+$color-rojo: #bb1f34;          // Botón + Nuevo usuario (.btn-primary), errores y Desactivar
+$color-amarillo: #fbd356;      // Resaltados, indicador de carga y acentos cálidos
+$color-celeste: #7dcbe3;       // Estado Activo, alertas de éxito, enfoque y Editar
+$color-blanco-crema: #ffffff;  // Superficie principal y filas de tabla
+
+// ==========================================================================
+// Tipografía Oficial
+// ==========================================================================
+$font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+@font-face {
+  font-family: 'Myriad Pro';
+  src: url('/assets/fonts/MyriadPro-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+// ==========================================================================
+// Animaciones
+// ==========================================================================
+@keyframes usersPageIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseSoft {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.62;
+  }
+}
+
+// ==========================================================================
+// Estilos Modernos de Usuarios y Roles
+// ==========================================================================
+:host {
+  display: block;
+  font-family: $font-primary;
+  color: $color-marron;
+}
+
+.admin-feature-page {
+  font-family: $font-primary;
+  color: $color-marron;
+  padding: 1.5rem;
+  border-radius: 24px;
+  border: 1.5px solid rgba($color-beige, 0.9);
+  background:
+    radial-gradient(circle at top right, rgba($color-celeste, 0.16), transparent 42%),
+    radial-gradient(circle at top left, rgba($color-amarillo, 0.18), transparent 38%),
+    linear-gradient(180deg, $color-blanco-crema 0%, mix($color-blanco-crema, $color-beige, 92%) 100%);
+  box-shadow: 0 14px 36px -14px rgba($color-marron, 0.14);
+  animation: usersPageIn 0.24s ease-out both;
+
+  > p:not(.empty) {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: $color-marron-claro;
+    background-color: rgba($color-amarillo, 0.25);
+    border: 1px solid rgba($color-amarillo, 0.85);
+    border-radius: 12px;
+    padding: 0.72rem 1rem;
+    display: inline-block;
+    width: fit-content;
+    margin: 0;
+    animation: pulseSoft 1.4s infinite ease-in-out;
+  }
+
+  .empty {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: $color-marron-claro;
+    background-color: rgba($color-beige, 0.25);
+    border: 1.5px dashed rgba($color-beige, 0.95);
+    border-radius: 16px;
+    padding: 1.35rem 1rem;
+    text-align: center;
+    margin: 0;
+  }
+}
+
+// Encabezado de página ("Usuarios y Roles" + "+ Nuevo usuario")
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.05rem;
+  margin-bottom: 1.2rem;
+  border-bottom: 1.5px solid rgba($color-beige, 0.85);
+
+  h1 {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+    letter-spacing: -0.02em;
+    color: $color-marron;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+
+    &::before {
+      content: '';
+      width: 11px;
+      height: 24px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, $color-rojo 0%, $color-amarillo 100%);
+      flex-shrink: 0;
+    }
+  }
+
+  p {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: $color-marron-claro;
+    margin: 0.3rem 0 0;
+  }
+
+  .btn-primary {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: $color-blanco-crema;
+    background: linear-gradient(135deg, $color-rojo 0%, darken($color-rojo, 6%) 100%);
+    border: 1.5px solid $color-rojo;
+    border-radius: 12px;
+    padding: 0.6rem 1.15rem;
+    cursor: pointer;
+    box-shadow: 0 8px 18px -6px rgba($color-rojo, 0.42);
+    transition: transform 0.15s ease, box-shadow 0.18s ease, background 0.18s ease;
+
+    &:hover {
+      background: linear-gradient(135deg, lighten($color-rojo, 4%) 0%, $color-rojo 100%);
+      transform: translateY(-1.5px);
+      box-shadow: 0 12px 22px -6px rgba($color-rojo, 0.5);
+    }
+
+    &:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3.5px rgba($color-amarillo, 0.75);
+    }
+  }
+}
+
+// Alertas de éxito y error
+.alert {
+  font-family: $font-primary;
+  font-weight: 700;
+  font-size: 0.86rem;
+  border-radius: 14px;
+  padding: 0.78rem 1rem;
+  margin-bottom: 1rem;
+
+  &.success {
+    color: $color-marron;
+    background-color: rgba($color-celeste, 0.24);
+    border: 1.5px solid rgba($color-celeste, 0.92);
+    border-left: 5px solid $color-celeste;
+  }
+
+  &.error {
+    color: $color-rojo;
+    background-color: rgba($color-rojo, 0.08);
+    border: 1.5px solid rgba($color-rojo, 0.45);
+    border-left: 5px solid $color-rojo;
+  }
+}
+
+// Tabla de usuarios
+.data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 0.45rem;
+  background-color: mix($color-blanco-crema, $color-beige, 90%);
+  border: 1.5px solid rgba($color-beige, 0.9);
+  border-radius: 18px;
+  padding: 0.55rem 0.75rem 0.75rem;
+  box-shadow: 0 10px 24px -12px rgba($color-marron, 0.12);
+
+  thead th {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: $color-marron-claro;
+    text-align: left;
+    padding: 0.45rem 0.75rem;
+    white-space: nowrap;
+
+    &:last-child {
+      text-align: right;
+    }
+  }
+
+  tbody tr {
+    background-color: $color-blanco-crema;
+    transition: background-color 0.16s ease, transform 0.15s ease;
+
+    &:hover {
+      background-color: rgba($color-amarillo, 0.18);
+    }
+
+    td {
+      font-family: $font-primary;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: $color-marron;
+      padding: 0.68rem 0.75rem;
+      border-top: 1px solid rgba($color-beige, 0.85);
+      border-bottom: 1px solid rgba($color-beige, 0.85);
+      vertical-align: middle;
+
+      &:first-child {
+        border-left: 1px solid rgba($color-beige, 0.85);
+        border-top-left-radius: 12px;
+        border-bottom-left-radius: 12px;
+
+        strong {
+          color: $color-marron;
+          font-weight: 700;
+        }
+      }
+
+      &:nth-child(2) {
+        color: $color-marron-claro;
+        word-break: break-word;
+      }
+
+      &:nth-child(3) {
+        color: $color-marron;
+        white-space: nowrap;
+      }
+
+      &:last-child {
+        border-right: 1px solid rgba($color-beige, 0.85);
+        border-top-right-radius: 12px;
+        border-bottom-right-radius: 12px;
+      }
+    }
+  }
+}
+
+// Badge de estado ("Activo" / "Inactivo")
+.badge {
+  font-family: $font-primary;
+  font-weight: 700;
+  font-size: 0.73rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: $color-marron;
+  background-color: rgba($color-celeste, 0.35);
+  border: 1px solid rgba($color-celeste, 0.95);
+  border-radius: 999px;
+  padding: 0.22rem 0.7rem;
+  display: inline-block;
+  white-space: nowrap;
+
+  &.inactive {
+    color: $color-marron-claro;
+    background-color: rgba($color-beige, 0.38);
+    border-color: rgba($color-beige, 0.95);
+  }
+}
+
+// Celda de acciones ("Editar" / "Desactivar")
+.actions-cell {
+  text-align: right;
+  white-space: nowrap;
+
+  .btn-link {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.8rem;
+    color: $color-marron;
+    background-color: rgba($color-celeste, 0.24);
+    border: 1px solid rgba($color-celeste, 0.9);
+    border-radius: 9px;
+    padding: 0.32rem 0.72rem;
+    margin-left: 0.4rem;
+    cursor: pointer;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease,
+      border-color 0.15s ease,
+      transform 0.14s ease;
+
+    &:first-child {
+      margin-left: 0;
+    }
+
+    &:hover {
+      background-color: $color-celeste;
+      transform: translateY(-1px);
+    }
+
+    &.danger {
+      color: $color-rojo;
+      background-color: rgba($color-rojo, 0.08);
+      border-color: rgba($color-rojo, 0.38);
+
+      &:hover {
+        color: $color-blanco-crema;
+        background-color: $color-rojo;
+        border-color: $color-rojo;
+      }
+    }
+  }
+}

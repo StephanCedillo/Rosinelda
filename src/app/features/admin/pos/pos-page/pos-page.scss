@@ -1,0 +1,186 @@
+// ==========================================================================
+// Paleta Oficial · La Rosinelda
+// ==========================================================================
+$color-marron: #61340e;        // Títulos, textos principales y acentos fuertes
+$color-marron-claro: #875c38;  // Subtítulos y detalles secundarios
+$color-beige: #d9c090;         // Bordes suaves, separadores y fondos cálidos
+$color-rojo: #bb1f34;          // Alertas de error (.alert.error) y acento de marca
+$color-amarillo: #fbd356;      // Indicadores de carga y resaltados cálidos
+$color-celeste: #7dcbe3;       // Confirmación de venta (.alert.success) y toques frescos
+$color-blanco-crema: #ffffff;  // Superficie principal y contenedores limpios
+
+// ==========================================================================
+// Tipografía Oficial
+// ==========================================================================
+$font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+@font-face {
+  font-family: 'Myriad Pro';
+  src: url('/assets/fonts/MyriadPro-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+// ==========================================================================
+// Animaciones
+// ==========================================================================
+@keyframes posLayoutIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseSoft {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.62;
+  }
+}
+
+// ==========================================================================
+// Estilos Modernos del Punto de Venta
+// ==========================================================================
+:host {
+  display: block;
+  font-family: $font-primary;
+  color: $color-marron;
+}
+
+.pos-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(320px, 410px);
+  gap: 1.35rem;
+  align-items: start;
+  font-family: $font-primary;
+  color: $color-marron;
+  animation: posLayoutIn 0.25s ease-out both;
+
+  @media (max-width: 1080px) {
+    grid-template-columns: 1fr;
+  }
+
+  // Panel lateral del carrito fijo en escritorio
+  > app-cart-panel {
+    position: sticky;
+    top: 1rem;
+    display: block;
+
+    @media (max-width: 1080px) {
+      position: static;
+    }
+  }
+}
+
+// Columna principal del catálogo en POS
+.catalog-column {
+  position: relative;
+  background:
+    radial-gradient(circle at top right, rgba($color-celeste, 0.16), transparent 42%),
+    radial-gradient(circle at top left, rgba($color-amarillo, 0.18), transparent 38%),
+    linear-gradient(180deg, $color-blanco-crema 0%, mix($color-blanco-crema, $color-beige, 92%) 100%);
+  border: 1.5px solid rgba($color-beige, 0.9);
+  border-radius: 24px;
+  padding: 1.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  overflow: hidden;
+  box-shadow: 0 14px 36px -14px rgba($color-marron, 0.14);
+
+  // Franja decorativa superior con los colores oficiales de La Rosinelda
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: linear-gradient(
+      90deg,
+      $color-rojo 0%,
+      $color-amarillo 35%,
+      $color-celeste 70%,
+      $color-marron-claro 100%
+    );
+  }
+
+  > p {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: $color-marron-claro;
+    background-color: rgba($color-amarillo, 0.25);
+    border: 1px solid rgba($color-amarillo, 0.85);
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    display: inline-block;
+    width: fit-content;
+    margin: 0;
+    animation: pulseSoft 1.4s infinite ease-in-out;
+  }
+}
+
+// Encabezado del Punto de Venta
+.pos-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.25rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1.5px solid rgba($color-beige, 0.85);
+
+  h1 {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+    letter-spacing: -0.02em;
+    color: $color-marron;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+
+    &::before {
+      content: '';
+      width: 11px;
+      height: 24px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, $color-rojo 0%, $color-amarillo 100%);
+      flex-shrink: 0;
+    }
+  }
+}
+
+// Alertas de error y de venta completada
+.alert {
+  font-family: $font-primary;
+  font-weight: 700;
+  font-size: 0.88rem;
+  border-radius: 14px;
+  padding: 0.8rem 1rem;
+  margin: 0;
+
+  &.error {
+    color: $color-rojo;
+    background-color: rgba($color-rojo, 0.08);
+    border: 1.5px solid rgba($color-rojo, 0.45);
+    border-left: 5px solid $color-rojo;
+  }
+
+  &.success {
+    color: $color-marron;
+    background-color: rgba($color-celeste, 0.24);
+    border: 1.5px solid rgba($color-celeste, 0.92);
+    border-left: 5px solid $color-celeste;
+  }
+}

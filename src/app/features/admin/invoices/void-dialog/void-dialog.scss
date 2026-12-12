@@ -1,0 +1,354 @@
+// ==========================================================================
+// Paleta Oficial · La Rosinelda
+// ==========================================================================
+$color-marron: #61340e;        // Títulos, textos principales y acentos fuertes
+$color-marron-claro: #875c38;  // Etiquetas, subtítulos y detalles secundarios
+$color-beige: #d9c090;         // Bordes suaves, separadores y fondos cálidos
+$color-rojo: #bb1f34;          // Advertencia de anulación, errores y botón Confirmar anulación
+$color-amarillo: #fbd356;      // Resaltados, indicador de modal y acentos cálidos
+$color-celeste: #7dcbe3;       // Enfoque de campos, toques frescos y accesibilidad
+$color-blanco-crema: #ffffff;  // Superficie principal del modal y campo de entrada
+
+// ==========================================================================
+// Tipografía Oficial
+// ==========================================================================
+$font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+@font-face {
+  font-family: 'Myriad Pro';
+  src: url('/assets/fonts/MyriadPro-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+// ==========================================================================
+// Animaciones
+// ==========================================================================
+@keyframes voidBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes voidModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+// ==========================================================================
+// Estilos Modernos del Modal de Anulación
+// ==========================================================================
+:host {
+  font-family: $font-primary;
+  color: $color-marron;
+}
+
+// Backdrop del modal
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba($color-marron, 0.48);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: voidBackdropIn 0.2s ease-out forwards;
+}
+
+// Tarjeta principal del modal
+.modal-card.void-modal {
+  position: relative;
+  width: 100%;
+  max-width: 29rem;
+  font-family: $font-primary;
+  color: $color-marron;
+  background: linear-gradient(
+    180deg,
+    $color-blanco-crema 0%,
+    mix($color-blanco-crema, $color-beige, 90%) 100%
+  );
+  border: 1.5px solid rgba($color-beige, 0.95);
+  border-radius: 20px;
+  padding: 1.4rem;
+  overflow: hidden;
+  box-shadow:
+    0 24px 60px -12px rgba($color-marron, 0.3),
+    0 6px 18px -4px rgba($color-marron-claro, 0.14),
+    inset 0 1px 0 rgba($color-blanco-crema, 0.9);
+  animation: voidModalIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+
+  // Franja superior con énfasis en Rojo y Amarillo de marca
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: linear-gradient(
+      90deg,
+      $color-rojo 0%,
+      $color-amarillo 45%,
+      $color-celeste 80%,
+      $color-marron-claro 100%
+    );
+  }
+}
+
+// Encabezado del modal
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.25rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+  border-bottom: 1.5px solid rgba($color-beige, 0.85);
+
+  h2 {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 1.28rem;
+    letter-spacing: -0.015em;
+    color: $color-marron;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    &::before {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background-color: $color-rojo;
+      box-shadow: 0 0 0 3px rgba($color-amarillo, 0.7);
+      flex-shrink: 0;
+    }
+  }
+}
+
+// Botón cerrar "×"
+.btn-close {
+  font-family: $font-primary;
+  font-weight: 700;
+  font-size: 1.15rem;
+  line-height: 1;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 10px;
+  color: $color-marron-claro;
+  background-color: rgba($color-beige, 0.25);
+  border: 1px solid rgba($color-beige, 0.85);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease,
+    border-color 0.16s ease,
+    transform 0.15s ease,
+    opacity 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background-color: rgba($color-rojo, 0.12);
+    border-color: rgba($color-rojo, 0.45);
+    color: $color-rojo;
+    transform: rotate(90deg);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+// Cuerpo del modal
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+// Texto de advertencia sobre anulación y devolución de stock
+.warning-text {
+  font-family: $font-primary;
+  font-weight: 700;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: $color-marron;
+  background-color: rgba($color-amarillo, 0.25);
+  border: 1.5px solid rgba(darken($color-amarillo, 12%), 0.65);
+  border-left: 5px solid $color-rojo;
+  border-radius: 14px;
+  padding: 0.8rem 0.95rem;
+  margin: 0;
+
+  strong {
+    color: $color-rojo;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+// Campo de motivo de anulación
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+
+  label {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: $color-marron-claro;
+  }
+
+  input[type='text'] {
+    width: 100%;
+    box-sizing: border-box;
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: $color-marron;
+    background-color: $color-blanco-crema;
+    border: 1.5px solid rgba($color-beige, 0.95);
+    border-radius: 12px;
+    padding: 0.6rem 0.85rem;
+    box-shadow: 0 2px 6px rgba($color-marron, 0.04);
+    transition:
+      border-color 0.18s ease,
+      box-shadow 0.18s ease,
+      background-color 0.18s ease;
+
+    &::placeholder {
+      color: rgba($color-marron-claro, 0.6);
+      font-weight: 400;
+    }
+
+    &:hover:not(:focus):not(:disabled) {
+      border-color: $color-marron-claro;
+    }
+
+    &:focus {
+      outline: none;
+      border-color: $color-celeste;
+      box-shadow:
+        0 0 0 3.5px rgba($color-celeste, 0.32),
+        0 4px 10px rgba($color-marron, 0.08);
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      background-color: rgba($color-beige, 0.25);
+    }
+  }
+}
+
+// Mensaje de error del formulario
+.error-text {
+  font-family: $font-primary;
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: $color-rojo;
+  background-color: rgba($color-rojo, 0.08);
+  border: 1px solid rgba($color-rojo, 0.4);
+  border-radius: 10px;
+  padding: 0.55rem 0.75rem;
+  margin: 0;
+}
+
+// Pie del modal con botones Volver y Confirmar anulación
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1.5px solid rgba($color-beige, 0.85);
+
+  button {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.86rem;
+    border-radius: 12px;
+    padding: 0.58rem 1.1rem;
+    cursor: pointer;
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.18s ease,
+      background-color 0.18s ease,
+      border-color 0.18s ease,
+      opacity 0.18s ease;
+
+    &:active:not(:disabled) {
+      transform: translateY(0) scale(0.98);
+    }
+  }
+
+  .btn-secondary {
+    background-color: $color-blanco-crema;
+    color: $color-marron-claro;
+    border: 1.5px solid $color-beige;
+
+    &:hover:not(:disabled) {
+      background-color: rgba($color-beige, 0.32);
+      color: $color-marron;
+      border-color: $color-marron-claro;
+      transform: translateY(-1px);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba($color-celeste, 0.5);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  .btn-danger {
+    background: linear-gradient(135deg, $color-rojo 0%, darken($color-rojo, 6%) 100%);
+    color: $color-blanco-crema;
+    border: 1.5px solid $color-rojo;
+    box-shadow: 0 6px 16px -4px rgba($color-rojo, 0.42);
+
+    &:hover:not(:disabled) {
+      background: linear-gradient(135deg, lighten($color-rojo, 4%) 0%, $color-rojo 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px -4px rgba($color-rojo, 0.5);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3.5px rgba($color-amarillo, 0.75);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+  }
+}

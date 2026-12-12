@@ -1,103 +1,348 @@
+@use 'sass:color';
 
-.admin-container {
-  min-height: 100vh;
-  display: flex;
-  background: #fff;
-}
+// ==========================================================================
+// Paleta Oficial · La Rosinelda
+// ==========================================================================
+$color-marron: #61340e;        // Títulos, nombre de usuario, enlaces activos y textos principales
+$color-marron-claro: #875c38;  // Enlaces inactivos, subtítulos y detalles secundarios
+$color-beige: #d9c090;         // Bordes suaves, separadores y fondos cálidos
+$color-rojo: #bb1f34;          // Botón Cerrar sesión, indicador activo y acento de marca
+$color-amarillo: #fbd356;      // Insignia de rol (.admin-user__role), resaltados y acentos cálidos
+$color-celeste: #7dcbe3;       // Enlace activo, enfoque y toques frescos
+$color-blanco-crema: #ffffff;  // Superficies de cabecera, navegación y área de contenido
 
-.sidebar {
-  width: 250px;
-  min-height: 100vh;
-  padding: 24px 18px;
-  background: #61340e;
-  color: #fff;
-  display: flex;
-  flex-direction: column;
+// ==========================================================================
+// Tipografía
+// ==========================================================================
+$font-primary: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-  .brand {
-    padding-bottom: 24px;
-    border-bottom: 1px solid #875c38;
-
-    h2 {
-      margin: 0;
-      font-size: 24px;
-    }
-
-    span {
-      color: #d9c090;
-      font-size: 13px;
-    }
+// ==========================================================================
+// Animaciones
+// ==========================================================================
+@keyframes adminShellIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
-
-  .sidebar-menu {
-    flex: 1;
-    padding-top: 20px;
-  }
-
-  .sidebar-footer {
-    color: #d9c090;
-    font-size: 13px;
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-.main-area {
-  flex: 1;
-  min-width: 0;
+// ==========================================================================
+// Estilos del Layout de Administración
+// ==========================================================================
+:host {
+  display: block;
+  min-height: 100dvh;
+  font-family: $font-primary;
+  color: $color-marron;
+  background:
+    radial-gradient(circle at top right, rgba($color-celeste, 0.14), transparent 40%),
+    radial-gradient(circle at top left, rgba($color-amarillo, 0.16), transparent 36%),
+    linear-gradient(
+      180deg,
+      color.mix($color-blanco-crema, $color-beige, $weight: 93%) 0%,
+      rgba($color-beige, 0.24) 100%
+    );
 }
 
-.topbar {
-  min-height: 85px;
-  padding: 16px 28px;
+// Cabecera superior de administración
+.admin-header {
+  position: relative;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  border-bottom: 1px solid #d9c090;
+  gap: 0.9rem;
+  padding: 0.95rem 1.5rem;
+  background: rgba($color-blanco-crema, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1.5px solid rgba($color-beige, 0.95);
+  box-shadow: 0 8px 24px -14px rgba($color-marron, 0.18);
+  animation: adminShellIn 0.22s ease-out both;
 
-  h3 {
-    margin: 0 0 5px;
-    color: #61340e;
+  @media (max-width: 640px) {
+    padding: 0.85rem 1rem;
   }
 
-  span {
-    color: #875c38;
-    font-size: 13px;
+  // Franja decorativa superior con los colores oficiales de La Rosinelda
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(
+      90deg,
+      $color-rojo 0%,
+      $color-amarillo 35%,
+      $color-celeste 70%,
+      $color-marron-claro 100%
+    );
   }
 
-  button {
-    padding: 10px 16px;
-    border: none;
-    border-radius: 8px;
-    background: #bb1f34;
-    color: white;
+  > button {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.84rem;
+    color: $color-rojo;
+    background-color: rgba($color-rojo, 0.08);
+    border: 1.5px solid rgba($color-rojo, 0.4);
+    border-radius: 11px;
+    padding: 0.5rem 0.98rem;
     cursor: pointer;
+    transition:
+      background-color 0.16s ease,
+      color 0.16s ease,
+      border-color 0.16s ease,
+      transform 0.14s ease,
+      box-shadow 0.16s ease;
+
+    &:hover {
+      color: $color-blanco-crema;
+      background-color: $color-rojo;
+      border-color: $color-rojo;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px -4px rgba($color-rojo, 0.4);
+    }
+
+    &:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba($color-amarillo, 0.75);
+    }
   }
 }
 
-.page-content {
-  padding: 28px;
+// Información del usuario autenticado
+.admin-user {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+
+  &::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    background-color: $color-rojo;
+    box-shadow: 0 0 0 3px rgba($color-amarillo, 0.75);
+    flex-shrink: 0;
+  }
+
+  &__name {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.98rem;
+    letter-spacing: -0.01em;
+    color: $color-marron;
+  }
+
+  &__role {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: $color-marron;
+    background-color: rgba($color-amarillo, 0.45);
+    border: 1px solid rgba(color.adjust($color-amarillo, $lightness: -12%), 0.75);
+    border-radius: 999px;
+    padding: 0.2rem 0.72rem;
+  }
 }
 
-@media (max-width: 700px) {
-  .sidebar {
-    width: 76px;
-    padding: 20px 10px;
+// Barra de navegación de secciones administrativas
+.admin-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.68rem 1.5rem;
+  background-color: rgba(color.mix($color-blanco-crema, $color-beige, $weight: 88%), 0.95);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1.5px solid rgba($color-beige, 0.9);
+  overflow-x: auto;
+  scrollbar-width: thin;
 
-    .brand h2 {
-      font-size: 14px;
-    }
-
-    .brand span,
-    .sidebar-footer {
-      display: none;
-    }
+  @media (max-width: 640px) {
+    padding: 0.6rem 1rem;
   }
 
-  .topbar {
-    padding: 16px;
+  &::-webkit-scrollbar {
+    height: 5px;
   }
 
-  .page-content {
-    padding: 16px;
+  &::-webkit-scrollbar-track {
+    background: rgba($color-beige, 0.25);
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba($color-marron-claro, 0.4);
+    border-radius: 999px;
+  }
+
+  &__link {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.86rem;
+    text-decoration: none;
+    white-space: nowrap;
+    color: $color-marron-claro;
+    background-color: rgba($color-blanco-crema, 0.82);
+    border: 1.5px solid rgba($color-beige, 0.92);
+    border-radius: 11px;
+    padding: 0.5rem 0.95rem;
+    transition:
+      background-color 0.16s ease,
+      color 0.16s ease,
+      border-color 0.16s ease,
+      transform 0.14s ease,
+      box-shadow 0.16s ease;
+
+    &:hover:not(.admin-nav__link--active) {
+      color: $color-marron;
+      background-color: $color-blanco-crema;
+      border-color: $color-amarillo;
+      transform: translateY(-1px);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba($color-celeste, 0.55);
+    }
+
+    &--active {
+      color: $color-marron;
+      background: linear-gradient(
+        135deg,
+        rgba($color-celeste, 0.36) 0%,
+        rgba($color-amarillo, 0.4) 100%
+      );
+      border-color: color.adjust($color-celeste, $lightness: -14%);
+      box-shadow:
+        0 4px 12px -4px rgba($color-marron, 0.2),
+        inset 0 -2.5px 0 $color-rojo;
+    }
+  }
+}
+
+// Contenedor principal donde se renderizan las rutas hijas
+.admin-content {
+  width: 100%;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 1.45rem 1.5rem 2.25rem;
+  box-sizing: border-box;
+  animation: adminShellIn 0.26s ease-out both;
+
+  @media (max-width: 640px) {
+    padding: 1rem 0.85rem 1.6rem;
+  }
+}
+// Barra de navegación de secciones administrativas
+.admin-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.72rem 1.5rem;
+  background: linear-gradient(
+    180deg,
+    rgba(color.mix($color-blanco-crema, $color-beige, $weight: 90%), 0.96) 0%,
+    rgba(color.mix($color-blanco-crema, $color-beige, $weight: 84%), 0.96) 100%
+  );
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1.5px solid rgba($color-beige, 0.95);
+  box-shadow: 0 6px 18px -12px rgba($color-marron, 0.22);
+  overflow-x: auto;
+  scrollbar-width: thin;
+
+  @media (max-width: 640px) {
+    padding: 0.62rem 1rem;
+    gap: 0.42rem;
+  }
+
+  &::-webkit-scrollbar {
+    height: 5px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: rgba($color-beige, 0.25);
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba($color-marron-claro, 0.42);
+    border-radius: 999px;
+  }
+
+  &__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.86rem;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    white-space: nowrap;
+    color: $color-marron-claro;
+    background-color: rgba($color-blanco-crema, 0.88);
+    border: 1.5px solid rgba($color-beige, 0.95);
+    border-radius: 12px;
+    padding: 0.52rem 1rem;
+    box-shadow: 0 2px 6px -3px rgba($color-marron, 0.12);
+    transition:
+      background 0.16s ease,
+      background-color 0.16s ease,
+      color 0.16s ease,
+      border-color 0.16s ease,
+      transform 0.14s ease,
+      box-shadow 0.16s ease;
+
+    &:hover:not(.admin-nav__link--active) {
+      color: $color-marron;
+      background-color: $color-blanco-crema;
+      border-color: color.adjust($color-amarillo, $lightness: -8%);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px -6px rgba($color-marron, 0.18);
+    }
+
+    &:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba($color-celeste, 0.6);
+    }
+
+    &--active {
+      color: $color-marron;
+      background: linear-gradient(
+        135deg,
+        rgba($color-amarillo, 0.52) 0%,
+        rgba($color-celeste, 0.36) 100%
+      );
+      border-color: color.adjust($color-amarillo, $lightness: -16%);
+      box-shadow:
+        0 6px 14px -5px rgba($color-marron, 0.24),
+        inset 0 -3px 0 $color-rojo;
+    }
   }
 }

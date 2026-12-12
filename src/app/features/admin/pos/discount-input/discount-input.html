@@ -1,25 +1,45 @@
- <div class="discount-box">
-      <label for="pos-discount-usd">Descuento (USD)</label>
-      <div class="discount-row">
-        <input
-          id="pos-discount-usd"
-          type="number"
-          min="0"
-          step="0.01"
-          placeholder="0.00"
-          [value]="amountUsd()"
-          [disabled]="cart.subtotalCents() === 0"
-          (input)="onAmountChange($event)"
-        />
-        @if (cart.appliedDiscountCents() > 0) {
-          <button type="button" class="btn-clear" (click)="clearDiscount()">
-            Quitar
-          </button>
+<div class="discount-box">
+  @if (availablePromotions().length > 0) {
+    <div class="discount-select-row">
+      <label for="pos-promotion-select">Promoción disponible</label>
+      <select
+        id="pos-promotion-select"
+        [value]="selectedPromotionId() ?? ''"
+        [disabled]="cart.subtotalCents() === 0"
+        (change)="onSelectPromotion($event)"
+      >
+        <option value="">— Seleccionar promoción / manual —</option>
+        @for (promo of availablePromotions(); track promo.id) {
+          <option [value]="promo.id">
+            {{ promo.name }} ({{ formatPromotionBadge(promo) }})
+          </option>
         }
-      </div>
-      @if (cart.appliedDiscountCents() > 0) {
-        <small class="discount-applied">
-          Aplicado: -{{ formatCents(cart.appliedDiscountCents()) }}
-        </small>
-      }
+      </select>
     </div>
+  }
+
+  <label for="pos-discount-usd">Descuento (USD)</label>
+  <div class="discount-row">
+    <input
+      id="pos-discount-usd"
+      type="number"
+      min="0"
+      step="0.01"
+      placeholder="0.00"
+      [value]="amountUsd()"
+      [disabled]="cart.subtotalCents() === 0"
+      (input)="onAmountChange($event)"
+    />
+    @if (cart.appliedDiscountCents() > 0) {
+      <button type="button" class="btn-clear" (click)="clearDiscount()">
+        Quitar
+      </button>
+    }
+  </div>
+
+  @if (cart.appliedDiscountCents() > 0) {
+    <small class="discount-applied">
+      Aplicado: -{{ formatCents(cart.appliedDiscountCents()) }}
+    </small>
+  }
+</div>

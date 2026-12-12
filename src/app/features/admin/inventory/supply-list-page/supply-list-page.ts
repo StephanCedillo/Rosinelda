@@ -5,7 +5,7 @@ import { finalize } from 'rxjs';
 import { Supply } from '../../../../core/models/inventory.model';
 import { InventoryService } from '../../../../core/services/inventory';
 import { MovementHistory } from '../movement-history/movement-history';
-import { RestockForm } from '../restock-form/restock-form';
+import { RestockForm, StockMovementMode } from '../restock-form/restock-form';
 
 @Component({
   selector: 'app-supply-list-page',
@@ -19,7 +19,8 @@ export class SupplyListPage implements OnInit {
 
   supplies = signal<Supply[]>([]);
   loading = signal(false);
-  showRestock = signal(false);
+  showStockForm = signal(false);
+  stockFormMode = signal<StockMovementMode>('add');
   selectedSupply = signal<Supply | null>(null);
   historySupplyId = signal<number | undefined>(undefined);
   historySupplyName = signal<string | undefined>(undefined);
@@ -74,23 +75,28 @@ export class SupplyListPage implements OnInit {
       });
   }
 
-  openRestock(supply: Supply | null = null): void {
+  openStockForm(supply: Supply | null = null, mode: StockMovementMode = 'add'): void {
     this.selectedSupply.set(supply);
-    this.showRestock.set(true);
+    this.stockFormMode.set(mode);
+    this.showStockForm.set(true);
   }
 
   selectSupplyHistory(supply: Supply): void {
     if (this.historySupplyId() === supply.id) {
-      this.historySupplyId.set(undefined);
-      this.historySupplyName.set(undefined);
+      this.clearHistoryFilter();
     } else {
       this.historySupplyId.set(supply.id);
       this.historySupplyName.set(supply.name);
     }
   }
 
+  clearHistoryFilter(): void {
+    this.historySupplyId.set(undefined);
+    this.historySupplyName.set(undefined);
+  }
+
   onRestocked(): void {
-    this.showRestock.set(false);
+    this.showStockForm.set(false);
     this.loadSupplies();
     this.movementsVersion.update((v) => v + 1);
   }

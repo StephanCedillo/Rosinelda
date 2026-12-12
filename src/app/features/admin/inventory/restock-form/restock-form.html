@@ -1,71 +1,93 @@
-<div class="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
-      <form
-        [formGroup]="form"
-        (ngSubmit)="submit()"
-        class="w-full max-w-md rounded-xl border bg-zinc-900 text-zinc-100 p-6 space-y-4"
-      >
-        <div class="flex items-center justify-between">
-          <h2 class="text-xl font-bold">Reponer insumo</h2>
-          <button
-            type="button"
-            (click)="cancelled.emit()"
-            class="text-sm opacity-75 hover:opacity-100"
-            aria-label="Cerrar"
-          >
-            ✕
-          </button>
-        </div>
-
-        <div>
-          <label class="block text-sm mb-1">Insumo</label>
-          <select
-            formControlName="supplyId"
-            class="w-full px-3 py-2 rounded border bg-zinc-800"
-          >
-            @for (s of supplies; track s.id) {
-              <option [ngValue]="s.id">
-                {{ s.name }} ({{ s.stock }} {{ s.unit }})
-              </option>
-            }
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-sm mb-1">Cantidad a sumar</label>
-          <input
-            type="number"
-            step="any"
-            min="0.01"
-            formControlName="quantity"
-            class="w-full px-3 py-2 rounded border bg-zinc-800"
-          />
-        </div>
-
-        <div>
-          <label class="block text-sm mb-1">Nota (opcional)</label>
-          <input
-            type="text"
-            formControlName="note"
-            placeholder="Compra semanal..."
-            class="w-full px-3 py-2 rounded border bg-zinc-800"
-          />
-        </div>
-
-        <div class="flex justify-end gap-2 pt-3 border-t border-zinc-700">
-          <button
-            type="button"
-            (click)="cancelled.emit()"
-            class="px-4 py-2 rounded border"
-          >
-            Cancelar
-          </button>
-          <button
-            type="submit"
-            [disabled]="form.invalid || saving()"
-            class="px-4 py-2 rounded bg-amber-600 text-white font-medium disabled:opacity-50"
-          >
-            {{ saving() ? 'Registrando...' : 'Confirmar reposición' }}
-          </button>
-        </div>
-      </form>
+<div class="modal-backdrop" (click)="cancelled.emit()">
+  <form [formGroup]="form" (ngSubmit)="submit()" class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ mode() === 'add' ? 'Reponer insumo' : 'Quitar insumo' }}</h2>
+      <button type="button" class="btn-close" (click)="cancelled.emit()" aria-label="Cerrar">
+        ✕
+      </button>
     </div>
+
+    <div class="modal-body">
+      <div class="mode-switch">
+        <button
+          type="button"
+          class="chip"
+          [class.active]="mode() === 'add'"
+          (click)="setMode('add')"
+        >
+          + Reponer
+        </button>
+        <button
+          type="button"
+          class="chip"
+          [class.active]="mode() === 'remove'"
+          (click)="setMode('remove')"
+        >
+          - Quitar / Merma
+        </button>
+      </div>
+
+      <div class="field">
+        <label for="supply-select">Insumo</label>
+        <select id="supply-select" formControlName="supplyId">
+          @for (s of supplies; track s.id) {
+            <option [ngValue]="s.id">
+              {{ s.name }} ({{ s.stock }} {{ s.unit }})
+            </option>
+          }
+        </select>
+      </div>
+
+      @if (selectedSupplyRecord(); as current) {
+        <p class="stock-hint">
+          Stock actual: <strong>{{ current.stock }} {{ current.unit }}</strong> ·
+          Resultante: <strong>{{ projectedStock() }} {{ current.unit }}</strong>
+        </p>
+      }
+
+      <div class="field">
+        <label for="qty-input">
+          {{ mode() === 'add' ? 'Cantidad a sumar' : 'Cantidad a quitar' }}
+        </label>
+        <input id="qty-input" type="number" step="any" min="0.01" formControlName="quantity" />
+      </div>
+
+      <div class="field">
+        <label for="note-input">Nota / Motivo</label>
+        <input
+          id="note-input"
+          type="text"
+          formControlName="note"
+          [placeholder]="
+            mode() === 'add'
+              ? 'Compra semanal, reposición...'
+              : 'Merma, daño, consumo interno...'
+          "
+        />
+      </div>
+
+      @if (errorMsg()) {
+        <p class="error-text">{{ errorMsg() }}</p>
+      }
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-secondary" (click)="cancelled.emit()">
+        Cancelar
+      </button>
+      <button
+        type="submit"
+        [class]="mode() === 'add' ? 'btn-primary' : 'btn-danger'"
+        [disabled]="form.invalid || saving()"
+      >
+        {{
+          saving()
+            ? 'Guardando...'
+            : mode() === 'add'
+              ? 'Confirmar reposición'
+              : 'Confirmar salida'
+        }}
+      </button>
+    </div>
+  </form>
+</div>

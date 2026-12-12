@@ -1,0 +1,288 @@
+@use 'sass:color';
+
+// ==========================================================================
+// Paleta Oficial · La Rosinelda
+// ==========================================================================
+$color-marron: #61340e;
+$color-marron-claro: #875c38;
+$color-beige: #d9c090;
+$color-rojo: #bb1f34;
+$color-amarillo: #fbd356;
+$color-celeste: #7dcbe3;
+$color-blanco-crema: #ffffff;
+
+// ==========================================================================
+// Tipografía
+// ==========================================================================
+$font-primary: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+// ==========================================================================
+// Animaciones
+// ==========================================================================
+@keyframes historyFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseSoft {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.62;
+  }
+}
+
+// ==========================================================================
+// Historial de Movimientos (.history-card)
+// ==========================================================================
+:host {
+  display: block;
+  width: 100%;
+  font-family: $font-primary;
+  color: $color-marron;
+}
+
+.history-card {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: $font-primary;
+  color: $color-marron;
+  padding: 1.45rem 1.6rem;
+  border-radius: 22px;
+  border: 1.5px solid rgba($color-beige, 0.95);
+  background:
+    radial-gradient(circle at top right, rgba($color-celeste, 0.16), transparent 42%),
+    radial-gradient(circle at top left, rgba($color-amarillo, 0.18), transparent 38%),
+    linear-gradient(
+      180deg,
+      $color-blanco-crema 0%,
+      color.mix($color-blanco-crema, $color-beige, $weight: 92%) 100%
+    );
+  box-shadow:
+    0 14px 34px -14px rgba($color-marron, 0.14),
+    0 2px 6px rgba($color-marron-claro, 0.06);
+  animation: historyFadeIn 0.24s ease-out both;
+
+  @media (max-width: 768px) {
+    padding: 1.1rem;
+  }
+}
+
+.history-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem 1.25rem;
+  padding-bottom: 1rem;
+  margin-bottom: 1.15rem;
+  border-bottom: 1.5px solid rgba($color-beige, 0.85);
+
+  h2 {
+    margin: 0;
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 1.22rem;
+    letter-spacing: -0.015em;
+    color: $color-marron;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+
+    &::before {
+      content: '';
+      width: 10px;
+      height: 20px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, $color-rojo 0%, $color-amarillo 100%);
+      flex-shrink: 0;
+    }
+  }
+
+  .filter-caption {
+    margin: 0.35rem 0 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.8rem;
+    color: $color-marron;
+    background-color: rgba($color-celeste, 0.26);
+    border: 1px solid rgba(color.adjust($color-celeste, $lightness: -16%), 0.65);
+    border-radius: 999px;
+    padding: 0.2rem 0.7rem;
+  }
+}
+
+.history-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+
+  .btn-link {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.84rem;
+    color: $color-marron;
+    background-color: rgba($color-celeste, 0.22);
+    border: 1px solid rgba(color.adjust($color-celeste, $lightness: -14%), 0.65);
+    border-radius: 11px;
+    padding: 0.44rem 0.85rem;
+    cursor: pointer;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      transform 0.14s ease,
+      box-shadow 0.15s ease;
+
+    &:hover:not(:disabled) {
+      background-color: rgba($color-celeste, 0.45);
+      border-color: color.adjust($color-celeste, $lightness: -22%);
+      transform: translateY(-1px);
+    }
+
+    &:active:not(:disabled) {
+      transform: translateY(0) scale(0.98);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba($color-celeste, 0.55);
+    }
+
+    // Resalta el botón "Actualizar" en el tono cálido principal
+    &:last-child {
+      background: linear-gradient(
+        135deg,
+        rgba($color-amarillo, 0.48) 0%,
+        rgba($color-amarillo, 0.78) 100%
+      );
+      border-color: rgba(color.adjust($color-amarillo, $lightness: -12%), 0.8);
+    }
+  }
+}
+
+.muted-text {
+  margin: 0;
+  font-family: $font-primary;
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: $color-marron-claro;
+  background-color: rgba($color-amarillo, 0.25);
+  border: 1px solid rgba($color-amarillo, 0.85);
+  border-radius: 12px;
+  padding: 0.7rem 1rem;
+  display: inline-block;
+  width: fit-content;
+  animation: pulseSoft 1.4s infinite ease-in-out;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 18px;
+  background-color: color.mix($color-blanco-crema, $color-beige, $weight: 90%);
+  border: 1.5px solid rgba($color-beige, 0.95);
+  padding: 0.55rem 0.7rem 0.7rem;
+  box-sizing: border-box;
+}
+
+.data-table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: separate;
+  border-spacing: 0 0.42rem;
+
+  thead th {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: $color-marron-claro;
+    text-align: left;
+    padding: 0.45rem 0.75rem;
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    background-color: $color-blanco-crema;
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background-color: rgba($color-amarillo, 0.16);
+    }
+
+    td {
+      font-family: $font-primary;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: $color-marron;
+      padding: 0.65rem 0.75rem;
+      border-top: 1px solid rgba($color-beige, 0.85);
+      border-bottom: 1px solid rgba($color-beige, 0.85);
+      vertical-align: middle;
+
+      &:first-child {
+        border-left: 1px solid rgba($color-beige, 0.85);
+        border-top-left-radius: 11px;
+        border-bottom-left-radius: 11px;
+      }
+
+      &:last-child {
+        border-right: 1px solid rgba($color-beige, 0.85);
+        border-top-right-radius: 11px;
+        border-bottom-right-radius: 11px;
+      }
+
+      &.muted {
+        color: $color-marron-claro;
+        font-size: 0.83rem;
+      }
+
+      &.type-cell {
+        text-transform: capitalize;
+        color: $color-marron;
+      }
+
+      &.mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-weight: 700;
+        font-size: 0.85rem;
+        white-space: nowrap;
+        background-color: rgba($color-beige, 0.24);
+        border-radius: 999px;
+      }
+
+      &.delta-positive {
+        color: $color-marron;
+        background-color: rgba($color-celeste, 0.34);
+        box-shadow: inset 0 0 0 1px rgba(color.adjust($color-celeste, $lightness: -18%), 0.65);
+      }
+
+      &.delta-negative {
+        color: $color-rojo;
+        background-color: rgba($color-rojo, 0.1);
+        box-shadow: inset 0 0 0 1px rgba($color-rojo, 0.45);
+      }
+
+      &.empty-cell {
+        text-align: center;
+        color: $color-marron-claro;
+        background-color: rgba($color-beige, 0.22);
+        border: 1.5px dashed rgba($color-beige, 0.95);
+        border-radius: 14px;
+        padding: 1.25rem 1rem;
+      }
+    }
+  }
+}

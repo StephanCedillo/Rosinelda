@@ -1,0 +1,161 @@
+// ==========================================================================
+// Paleta Oficial · La Rosinelda
+// ==========================================================================
+$color-marron: #61340e;        // Títulos, textos principales y acentos fuertes
+$color-marron-claro: #875c38;  // Mensajes secundarios y detalles cálidos
+$color-beige: #d9c090;         // Bordes suaves, separadores y fondos cálidos
+$color-rojo: #bb1f34;          // Código 403 (.code), énfasis de acceso restringido y marca
+$color-amarillo: #fbd356;      // Resaltados, brillo cálido y acentos
+$color-celeste: #7dcbe3;       // Botón Volver al inicio, enfoque y toques frescos
+$color-blanco-crema: #ffffff;  // Superficie principal de la tarjeta
+
+// ==========================================================================
+// Tipografía Oficial
+// ==========================================================================
+$font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+@font-face {
+  font-family: 'Myriad Pro';
+  src: url('/assets/fonts/MyriadPro-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+// ==========================================================================
+// Animaciones
+// ==========================================================================
+@keyframes accessDeniedIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+// ==========================================================================
+// Estilos Modernos de Acceso Denegado (403)
+// ==========================================================================
+:host {
+  display: block;
+  font-family: $font-primary;
+  color: $color-marron;
+}
+
+main.access-denied {
+  position: relative;
+  max-width: 34rem;
+  margin: 2rem auto;
+  padding: 2.25rem 1.75rem 2rem;
+  font-family: $font-primary;
+  color: $color-marron;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1.5px solid rgba($color-beige, 0.95);
+  background:
+    radial-gradient(circle at top right, rgba($color-celeste, 0.2), transparent 45%),
+    radial-gradient(circle at top left, rgba($color-amarillo, 0.22), transparent 42%),
+    linear-gradient(180deg, $color-blanco-crema 0%, mix($color-blanco-crema, $color-beige, 90%) 100%);
+  box-shadow:
+    0 20px 44px -14px rgba($color-marron, 0.18),
+    0 4px 12px rgba($color-marron-claro, 0.08);
+  animation: accessDeniedIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+
+  // Franja decorativa superior con los colores oficiales de La Rosinelda
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: linear-gradient(
+      90deg,
+      $color-rojo 0%,
+      $color-amarillo 35%,
+      $color-celeste 70%,
+      $color-marron-claro 100%
+    );
+  }
+
+  // Código HTTP "403"
+  .code {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: 0.14em;
+    color: $color-rojo;
+    background-color: rgba($color-rojo, 0.1);
+    border: 1.5px solid rgba($color-rojo, 0.42);
+    border-radius: 999px;
+    padding: 0.32rem 1rem;
+    box-shadow: 0 4px 12px -6px rgba($color-rojo, 0.35);
+  }
+
+  // Título principal
+  h1 {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: clamp(1.5rem, 2.5vw, 1.95rem);
+    letter-spacing: -0.02em;
+    color: $color-marron;
+    margin: 0.15rem 0 0;
+  }
+
+  // Mensaje explicativo
+  p {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: $color-marron-claro;
+    max-width: 26rem;
+    margin: 0;
+  }
+
+  // Enlace de retorno ("Volver al inicio")
+  a[routerLink] {
+    margin-top: 0.55rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-decoration: none;
+    color: $color-marron;
+    background: linear-gradient(135deg, $color-amarillo 0%, darken($color-amarillo, 7%) 100%);
+    border: 1.5px solid darken($color-amarillo, 12%);
+    border-radius: 12px;
+    padding: 0.62rem 1.3rem;
+    box-shadow: 0 8px 18px -6px rgba($color-marron, 0.24);
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.18s ease,
+      background 0.18s ease,
+      border-color 0.18s ease;
+
+    &:hover {
+      background: linear-gradient(135deg, lighten($color-amarillo, 4%) 0%, $color-amarillo 100%);
+      transform: translateY(-1.5px);
+      box-shadow: 0 12px 22px -6px rgba($color-marron, 0.32);
+    }
+
+    &:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3.5px rgba($color-celeste, 0.65);
+    }
+  }
+}

@@ -11,6 +11,7 @@ import { RecipeEditor } from '../recipe-editor/recipe-editor';
 
 @Component({
   selector: 'app-product-list-page',
+  standalone: true,
   imports: [
     CommonModule,
     FormsModule,
@@ -43,7 +44,7 @@ export class ProductListPage implements OnInit {
     const catId = this.selectedCategoryId;
 
     return list.filter((p) => {
-      const matchesCat = catId === null || p.categoryId === catId;
+      const matchesCat = catId === null || Number(p.categoryId) === Number(catId);
       const matchesTerm =
         !term ||
         p.name.toLowerCase().includes(term) ||
@@ -69,14 +70,62 @@ export class ProductListPage implements OnInit {
     return [];
   }
 
+  private normalizeProduct(raw: any, cats: ProductCategory[]): Product {
+    const rawCatId = raw?.categoryId ?? raw?.category_id ?? null;
+    const categoryId =
+      rawCatId !== null && rawCatId !== undefined && Number.isFinite(Number(rawCatId))
+        ? Number(rawCatId)
+        : 0;
+
+    const matchedCat = cats.find((c) => Number(c.id) === categoryId);
+    const categoryName =
+      raw?.categoryName ??
+      raw?.category_name ??
+      matchedCat?.name ??
+      null;
+
+    const rawPriceCents = Number(raw?.priceCents ?? raw?.price_cents ?? 0);
+    const priceCents = Number.isFinite(rawPriceCents) ? Math.round(rawPriceCents) : 0;
+
+    return {
+      ...(raw ?? {}),
+      id: Number(raw?.id ?? 0),
+      categoryId,
+      categoryName: categoryName ? String(categoryName) : null,
+      name: String(raw?.name ?? ''),
+      description:
+        raw?.description !== null && raw?.description !== undefined
+          ? String(raw.description)
+          : '',
+      priceCents,
+      imageUrl: (raw?.imageUrl ?? raw?.image_url ?? null) as string | null,
+      active:
+        raw?.active === false || Number(raw?.active ?? 1) === 0 ? 0 : 1,
+    } as Product;
+  }
+
   loadData(): void {
     this.loading.set(true);
 
     this.productService.getCategories().subscribe({
       next: (res) => {
-        this.categories.set(
-          this.extractList<ProductCategory>(res, ['categories', 'data', 'items']),
-        );
+        const parsedCats = this.extractList<ProductCategory>(res, [
+          'categories',
+          'data',
+          'items',
+        ]).map((c: any) => ({
+          ...c,
+          id: Number(c.id),
+          name: String(c.name ?? ''),
+        }));
+
+        this.categories.set(parsedCats);
+
+        if (this.products().length > 0) {
+          this.products.set(
+            this.products().map((p) => this.normalizeProduct(p, parsedCats)),
+          );
+        }
       },
       error: () => this.categories.set([]),
     });
@@ -86,8 +135,14 @@ export class ProductListPage implements OnInit {
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: (res) => {
+          const rawProducts = this.extractList<any>(res, [
+            'products',
+            'data',
+            'items',
+          ]);
+          const cats = this.categories();
           this.products.set(
-            this.extractList<Product>(res, ['products', 'data', 'items']),
+            rawProducts.map((item) => this.normalizeProduct(item, cats)),
           );
         },
         error: (err) => {

@@ -1,72 +1,66 @@
-<div class="rounded-lg border p-4 space-y-3">
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 class="text-lg font-semibold">Historial de movimientos</h2>
-          @if (supplyName) {
-            <p class="text-xs opacity-70">Filtrado por: {{ supplyName }}</p>
-          }
-        </div>
-        <div class="flex items-center gap-3">
-          @if (supplyId !== undefined) {
-            <button
-              type="button"
-              (click)="clearFilter.emit()"
-              class="text-xs underline opacity-80"
-            >
-              Ver todos
-            </button>
-          }
-          <button
-            type="button"
-            (click)="loadMovements()"
-            class="text-sm underline"
-          >
-            Actualizar
-          </button>
-        </div>
-      </div>
-
-      @if (loading()) {
-        <p class="text-sm opacity-70">Cargando movimientos...</p>
-      } @else {
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-sm">
-            <thead>
-              <tr class="border-b opacity-75">
-                <th class="p-2">Fecha</th>
-                <th class="p-2">Insumo</th>
-                <th class="p-2">Tipo</th>
-                <th class="p-2">Cambio</th>
-                <th class="p-2">Nota</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (mov of movements(); track mov.id) {
-                <tr class="border-b">
-                  <td class="p-2 opacity-80">{{ mov.createdAt | date: 'short' }}</td>
-                  <td class="p-2">
-                    {{ mov.supplyName ?? 'Insumo #' + mov.supplyId }}
-                  </td>
-                  <td class="p-2 uppercase text-xs">{{ mov.type }}</td>
-                  <td
-                    class="p-2 font-mono"
-                    [class.text-emerald-400]="mov.quantityDelta > 0"
-                    [class.text-red-400]="mov.quantityDelta < 0"
-                  >
-                    {{ mov.quantityDelta > 0 ? '+' : '' }}{{ mov.quantityDelta }}
-                    {{ mov.unit ?? '' }}
-                  </td>
-                  <td class="p-2 opacity-80">{{ mov.note ?? '—' }}</td>
-                </tr>
-              } @empty {
-                <tr>
-                  <td colspan="5" class="p-4 text-center opacity-70">
-                    Sin movimientos registrados.
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+<div class="history-card">
+  <div class="history-header">
+    <div>
+      <h2>Historial de movimientos</h2>
+      @if (supplyName) {
+        <p class="filter-caption">Filtrado por: {{ supplyName }}</p>
       }
     </div>
+    <div class="history-actions">
+      @if (supplyId !== undefined) {
+        <button type="button" class="btn-link" (click)="clearFilter.emit()">
+          Ver todos
+        </button>
+      }
+      <button type="button" class="btn-link" (click)="loadMovements()">
+        Actualizar
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <p class="muted-text">Cargando movimientos...</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Insumo</th>
+            <th>Tipo</th>
+            <th>Cambio</th>
+            <th>Nota</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (mov of movements(); track mov.id || $index) {
+            <tr>
+              <td class="muted">
+                {{ mov.createdAt ? (mov.createdAt | date: 'short') : '—' }}
+              </td>
+              <td>{{ mov.supplyName }}</td>
+              <td class="type-cell">{{ mov.type }}</td>
+              <td
+                class="mono"
+                [class.delta-positive]="mov.delta > 0"
+                [class.delta-negative]="mov.delta < 0"
+              >
+                {{ mov.delta > 0 ? '+' : '' }}{{ mov.delta }}
+                @if (mov.unit) {
+                  <span>{{ mov.unit }}</span>
+                }
+              </td>
+              <td class="muted">{{ mov.note ?? '—' }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="empty-cell">
+                Sin movimientos registrados.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

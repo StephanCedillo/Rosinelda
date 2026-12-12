@@ -63,12 +63,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
 
     try {
       const currentRes = await db.execute({
-        sql: `
-          SELECT id, name, description, discount_cents, discount_bp, active, starts_at, ends_at
-          FROM promotions
-          WHERE id = ?
-          LIMIT 1
-        `,
+        sql: 'SELECT * FROM promotions WHERE id = ? LIMIT 1',
         args: [promoId],
       });
 
@@ -81,7 +76,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       const name =
         typeof body.name === 'string' && body.name.trim()
           ? body.name.trim()
-          : String(current.name);
+          : String(current.name ?? current.title ?? '');
 
       const description =
         typeof body.description === 'string'
@@ -92,38 +87,73 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       const discountCents =
         rawCents !== undefined
           ? Math.max(0, Math.round(Number(rawCents)))
-          : Number(current.discount_cents ?? 0);
+          : Number(current.discount_cents ?? current.discountCents ?? 0);
 
       const rawBp = body.discountBp ?? body.discount_bp;
       const discountBp =
         rawBp !== undefined
           ? Math.max(0, Math.min(10000, Math.round(Number(rawBp))))
-          : Number(current.discount_bp ?? 0);
+          : Number(current.discount_bp ?? current.discountBp ?? 0);
 
       const active =
-        body.active !== undefined ? Number(Boolean(body.active)) : Number(current.active ?? 1);
+        body.active !== undefined
+          ? Number(Boolean(body.active))
+          : Number(current.active ?? current.is_active ?? 1);
 
       const startsAt =
         body.startsAt !== undefined || body.starts_at !== undefined
           ? String(body.startsAt ?? body.starts_at ?? '').trim() || null
-          : current.starts_at
-            ? String(current.starts_at)
+          : (current.starts_at ?? current.startsAt)
+            ? String(current.starts_at ?? current.startsAt)
             : null;
 
       const endsAt =
         body.endsAt !== undefined || body.ends_at !== undefined
           ? String(body.endsAt ?? body.ends_at ?? '').trim() || null
-          : current.ends_at
-            ? String(current.ends_at)
+          : (current.ends_at ?? current.endsAt)
+            ? String(current.ends_at ?? current.endsAt)
             : null;
 
+      const colsRes = await db.execute('PRAGMA table_info(promotions)');
+      const availableCols = new Set(colsRes.rows.map((r) => String(r.name)));
+
+      const candidateValues: Record<string, string | number | null> = {
+        name,
+        title: name,
+        description,
+        discount_cents: discountCents,
+        discountCents,
+        discount_bp: discountBp,
+        discountBp,
+        active,
+        is_active: active,
+        starts_at: startsAt,
+        startsAt,
+        ends_at: endsAt,
+        endsAt,
+      };
+
+      const setClauses: string[] = [];
+      const setArgs: Array<string | number | null> = [];
+
+      for (const [col, val] of Object.entries(candidateValues)) {
+        if (availableCols.has(col) && val !== undefined) {
+          setClauses.push(`${col} = ?`);
+          setArgs.push(val);
+        }
+      }
+
+      if (setClauses.length === 0) {
+        sendJson(res, 500, {
+          error: 'No se encontraron columnas compatibles para actualizar en promotions.',
+        });
+        return;
+      }
+
+      setArgs.push(promoId);
       await db.execute({
-        sql: `
-          UPDATE promotions
-          SET name = ?, description = ?, discount_cents = ?, discount_bp = ?, active = ?, starts_at = ?, ends_at = ?
-          WHERE id = ?
-        `,
-        args: [name, description, discountCents, discountBp, active, startsAt, endsAt, promoId],
+        sql: `UPDATE promotions SET ${setClauses.join(', ')} WHERE id = ?`,
+        args: setArgs,
       });
 
       sendJson(res, 200, {
@@ -139,9 +169,12 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         },
       });
       return;
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error en PUT /api/promotions/[id]:', err);
-      sendJson(res, 500, { error: 'Error al actualizar la promoción.' });
+      sendJson(res, 500, {
+        error: 'Error al actualizar la promoción.',
+        detail: err?.message ?? String(err),
+      });
       return;
     }
   }
@@ -164,9 +197,12 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
 
       sendJson(res, 200, { id: promoId, deleted: true });
       return;
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error en DELETE /api/promotions/[id]:', err);
-      sendJson(res, 500, { error: 'Error al eliminar la promoción.' });
+      sendJson(res, 500, {
+        error: 'Error al eliminar la promoción.',
+        detail: err?.message ?? String(err),
+      });
       return;
     }
   }

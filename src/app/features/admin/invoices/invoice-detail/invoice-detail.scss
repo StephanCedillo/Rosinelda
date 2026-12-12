@@ -1,0 +1,457 @@
+// ==========================================================================
+// Paleta Oficial · La Rosinelda
+// ==========================================================================
+$color-marron: #61340e;        // Títulos, textos principales y totales
+$color-marron-claro: #875c38;  // Etiquetas, subtítulos y encabezados de tabla
+$color-beige: #d9c090;         // Bordes suaves, separadores y tarjetas de metadatos
+$color-rojo: #bb1f34;          // Facturas anuladas, avisos de anulación y acción peligrosa
+$color-amarillo: #fbd356;      // Resaltados, total final y acentos cálidos
+$color-celeste: #7dcbe3;       // Estado emitida, acentos frescos y enfoque
+$color-blanco-crema: #ffffff;  // Superficie principal de la tarjeta y filas
+
+// ==========================================================================
+// Tipografía Oficial
+// ==========================================================================
+$font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+@font-face {
+  font-family: 'Myriad Pro';
+  src: url('/assets/fonts/MyriadPro-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+// ==========================================================================
+// Animaciones
+// ==========================================================================
+@keyframes detailCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseSoft {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.62;
+  }
+}
+
+// ==========================================================================
+// Estilos Modernos del Detalle de Factura
+// ==========================================================================
+:host {
+  display: block;
+  font-family: $font-primary;
+  color: $color-marron;
+}
+
+.detail-card {
+  position: relative;
+  font-family: $font-primary;
+  color: $color-marron;
+  background: linear-gradient(
+    180deg,
+    $color-blanco-crema 0%,
+    mix($color-blanco-crema, $color-beige, 91%) 100%
+  );
+  border: 1.5px solid rgba($color-beige, 0.92);
+  border-radius: 20px;
+  padding: 1.35rem;
+  overflow: hidden;
+  box-shadow:
+    0 14px 32px -12px rgba($color-marron, 0.15),
+    0 3px 8px rgba($color-marron-claro, 0.06);
+  animation: detailCardIn 0.24s ease-out both;
+
+  // Franja decorativa superior con los colores oficiales
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: linear-gradient(
+      90deg,
+      $color-rojo 0%,
+      $color-amarillo 35%,
+      $color-celeste 70%,
+      $color-marron-claro 100%
+    );
+  }
+
+  > p {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: $color-marron-claro;
+    margin: 0;
+    animation: pulseSoft 1.4s infinite ease-in-out;
+  }
+
+  // Estado vacío cuando no hay factura seleccionada
+  &.empty-detail {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 220px;
+    text-align: center;
+    background:
+      radial-gradient(circle at top right, rgba($color-celeste, 0.14), transparent 50%),
+      $color-blanco-crema;
+
+    p {
+      animation: none;
+      background-color: rgba($color-beige, 0.25);
+      border: 1.5px dashed rgba($color-beige, 0.95);
+      border-radius: 14px;
+      padding: 1rem 1.25rem;
+    }
+  }
+
+  h4 {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.98rem;
+    letter-spacing: -0.01em;
+    color: $color-marron;
+    margin: 1.15rem 0 0.65rem;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+
+    &::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background-color: $color-celeste;
+      box-shadow: 0 0 0 3px rgba($color-amarillo, 0.65);
+      flex-shrink: 0;
+    }
+  }
+}
+
+// Encabezado del comprobante
+.detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.25rem;
+  padding-bottom: 0.9rem;
+  margin-bottom: 1rem;
+  border-bottom: 1.5px solid rgba($color-beige, 0.85);
+
+  h3 {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 1.28rem;
+    letter-spacing: -0.015em;
+    color: $color-marron;
+    margin: 0;
+  }
+
+  small {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.78rem;
+    color: $color-marron-claro;
+    display: block;
+    margin-top: 0.2rem;
+  }
+}
+
+// Badges de estado ("Emitida" / "Anulada")
+.badge {
+  font-family: $font-primary;
+  font-weight: 700;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-radius: 999px;
+  padding: 0.28rem 0.75rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+
+  &.badge-issued {
+    color: $color-marron;
+    background-color: rgba($color-celeste, 0.35);
+    border: 1px solid rgba($color-celeste, 0.95);
+  }
+
+  &.badge-voided {
+    color: $color-rojo;
+    background-color: rgba($color-rojo, 0.12);
+    border: 1px solid rgba($color-rojo, 0.45);
+  }
+}
+
+// Grid de metadatos (Cliente, CI/RUC, Método de pago, Cajero)
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+
+  @media (max-width: 520px) {
+    grid-template-columns: 1fr;
+  }
+
+  > div {
+    background-color: $color-blanco-crema;
+    border: 1px solid rgba($color-beige, 0.9);
+    border-radius: 13px;
+    padding: 0.65rem 0.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    box-shadow: 0 2px 6px rgba($color-marron, 0.04);
+
+    small {
+      font-family: $font-primary;
+      font-weight: 700;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: $color-marron-claro;
+    }
+
+    strong {
+      font-family: $font-primary;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: $color-marron;
+      word-break: break-word;
+    }
+  }
+}
+
+// Cuadro informativo de factura anulada
+.void-box {
+  background-color: rgba($color-rojo, 0.07);
+  border: 1.5px solid rgba($color-rojo, 0.4);
+  border-left: 5px solid $color-rojo;
+  border-radius: 14px;
+  padding: 0.8rem 1rem;
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+
+  strong {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: $color-rojo;
+  }
+
+  p {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.84rem;
+    color: $color-marron;
+    margin: 0;
+  }
+
+  small {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.76rem;
+    color: $color-marron-claro;
+  }
+}
+
+// Tabla de productos vendidos
+.items-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 0.4rem;
+
+  thead th {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: $color-marron-claro;
+    text-align: left;
+    padding: 0.25rem 0.65rem;
+
+    &:nth-child(2) {
+      text-align: center;
+    }
+
+    &:nth-child(3),
+    &:nth-child(4) {
+      text-align: right;
+    }
+  }
+
+  tbody tr {
+    background-color: $color-blanco-crema;
+    transition: background-color 0.16s ease;
+
+    &:hover {
+      background-color: rgba($color-amarillo, 0.18);
+    }
+
+    td {
+      font-family: $font-primary;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: $color-marron;
+      padding: 0.6rem 0.65rem;
+      border-top: 1px solid rgba($color-beige, 0.85);
+      border-bottom: 1px solid rgba($color-beige, 0.85);
+
+      &:first-child {
+        border-left: 1px solid rgba($color-beige, 0.85);
+        border-top-left-radius: 11px;
+        border-bottom-left-radius: 11px;
+      }
+
+      &:nth-child(2) {
+        text-align: center;
+        color: $color-marron-claro;
+      }
+
+      &:nth-child(3) {
+        text-align: right;
+        color: $color-marron-claro;
+      }
+
+      &:nth-child(4) {
+        text-align: right;
+        border-right: 1px solid rgba($color-beige, 0.85);
+        border-top-right-radius: 11px;
+        border-bottom-right-radius: 11px;
+      }
+    }
+  }
+}
+
+// Caja de totales (Subtotal, Descuento, IVA, Total)
+.totals-box {
+  margin-top: 0.95rem;
+  background-color: $color-blanco-crema;
+  border: 1.5px solid rgba($color-beige, 0.9);
+  border-radius: 15px;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  box-shadow: 0 4px 12px -6px rgba($color-marron, 0.1);
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.86rem;
+    color: $color-marron-claro;
+
+    span:last-child {
+      color: $color-marron;
+    }
+
+    &.total {
+      margin-top: 0.35rem;
+      padding-top: 0.6rem;
+      border-top: 1.5px dashed rgba($color-beige, 0.95);
+      font-size: 1.05rem;
+      color: $color-marron;
+
+      strong {
+        font-weight: 700;
+        color: $color-marron;
+
+        &:last-child {
+          background-color: $color-amarillo;
+          border: 1px solid darken($color-amarillo, 10%);
+          border-radius: 999px;
+          padding: 0.22rem 0.75rem;
+          box-shadow: 0 3px 8px rgba($color-marron, 0.1);
+        }
+      }
+    }
+  }
+}
+
+// Acciones del pie del detalle ("Imprimir" / "Anular factura")
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin-top: 1.15rem;
+  padding-top: 1rem;
+  border-top: 1.5px solid rgba($color-beige, 0.85);
+
+  button {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.86rem;
+    border-radius: 12px;
+    padding: 0.56rem 1.1rem;
+    cursor: pointer;
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.18s ease,
+      background-color 0.18s ease,
+      border-color 0.18s ease,
+      color 0.18s ease;
+
+    &:active {
+      transform: translateY(0) scale(0.98);
+    }
+  }
+
+  // Botón Imprimir
+  .btn-outline {
+    background-color: $color-blanco-crema;
+    color: $color-marron;
+    border: 1.5px solid $color-beige;
+
+    &:hover {
+      background-color: rgba($color-celeste, 0.22);
+      border-color: $color-celeste;
+      transform: translateY(-1px);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba($color-celeste, 0.5);
+    }
+  }
+
+  // Botón Anular factura
+  .btn-danger {
+    background: linear-gradient(135deg, $color-rojo 0%, darken($color-rojo, 6%) 100%);
+    color: $color-blanco-crema;
+    border: 1.5px solid $color-rojo;
+    box-shadow: 0 6px 16px -4px rgba($color-rojo, 0.38);
+
+    &:hover {
+      background: linear-gradient(135deg, lighten($color-rojo, 4%) 0%, $color-rojo 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px -4px rgba($color-rojo, 0.48);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3.5px rgba($color-amarillo, 0.75);
+    }
+  }
+}

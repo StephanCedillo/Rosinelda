@@ -1,30 +1,58 @@
- <div class="modal-backdrop" (click)="cancel.emit()">
+<div class="modal-backdrop" (click)="cancel.emit()">
       <div class="modal-card" (click)="$event.stopPropagation()">
         <header class="modal-header">
           <h2>Cobrar — {{ formatCents(totalCents()) }}</h2>
           <button type="button" class="btn-close" (click)="cancel.emit()">×</button>
         </header>
 
-        <div class="customer-fields">
-          <div class="field">
-            <label for="customer-name">Cliente</label>
-            <input
-              id="customer-name"
-              type="text"
-              [value]="customerName()"
-              (input)="customerName.set($any($event.target).value)"
-            />
+        <div class="customer-box">
+          <div class="customer-mode-switch">
+            <button
+              type="button"
+              class="chip"
+              [class.active]="!customCustomer()"
+              (click)="useConsumidorFinal()"
+            >
+              Consumidor Final
+            </button>
+            <button
+              type="button"
+              class="chip"
+              [class.active]="customCustomer()"
+              (click)="enableCustomCustomer()"
+            >
+              Ingresar datos cliente
+            </button>
           </div>
-          <div class="field">
-            <label for="customer-doc">Cédula / RUC (opcional)</label>
-            <input
-              id="customer-doc"
-              type="text"
-              placeholder="0102030405"
-              [value]="customerDoc()"
-              (input)="customerDoc.set($any($event.target).value)"
-            />
-          </div>
+
+          @if (customCustomer()) {
+            <div class="customer-fields">
+              <div class="field">
+                <label for="customer-name">Cliente</label>
+                <input
+                  id="customer-name"
+                  type="text"
+                  placeholder="Nombre o razón social"
+                  [value]="customerName()"
+                  (input)="customerName.set($any($event.target).value)"
+                />
+              </div>
+              <div class="field">
+                <label for="customer-doc">Cédula / RUC</label>
+                <input
+                  id="customer-doc"
+                  type="text"
+                  placeholder="0102030405"
+                  [value]="customerDoc()"
+                  (input)="customerDoc.set($any($event.target).value)"
+                />
+              </div>
+            </div>
+          } @else {
+            <small class="customer-hint">
+              Se registrará como <strong>Consumidor Final</strong>.
+            </small>
+          }
         </div>
 
         <div class="method-tabs" role="tablist">

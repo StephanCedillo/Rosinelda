@@ -1,0 +1,467 @@
+@use 'sass:color';
+
+// ==========================================================================
+// Paleta Oficial · La Rosinelda
+// ==========================================================================
+$color-marron: #61340e;
+$color-marron-claro: #875c38;
+$color-beige: #d9c090;
+$color-rojo: #bb1f34;
+$color-amarillo: #fbd356;
+$color-celeste: #7dcbe3;
+$color-blanco-crema: #ffffff;
+
+// ==========================================================================
+// Tipografía (sin @font-face externo)
+// ==========================================================================
+$font-primary: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+// ==========================================================================
+// Animaciones
+// ==========================================================================
+@keyframes dashboardFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseSoft {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.62;
+  }
+}
+
+// ==========================================================================
+// Estilos del Dashboard — DashboardPage
+// ==========================================================================
+:host {
+  display: block;
+  font-family: $font-primary;
+  color: $color-marron;
+}
+
+.dashboard-page {
+  font-family: $font-primary;
+  color: $color-marron;
+  padding: 1.5rem;
+  border-radius: 24px;
+  border: 1.5px solid rgba($color-beige, 0.9);
+  background:
+    radial-gradient(circle at top right, rgba($color-celeste, 0.16), transparent 42%),
+    radial-gradient(circle at top left, rgba($color-amarillo, 0.18), transparent 38%),
+    linear-gradient(
+      180deg,
+      $color-blanco-crema 0%,
+      color.mix($color-blanco-crema, $color-beige, $weight: 92%) 100%
+    );
+  box-shadow: 0 14px 36px -14px rgba($color-marron, 0.14);
+  animation: dashboardFadeIn 0.24s ease-out both;
+
+  > p {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: $color-marron-claro;
+    background-color: rgba($color-amarillo, 0.25);
+    border: 1px solid rgba($color-amarillo, 0.85);
+    border-radius: 12px;
+    padding: 0.72rem 1rem;
+    display: inline-block;
+    width: fit-content;
+    margin: 0;
+    animation: pulseSoft 1.4s infinite ease-in-out;
+  }
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.05rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1.5px solid rgba($color-beige, 0.85);
+
+  h1 {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+    letter-spacing: -0.02em;
+    color: $color-marron;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+
+    &::before {
+      content: '';
+      width: 11px;
+      height: 24px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, $color-rojo 0%, $color-amarillo 100%);
+      flex-shrink: 0;
+    }
+  }
+
+  p {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: $color-marron-claro;
+    margin: 0.3rem 0 0;
+  }
+
+  .btn-secondary {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.86rem;
+    color: $color-marron;
+    background: linear-gradient(
+      135deg,
+      rgba($color-amarillo, 0.42) 0%,
+      rgba($color-amarillo, 0.72) 100%
+    );
+    border: 1.5px solid rgba(color.adjust($color-amarillo, $lightness: -12%), 0.8);
+    border-radius: 12px;
+    padding: 0.56rem 1.1rem;
+    cursor: pointer;
+    box-shadow: 0 4px 12px -4px rgba($color-marron, 0.14);
+    transition:
+      transform 0.15s ease,
+      background 0.16s ease,
+      border-color 0.16s ease,
+      box-shadow 0.16s ease,
+      opacity 0.16s ease;
+
+    &:hover:not(:disabled) {
+      background: linear-gradient(
+        135deg,
+        $color-amarillo 0%,
+        color.adjust($color-amarillo, $lightness: -5%) 100%
+      );
+      border-color: color.adjust($color-amarillo, $lightness: -14%);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px -6px rgba($color-marron, 0.22);
+    }
+
+    &:active:not(:disabled) {
+      transform: translateY(0) scale(0.98);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba($color-celeste, 0.55);
+    }
+
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+  }
+}
+
+.alert.error {
+  font-family: $font-primary;
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: $color-rojo;
+  background-color: rgba($color-rojo, 0.08);
+  border: 1.5px solid rgba($color-rojo, 0.45);
+  border-left: 5px solid $color-rojo;
+  border-radius: 14px;
+  padding: 0.78rem 1rem;
+  margin-bottom: 1.15rem;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kpi-card {
+  position: relative;
+  background-color: $color-blanco-crema;
+  border: 1.5px solid rgba($color-beige, 0.95);
+  border-radius: 20px;
+  padding: 1.1rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  overflow: hidden;
+  box-shadow:
+    0 12px 26px -12px rgba($color-marron, 0.14),
+    0 2px 6px rgba($color-marron-claro, 0.06);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.18s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: $color-celeste;
+    box-shadow: 0 18px 34px -14px rgba($color-marron, 0.2);
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background-color: $color-amarillo;
+  }
+
+  &:nth-child(2)::before {
+    background-color: $color-celeste;
+  }
+
+  &:nth-child(3)::before {
+    background-color: $color-rojo;
+  }
+
+  small {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: $color-marron-claro;
+    padding-top: 0.15rem;
+  }
+
+  strong {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: $color-marron;
+  }
+
+  &:nth-child(3) strong {
+    color: $color-rojo;
+  }
+
+  span {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.8rem;
+    color: $color-marron-claro;
+    background-color: rgba($color-beige, 0.25);
+    border: 1px solid rgba($color-beige, 0.8);
+    border-radius: 999px;
+    padding: 0.16rem 0.65rem;
+    width: fit-content;
+    margin-top: 0.15rem;
+  }
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem;
+
+  @media (max-width: 960px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel {
+  background-color: $color-blanco-crema;
+  border: 1.5px solid rgba($color-beige, 0.95);
+  border-radius: 20px;
+  padding: 1.2rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  box-shadow:
+    0 12px 28px -12px rgba($color-marron, 0.14),
+    0 2px 6px rgba($color-marron-claro, 0.06);
+
+  &.full-width {
+    grid-column: 1 / -1;
+  }
+
+  h2 {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 1.16rem;
+    letter-spacing: -0.015em;
+    color: $color-marron;
+    margin: 0;
+    padding-bottom: 0.65rem;
+    border-bottom: 1.5px solid rgba($color-beige, 0.85);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    &::before {
+      content: '';
+      width: 9px;
+      height: 9px;
+      border-radius: 9999px;
+      background-color: $color-celeste;
+      box-shadow: 0 0 0 3px rgba($color-amarillo, 0.7);
+      flex-shrink: 0;
+    }
+  }
+
+  .empty {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.86rem;
+    color: $color-marron-claro;
+    background-color: rgba($color-beige, 0.24);
+    border: 1.5px dashed rgba($color-beige, 0.95);
+    border-radius: 14px;
+    padding: 1.1rem 1rem;
+    text-align: center;
+    margin: 0;
+  }
+}
+
+.stats-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 0.4rem;
+  background-color: color.mix($color-blanco-crema, $color-beige, $weight: 90%);
+  border: 1.5px solid rgba($color-beige, 0.9);
+  border-radius: 16px;
+  padding: 0.45rem 0.65rem 0.65rem;
+
+  thead th {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: $color-marron-claro;
+    text-align: left;
+    padding: 0.4rem 0.7rem;
+    white-space: nowrap;
+
+    &:last-child {
+      text-align: right;
+    }
+  }
+
+  tbody tr {
+    background-color: $color-blanco-crema;
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background-color: rgba($color-amarillo, 0.18);
+    }
+
+    td {
+      font-family: $font-primary;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: $color-marron;
+      padding: 0.62rem 0.7rem;
+      border-top: 1px solid rgba($color-beige, 0.85);
+      border-bottom: 1px solid rgba($color-beige, 0.85);
+      vertical-align: middle;
+
+      &:first-child {
+        border-left: 1px solid rgba($color-beige, 0.85);
+        border-top-left-radius: 11px;
+        border-bottom-left-radius: 11px;
+      }
+
+      &:last-child {
+        border-right: 1px solid rgba($color-beige, 0.85);
+        border-top-right-radius: 11px;
+        border-bottom-right-radius: 11px;
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      strong {
+        font-weight: 700;
+        color: $color-marron;
+        background-color: rgba($color-amarillo, 0.35);
+        border: 1px solid rgba(color.adjust($color-amarillo, $lightness: -10%), 0.55);
+        border-radius: 999px;
+        padding: 0.16rem 0.62rem;
+      }
+
+      &.low-stock {
+        color: $color-rojo;
+        background-color: rgba($color-rojo, 0.08);
+      }
+    }
+  }
+}
+
+.payment-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.payment-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background-color: color.mix($color-blanco-crema, $color-beige, $weight: 92%);
+  border: 1.5px solid rgba($color-beige, 0.9);
+  border-radius: 14px;
+  padding: 0.72rem 0.9rem;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+
+  &:hover {
+    background-color: rgba($color-celeste, 0.14);
+    border-color: $color-celeste;
+  }
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+
+    strong {
+      font-family: $font-primary;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: $color-marron;
+    }
+
+    small {
+      font-family: $font-primary;
+      font-weight: 700;
+      font-size: 0.76rem;
+      color: $color-marron-claro;
+    }
+  }
+
+  > strong {
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: $color-marron;
+    background-color: rgba($color-celeste, 0.32);
+    border: 1px solid rgba($color-celeste, 0.92);
+    border-radius: 999px;
+    padding: 0.2rem 0.7rem;
+    white-space: nowrap;
+  }
+}

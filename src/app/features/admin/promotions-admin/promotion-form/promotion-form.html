@@ -1,1 +1,122 @@
-<p>promotion-form works!</p>
+<div class="modal-backdrop" (click)="cancel.emit()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <header class="modal-header">
+          <h2>{{ promotion() ? 'Editar promoción' : 'Nueva promoción' }}</h2>
+          <button type="button" class="btn-close" [disabled]="submitting()" (click)="cancel.emit()">
+            ×
+          </button>
+        </header>
+
+        <div class="modal-body">
+          <div class="field">
+            <label for="p-name">Nombre de la promoción</label>
+            <input
+              id="p-name"
+              type="text"
+              placeholder="Ej. Martes de Copa Rosinelda"
+              [value]="name()"
+              [disabled]="submitting()"
+              (input)="name.set($any($event.target).value)"
+            />
+          </div>
+
+          <div class="field">
+            <label for="p-desc">Descripción</label>
+            <input
+              id="p-desc"
+              type="text"
+              placeholder="Detalle visible o de referencia"
+              [value]="description()"
+              [disabled]="submitting()"
+              (input)="description.set($any($event.target).value)"
+            />
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="p-cents">Descuento fijo (USD)</label>
+              <input
+                id="p-cents"
+                type="number"
+                min="0"
+                step="0.01"
+                [value]="discountUsd()"
+                [disabled]="submitting()"
+                (input)="discountUsd.set($any($event.target).value)"
+              />
+            </div>
+
+            <div class="field">
+              <label for="p-percent">Descuento porcentual (%)</label>
+              <input
+                id="p-percent"
+                type="number"
+                min="0"
+                max="100"
+                step="0.01"
+                [value]="discountPercent()"
+                [disabled]="submitting()"
+                (input)="discountPercent.set($any($event.target).value)"
+              />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="p-start">Inicio (opcional)</label>
+              <input
+                id="p-start"
+                type="date"
+                [value]="startsAt()"
+                [disabled]="submitting()"
+                (input)="startsAt.set($any($event.target).value)"
+              />
+            </div>
+
+            <div class="field">
+              <label for="p-end">Fin (opcional)</label>
+              <input
+                id="p-end"
+                type="date"
+                [value]="endsAt()"
+                [disabled]="submitting()"
+                (input)="endsAt.set($any($event.target).value)"
+              />
+            </div>
+          </div>
+
+          <label class="checkbox-row">
+            <input
+              type="checkbox"
+              [checked]="active()"
+              [disabled]="submitting()"
+              (change)="active.set($any($event.target).checked)"
+            />
+            <span>Promoción activa</span>
+          </label>
+
+          @if (errorMsg()) {
+            <p class="error-text">{{ errorMsg() }}</p>
+          }
+        </div>
+
+        <footer class="modal-footer">
+          <button
+            type="button"
+            class="btn-secondary"
+            [disabled]="submitting()"
+            (click)="cancel.emit()"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="btn-primary"
+            [disabled]="submitting()"
+            (click)="submit()"
+          >
+            {{ submitting() ? 'Guardando...' : 'Guardar promoción' }}
+          </button>
+        </footer>
+      </div>
+    </div>
