@@ -1,1 +1,109 @@
-<p>catalog-page works!</p>
+<div class="catalog-section">
+  <header class="catalog-header">
+    <div>
+      <span class="catalog-badge">Carta y menú</span>
+      <h2>Nuestro Catálogo</h2>
+      <p>Productos disponibles en tiempo real desde nuestra cocina y heladería.</p>
+    </div>
+
+    @if (!loading() && !error()) {
+      <span class="catalog-count">
+        {{ filteredProducts().length }}
+        {{ filteredProducts().length === 1 ? 'producto' : 'productos' }}
+      </span>
+    }
+  </header>
+
+  @if (!loading() && !error() && products().length > 0) {
+    <div class="catalog-toolbar">
+      @if (categories().length > 1) {
+        <div class="catalog-filters" role="tablist" aria-label="Categorías del catálogo">
+          @for (cat of categories(); track cat) {
+            <button
+              type="button"
+              role="tab"
+              class="filter-btn"
+              [class.is-active]="selectedCategory() === cat"
+              [attr.aria-selected]="selectedCategory() === cat"
+              (click)="selectCategory(cat)"
+            >
+              {{ cat }}
+            </button>
+          }
+        </div>
+      }
+
+      <div class="catalog-search">
+        <input
+          type="search"
+          class="search-input"
+          placeholder="Buscar helado, copa, waffle..."
+          aria-label="Buscar en el catálogo"
+          [value]="searchQuery()"
+          (input)="onSearchInput($event)"
+        />
+      </div>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="catalog-grid">
+      @for (_ of [1, 2, 3, 4]; track $index) {
+        <div class="skeleton-card" aria-hidden="true">
+          <div class="skeleton-card__media"></div>
+          <div class="skeleton-card__line skeleton-card__line--short"></div>
+          <div class="skeleton-card__line"></div>
+        </div>
+      }
+    </div>
+  } @else if (error()) {
+    <div class="status-box status-box--error">
+      <p>{{ error() }}</p>
+      <button type="button" class="retry-btn" (click)="fetchCatalog()">Reintentar</button>
+    </div>
+  } @else if (filteredProducts().length === 0) {
+    <div class="status-box">
+      <p>No se encontraron productos con ese filtro.</p>
+      @if (selectedCategory() !== 'Todos' || searchQuery().trim() !== '') {
+        <button type="button" class="retry-btn" (click)="clearFilters()">Limpiar filtros</button>
+      }
+    </div>
+  } @else {
+    <div class="catalog-grid">
+      @for (product of filteredProducts(); track product.id) {
+        @let img = getImageUrl(product);
+        <article class="product-card">
+          <div class="product-card__media" [class.is-no-image]="!img">
+            @if (img) {
+              <img
+                class="product-card__img"
+                [src]="img"
+                [alt]="product.name"
+                (error)="onImageError($event)"
+              />
+            } @else {
+              <div class="product-card__placeholder" aria-hidden="true">
+                <span>{{ product.category || 'Rosinelda' }}</span>
+              </div>
+            }
+          </div>
+
+          <div class="product-card__body">
+            <div class="product-card__top">
+              @if (product.category) {
+                <span class="product-card__tag">{{ product.category }}</span>
+              }
+              <strong class="product-card__price">{{ getPriceDollars(product) | currency }}</strong>
+            </div>
+
+            <h3 class="product-card__title">{{ product.name }}</h3>
+
+            @if (product.description) {
+              <p class="product-card__desc">{{ product.description }}</p>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  }
+</div>

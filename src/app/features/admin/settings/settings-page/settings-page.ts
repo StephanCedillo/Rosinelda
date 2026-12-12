@@ -1,20 +1,31 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { SettingsService } from '../../../../core/services/settings';
+import { FormsModule } from '@angular/forms';
+import { ContactSettings, SettingsService } from '../../../../core/services/settings';
 
 @Component({
   selector: 'app-settings-page',
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './settings-page.html',
   styleUrl: './settings-page.scss',
 })
-
 export class SettingsPage implements OnInit {
   readonly settings = inject(SettingsService);
 
+  // --- Estado de IVA ---
   readonly percentInput = signal<string>('15');
   readonly successMsg = signal<string | null>(null);
   readonly errorMsg = signal<string | null>(null);
+
+  // --- Estado de Contacto ---
+  businessName = '';
+  address = '';
+  phone = '';
+  email = '';
+  hours = '';
+  readonly savingContact = signal<boolean>(false);
+  readonly contactSuccessMsg = signal<string | null>(null);
+  readonly contactErrorMsg = signal<string | null>(null);
 
   readonly parsedPercent = computed(() => {
     const val = Number.parseFloat(this.percentInput());
@@ -44,6 +55,19 @@ export class SettingsPage implements OnInit {
       },
       error: () => {
         this.errorMsg.set('No se pudo cargar la configuración actual del IVA.');
+      },
+    });
+
+    this.settings.loadContactInfo().subscribe({
+      next: (info: ContactSettings) => {
+        this.businessName = info?.businessName ?? '';
+        this.address = info?.address ?? '';
+        this.phone = info?.phone ?? '';
+        this.email = info?.email ?? '';
+        this.hours = info?.hours ?? '';
+      },
+      error: () => {
+        this.contactErrorMsg.set('No se pudo cargar la información de contacto.');
       },
     });
   }
@@ -81,6 +105,40 @@ export class SettingsPage implements OnInit {
       error: (err) => {
         this.errorMsg.set(
           err?.error?.error || 'No se pudo actualizar el IVA en el servidor.',
+        );
+      },
+    });
+  }
+
+  saveContact(): void {
+    this.savingContact.set(true);
+    this.contactSuccessMsg.set(null);
+    this.contactErrorMsg.set(null);
+
+    const payload: ContactSettings = {
+      businessName: this.businessName.trim(),
+      address: this.address.trim(),
+      phone: this.phone.trim(),
+      email: this.email.trim(),
+      hours: this.hours.trim(),
+    };
+
+    this.settings.updateContactInfo(payload).subscribe({
+      next: (res) => {
+        this.businessName = res.businessName ?? payload.businessName;
+        this.address = res.address ?? payload.address;
+        this.phone = res.phone ?? payload.phone;
+        this.email = res.email ?? payload.email;
+        this.hours = res.hours ?? payload.hours;
+        this.savingContact.set(false);
+        this.contactSuccessMsg.set(
+          res.message || 'Información de contacto actualizada correctamente.',
+        );
+      },
+      error: (err) => {
+        this.savingContact.set(false);
+        this.contactErrorMsg.set(
+          err?.error?.error || 'No se pudo guardar la información de contacto.',
         );
       },
     });

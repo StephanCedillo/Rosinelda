@@ -71,4 +71,76 @@
           </footer>
         }
       </div>
+       <section class="settings-card settings-card--contact">
+  <header class="settings-card__header">
+    <h2>Información de contacto pública</h2>
+    <p>Estos datos se muestran en la sección de contacto de la página principal.</p>
+  </header>
+
+  <form class="contact-settings-form" (ngSubmit)="saveContact()">
+    <div class="field">
+      <label for="cfg-business-name">Nombre del local</label>
+      <input
+        id="cfg-business-name"
+        type="text"
+        name="businessName"
+        [(ngModel)]="businessName"
+      />
+    </div>
+
+    <div class="field">
+      <label for="cfg-address">Dirección</label>
+      <input
+        id="cfg-address"
+        type="text"
+        name="address"
+        [(ngModel)]="address"
+      />
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="cfg-phone">Teléfono</label>
+        <input
+          id="cfg-phone"
+          type="text"
+          name="phone"
+          [(ngModel)]="phone"
+        />
+      </div>
+
+      <div class="field">
+        <label for="cfg-email">Correo electrónico</label>
+        <input
+          id="cfg-email"
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+        />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="cfg-hours">Horario de atención</label>
+      <input
+        id="cfg-hours"
+        type="text"
+        name="hours"
+        [(ngModel)]="hours"
+      />
+    </div>
+
+    <button type="submit" [disabled]="savingContact()">
+      {{ savingContact() ? 'Guardando...' : 'Guardar información de contacto' }}
+    </button>
+
+    @if (contactSuccessMsg(); as okMsg) {
+      <p class="msg msg--success" role="status">{{ okMsg }}</p>
+    }
+    @if (contactErrorMsg(); as errMsg) {
+      <p class="msg msg--error" role="alert">{{ errMsg }}</p>
+    }
+  </form>
+</section>
     </section>
+   

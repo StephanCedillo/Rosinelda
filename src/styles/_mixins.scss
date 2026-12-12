@@ -1,0 +1,54 @@
+
+@use 'sass:color';
+@use 'variables' as *;
+
+@mixin rosinelda-card {
+  background:
+    radial-gradient(circle at top right, rgba($rosinelda-celeste, 0.16), transparent 42%),
+    radial-gradient(circle at top left, rgba($rosinelda-amarillo, 0.18), transparent 38%),
+    linear-gradient(180deg, $rosinelda-blanco-crema 0%, $rosinelda-superficie-suave 100%);
+  border: 1.5px solid rgba($rosinelda-beige, 0.95);
+  border-radius: $radius-card;
+  box-shadow: $shadow-card;
+  color: $rosinelda-marron;
+}
+
+@mixin rosinelda-btn-primary {
+  font-family: $font-rosinelda;
+  font-weight: 700;
+  color: $rosinelda-marron;
+  background: linear-gradient(
+    135deg,
+    $rosinelda-amarillo 0%,
+    color.adjust($rosinelda-amarillo, $lightness: -6%) 100%
+  );
+  border: 1.5px solid rgba(color.adjust($rosinelda-amarillo, $lightness: -14%), 0.85);
+  border-radius: $radius-btn;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.16s ease, background 0.16s ease;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 20px -6px rgba($rosinelda-marron, 0.28);
+  }
+}
+
+@mixin rosinelda-btn-cta {
+  font-family: $font-rosinelda;
+  font-weight: 700;
+  color: $rosinelda-blanco-crema;
+  background: linear-gradient(
+    135deg,
+    $rosinelda-rojo 0%,
+    color.adjust($rosinelda-rojo, $lightness: -8%) 100%
+  );
+  border: 1.5px solid color.adjust($rosinelda-rojo, $lightness: -12%);
+  border-radius: $radius-btn;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.16s ease;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px -6px rgba($rosinelda-rojo, 0.4);
+  }
+}

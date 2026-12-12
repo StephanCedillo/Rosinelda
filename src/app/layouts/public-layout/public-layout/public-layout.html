@@ -1,1 +1,116 @@
-<p>public-layout works!</p>
+<div
+  class="public-layout"
+  [class.public-layout--fresh]="theme.isFreshVibe()"
+  (keydown.escape)="theme.closeSideMenu()"
+>
+  <header class="public-navbar">
+    <div class="public-navbar__inner">
+      <button
+        type="button"
+        class="public-navbar__brand"
+        aria-label="Ir al inicio de La Rosinelda"
+        (click)="scrollToSection('inicio')"
+      >
+        <app-logo />
+      </button>
+
+      <nav class="public-navbar__links" aria-label="Navegación de la página">
+        <button type="button" class="nav-link-btn" (click)="scrollToSection('inicio')">Inicio</button>
+        <button type="button" class="nav-link-btn" (click)="scrollToSection('catalogo')">Catálogo</button>
+        <button type="button" class="nav-link-btn" (click)="scrollToSection('promociones')">Promociones</button>
+        <button type="button" class="nav-link-btn" (click)="scrollToSection('contacto')">Contacto</button>
+      </nav>
+
+      <div class="public-navbar__actions">
+        <button
+          type="button"
+          class="vibe-toggle"
+          (click)="theme.toggleVibeMode()"
+          [attr.aria-pressed]="theme.isFreshVibe()"
+        >
+          {{ theme.isFreshVibe() ? 'Vibe Clásico' : 'Vibe Fresco' }}
+        </button>
+
+        <a routerLink="/login" class="public-navbar__login" routerLinkActive="is-active">
+          Iniciar sesión
+        </a>
+
+        <button
+          type="button"
+          class="menu-trigger"
+          aria-label="Abrir menú lateral"
+          aria-controls="side-drawer"
+          [attr.aria-expanded]="theme.sideMenuOpen()"
+          (click)="theme.toggleSideMenu()"
+        >
+          <span aria-hidden="true">☰</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <aside
+    id="side-drawer"
+    class="side-drawer"
+    [class.is-open]="theme.sideMenuOpen()"
+    [attr.aria-hidden]="!theme.sideMenuOpen()"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Menú de navegación"
+  >
+    <div class="side-drawer__backdrop" (click)="theme.closeSideMenu()"></div>
+
+    <div class="side-drawer__panel">
+      <div class="side-drawer__header">
+        <app-logo [compact]="true" />
+        <button
+          type="button"
+          class="side-drawer__close"
+          aria-label="Cerrar menú lateral"
+          (click)="theme.closeSideMenu()"
+        >
+          <span aria-hidden="true">✕</span>
+        </button>
+      </div>
+
+      <nav class="side-drawer__nav" aria-label="Navegación móvil">
+        <button type="button" class="drawer-link-btn" (click)="scrollToSection('inicio')">Inicio</button>
+        <button type="button" class="drawer-link-btn" (click)="scrollToSection('catalogo')">Catálogo</button>
+        <button type="button" class="drawer-link-btn" (click)="scrollToSection('promociones')">Promociones</button>
+        <button type="button" class="drawer-link-btn" (click)="scrollToSection('contacto')">Contacto</button>
+      </nav>
+
+      <div class="side-drawer__footer">
+        <button
+          type="button"
+          class="vibe-toggle vibe-toggle--full"
+          (click)="theme.toggleVibeMode()"
+        >
+          {{ theme.isFreshVibe() ? 'Cambiar a Vibe Clásico' : 'Cambiar a Vibe Fresco' }}
+        </button>
+
+        <a
+          routerLink="/login"
+          class="side-drawer__login"
+          (click)="theme.closeSideMenu()"
+        >
+          Iniciar sesión
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="public-main">
+    <router-outlet />
+  </main>
+
+  <footer class="public-footer">
+    <div class="public-footer__inner">
+      <div class="public-footer__brand">
+        <app-logo [compact]="true" />
+        <p>La Rosinelda · Heladería, Frutería y Cafetería desde 1988</p>
+      </div>
+      <a routerLink="/login" class="public-footer__login">Acceso POS / Admin</a>
+    </div>
+  </footer>
+</div>

@@ -7,6 +7,15 @@ export interface TaxSettingsResponse {
   taxRateBp: number;
   ivaRate?: number;
 }
+export interface ContactSettings {
+  businessName: string;
+  address: string;
+  phone: string;
+  email: string;
+  hours: string;
+}
+
+
 
 @Injectable({
   providedIn: 'root',
@@ -55,5 +64,12 @@ export class SettingsService {
         }),
         finalize(() => this.saving.set(false)),
       );
+  }
+  loadContactInfo() {
+    return this.http.get<ContactSettings>('/api/settings/contact');
+  }
+
+  updateContactInfo(payload: ContactSettings) {
+    return this.http.put<ContactSettings & { message?: string }>('/api/settings/contact', payload);
   }
 }

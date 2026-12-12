@@ -1,1 +1,127 @@
-<p>contact-page works!</p>
+<div class="contact-section">
+  <header class="contact-header">
+    <span class="contact-badge">Visítanos o escríbenos</span>
+    <h2>Contacto</h2>
+    <p>Estamos listos para atender tus consultas, pedidos o visitas en el local.</p>
+  </header>
+
+  <div class="contact-layout">
+    <aside class="contact-card contact-card--info" aria-label="Datos de contacto del local">
+      <h3>Información del local</h3>
+
+      @if (loading()) {
+        <div class="contact-skeleton" aria-hidden="true">
+          <div class="contact-skeleton__line"></div>
+          <div class="contact-skeleton__line"></div>
+          <div class="contact-skeleton__line contact-skeleton__line--sm"></div>
+        </div>
+      } @else if (error()) {
+        <div class="contact-feedback contact-feedback--error">
+          <p>{{ error() }}</p>
+          <button type="button" class="contact-retry-btn" (click)="fetchContactInfo()">
+            Reintentar
+          </button>
+        </div>
+      } @else if (contactInfo(); as info) {
+        @if (hasAnyContactDetail(info)) {
+          <dl class="contact-list">
+            @if (getBusinessName(info); as bName) {
+              <div class="contact-item">
+                <dt>Local</dt>
+                <dd>{{ bName }}</dd>
+              </div>
+            }
+
+            @if (getAddress(info); as addr) {
+              <div class="contact-item">
+                <dt>Dirección</dt>
+                <dd>{{ addr }}</dd>
+              </div>
+            }
+
+            @if (getPhone(info); as tel) {
+              <div class="contact-item">
+                <dt>Teléfono</dt>
+                <dd><a [href]="'tel:' + tel">{{ tel }}</a></dd>
+              </div>
+            }
+
+            @if (getEmail(info); as mail) {
+              <div class="contact-item">
+                <dt>Correo</dt>
+                <dd><a [href]="'mailto:' + mail">{{ mail }}</a></dd>
+              </div>
+            }
+
+            @if (getHours(info); as hrs) {
+              <div class="contact-item">
+                <dt>Horario</dt>
+                <dd>{{ hrs }}</dd>
+              </div>
+            }
+          </dl>
+        } @else {
+          <p class="contact-muted">
+            Información de contacto disponible desde la configuración del sistema.
+          </p>
+        }
+      }
+    </aside>
+
+    <div class="contact-card contact-card--form">
+      <h3>Envíanos un mensaje</h3>
+
+      <form class="contact-form" (ngSubmit)="sendMessage()">
+        <div class="field-group">
+          <label for="contact-name">Nombre</label>
+          <input
+            id="contact-name"
+            type="text"
+            name="name"
+            placeholder="Tu nombre"
+            [(ngModel)]="name"
+            required
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="contact-email">Correo electrónico</label>
+          <input
+            id="contact-email"
+            type="email"
+            name="email"
+            placeholder="tu@correo.com"
+            [(ngModel)]="email"
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="contact-message">Mensaje</label>
+          <textarea
+            id="contact-message"
+            name="message"
+            rows="4"
+            placeholder="Cuéntanos en qué te podemos ayudar..."
+            [(ngModel)]="message"
+            required
+          ></textarea>
+        </div>
+
+        <button type="submit" class="submit-btn" [disabled]="sending()">
+          {{ sending() ? 'Enviando...' : 'Enviar mensaje' }}
+        </button>
+
+        @if (submitStatus(); as status) {
+          <p
+            class="contact-feedback"
+            [class.contact-feedback--success]="submitSuccess() === true"
+            [class.contact-feedback--error]="submitSuccess() === false"
+            role="status"
+          >
+            {{ status }}
+          </p>
+        }
+      </form>
+    </div>
+  </div>
+</div>

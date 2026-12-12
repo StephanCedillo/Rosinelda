@@ -1,1 +1,85 @@
-<p>home-page works!</p>
+<div class="one-page">
+  <section id="inicio" class="page-block page-block--hero" aria-labelledby="hero-title">
+    <div class="hero-grid">
+      <div class="hero-content">
+        <span class="hero-badge">Desde 1988 · 100% Natural</span>
+        <h1 id="hero-title">El placer de saborear</h1>
+        <p class="hero-subtitle">
+          <strong>La Rosinelda</strong> — Heladería, Frutería y Cafetería artesanal, preparada con
+          ingredientes frescos y frutas escogidas para ofrecer sabores nutritivos y de la más alta
+          calidad.
+        </p>
+
+        <div class="hero-actions">
+          <button type="button" class="btn-primary" (click)="scrollTo('catalogo')">
+            Explorar catálogo
+          </button>
+          <button type="button" class="btn-secondary" (click)="scrollTo('promociones')">
+            Ver promociones
+          </button>
+          <button type="button" class="btn-ghost" (click)="scrollTo('contacto')">
+            Visítanos
+          </button>
+        </div>
+
+        <dl class="hero-pillars">
+          <div class="pillar-item">
+            <dt>Desde 1988</dt>
+            <dd>Tradición y sabor familiar en cada visita.</dd>
+          </div>
+          <div class="pillar-item">
+            <dt>100% Natural</dt>
+            <dd>Frutas frescas seleccionadas y recetas artesanales.</dd>
+          </div>
+          <div class="pillar-item">
+            <dt>Tres mundos</dt>
+            <dd>Helados, ensaladas frutales y café de especialidad.</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="hero-showcase">
+        <div class="showcase-card showcase-card--main">
+          <img
+            src="assets/portada-rosinelda.jpg"
+            alt="Especialidades de La Rosinelda: affogato, copa frisky, waffles, helados de palo, ensalada de frutas y granizados"
+            (error)="onShowcaseImgError($event)"
+          />
+          <div class="showcase-card__caption">
+            <span>Especialidades de la casa</span>
+            <strong>Heladería · Frutería · Cafetería</strong>
+          </div>
+        </div>
+
+        <div class="showcase-highlights">
+          <div class="mini-highlight">
+            <span class="mini-highlight__dot mini-highlight__dot--magenta"></span>
+            <div>
+              <strong>Copas y Helados</strong>
+              <p>Clásicos, frutales y helados de palo.</p>
+            </div>
+          </div>
+          <div class="mini-highlight">
+            <span class="mini-highlight__dot mini-highlight__dot--yellow"></span>
+            <div>
+              <strong>Waffles y Granizados</strong>
+              <p>Frescura al momento para acompañar tu día.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="catalogo" class="page-block">
+    <app-catalog-page [initialProducts]="products()" />
+  </section>
+
+  <section id="promociones" class="page-block">
+    <app-promotions-page [initialPromotions]="promotions()" />
+  </section>
+
+  <section id="contacto" class="page-block">
+    <app-contact-page [initialContact]="contactInfo()" />
+  </section>
+</div>

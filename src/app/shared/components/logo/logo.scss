@@ -1,0 +1,37 @@
+@use '../../../../styles/variables' as *;
+@use '../../../../styles/mixins' as *;
+
+    .rosinelda-logo {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      padding: 0.2rem 0.4rem;
+      border-radius: 16px;
+      transition: transform 0.2s ease, filter 0.2s ease;
+
+      &:hover {
+        transform: translateY(-1px) scale(1.02);
+
+        .rosinelda-logo__img {
+          animation-play-state: paused;
+          filter: drop-shadow(0 8px 16px rgba($rosinelda-marron, 0.24));
+        }
+      }
+
+      &:active {
+        transform: scale(0.98);
+      }
+
+      &__img {
+        display: block;
+        height: 56px;
+        width: auto;
+        object-fit: contain;
+        animation: rosineldaFloat 3.8s ease-in-out infinite;
+        transition: filter 0.2s ease;
+      }
+
+      &--compact &__img {
+        height: 42px;
+      }
+    }
