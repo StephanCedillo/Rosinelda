@@ -25,19 +25,28 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
 // ==========================================================================
 // Animaciones
 // ==========================================================================
-@keyframes printWrapperIn {
+@keyframes modalFadeIn {
   from {
     opacity: 0;
-    transform: translateY(10px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+  }
+}
+
+@keyframes modalPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 
 // ==========================================================================
-// Estilos Modernos del Comprobante de Venta
+// Base & Modal Responsivo
 // ==========================================================================
 :host {
   display: block;
@@ -45,37 +54,81 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
   color: $color-marron;
 }
 
-.print-wrapper {
-  font-family: $font-primary;
-  color: $color-marron;
-  padding: 1.5rem;
-  border-radius: 24px;
-  border: 1.5px solid rgba($color-beige, 0.9);
+.invoice-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem;
+  background: rgba(31, 20, 12, 0.58);
+  backdrop-filter: blur(3px);
+  overflow-y: auto;
+  animation: modalFadeIn 0.18s ease-out both;
+
+  @media (min-width: 600px) {
+    padding: 1.5rem;
+  }
+}
+
+.invoice-modal-panel {
+  width: 100%;
+  max-width: 460px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.85rem;
+  border-radius: 20px;
   background:
     radial-gradient(circle at top right, rgba($color-celeste, 0.16), transparent 45%),
     radial-gradient(circle at top left, rgba($color-amarillo, 0.18), transparent 40%),
     linear-gradient(180deg, $color-blanco-crema 0%, mix($color-blanco-crema, $color-beige, 92%) 100%);
-  box-shadow: 0 14px 36px -14px rgba($color-marron, 0.14);
-  animation: printWrapperIn 0.24s ease-out both;
+  border: 1.5px solid rgba($color-beige, 0.95);
+  box-shadow: 0 22px 54px -12px rgba($color-marron, 0.32);
+  animation: modalPanelIn 0.22s ease-out both;
+
+  @media (min-width: 600px) {
+    padding: 1.25rem;
+    border-radius: 24px;
+  }
 }
 
-// Barra superior de acciones ("Imprimir comprobante" / "Cerrar")
-.print-actions {
+.print-wrapper {
+  width: 100%;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  max-width: 440px;
-  margin: 0 auto 1.15rem;
+  gap: 0.85rem;
+  font-family: $font-primary;
+  color: $color-marron;
+
+  @media (min-width: 600px) {
+    gap: 1.05rem;
+  }
+}
+
+// Barra de acciones ("Imprimir comprobante" / "Cerrar")
+.print-actions {
+  width: 100%;
+  max-width: 360px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+
+  @media (max-width: 420px) {
+    grid-template-columns: 1fr;
+  }
 
   button {
+    width: 100%;
     font-family: $font-primary;
     font-weight: 700;
-    font-size: 0.88rem;
+    font-size: clamp(0.82rem, 2.5vw, 0.9rem);
     border-radius: 12px;
-    padding: 0.58rem 1.15rem;
+    padding: 0.6rem 1rem;
     cursor: pointer;
+    white-space: nowrap;
     transition:
       transform 0.15s ease,
       box-shadow 0.18s ease,
@@ -84,7 +137,7 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
       color 0.18s ease;
 
     &:active {
-      transform: translateY(0) scale(0.98);
+      transform: scale(0.98);
     }
   }
 
@@ -102,7 +155,7 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
 
     &:focus-visible {
       outline: none;
-      box-shadow: 0 0 0 3.5px rgba($color-amarillo, 0.75);
+      box-shadow: 0 0 0 3.5px rgba($color-amarillo, 0.8);
     }
   }
 
@@ -119,27 +172,36 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
 
     &:focus-visible {
       outline: none;
-      box-shadow: 0 0 0 3px rgba($color-celeste, 0.5);
+      box-shadow: 0 0 0 3px rgba($color-celeste, 0.55);
     }
   }
 }
 
-// Tarjeta / Comprobante principal
+// ==========================================================================
+// Comprobante / Ticket Responsivo
+// ==========================================================================
 .ticket {
   position: relative;
-  max-width: 440px;
+  width: 100%;
+  max-width: 360px;
+  min-width: 0;
   margin: 0 auto;
   background: $color-blanco-crema;
   color: $color-marron;
   border: 1.5px solid rgba($color-beige, 0.95);
-  border-radius: 20px;
-  padding: 1.45rem 1.35rem;
+  border-radius: 18px;
+  padding: 1rem 0.85rem;
   overflow: hidden;
   box-shadow:
-    0 18px 40px -14px rgba($color-marron, 0.2),
+    0 16px 36px -14px rgba($color-marron, 0.2),
     0 4px 12px rgba($color-marron-claro, 0.08);
 
-  // Franja decorativa superior con los colores de La Rosinelda
+  @media (min-width: 600px) {
+    max-width: 380px;
+    border-radius: 20px;
+    padding: 1.35rem 1.2rem;
+  }
+
   &::before {
     content: '';
     position: absolute;
@@ -157,18 +219,17 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
   }
 }
 
-// Encabezado del ticket
 .ticket-header {
   text-align: center;
   padding-top: 0.25rem;
-  padding-bottom: 1rem;
-  margin-bottom: 1rem;
+  padding-bottom: 0.85rem;
+  margin-bottom: 0.85rem;
   border-bottom: 1.5px dashed rgba($color-beige, 0.95);
 
   h3 {
     font-family: $font-primary;
     font-weight: 700;
-    font-size: 1.45rem;
+    font-size: clamp(1.2rem, 4vw, 1.45rem);
     letter-spacing: -0.015em;
     color: $color-marron;
     margin: 0 0 0.2rem;
@@ -177,40 +238,40 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
   > p {
     font-family: $font-primary;
     font-weight: 700;
-    font-size: 0.85rem;
+    font-size: clamp(0.78rem, 2.4vw, 0.86rem);
     color: $color-marron-claro;
     margin: 0.15rem 0;
 
     strong {
-      font-size: 0.96rem;
+      font-size: clamp(0.84rem, 2.6vw, 0.95rem);
       color: $color-marron;
-      background-color: rgba($color-amarillo, 0.35);
+      background-color: rgba($color-amarillo, 0.38);
       border: 1px solid rgba(darken($color-amarillo, 10%), 0.65);
       border-radius: 999px;
       padding: 0.15rem 0.7rem;
       display: inline-block;
-      margin-top: 0.2rem;
+      margin-top: 0.25rem;
     }
   }
 
   small {
     font-family: $font-primary;
     font-weight: 700;
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     color: $color-marron-claro;
     display: block;
     margin-top: 0.35rem;
+    word-break: break-word;
   }
 }
 
-// Sello de factura anulada
 .void-stamp {
   display: inline-block;
-  margin-top: 0.7rem;
-  padding: 0.28rem 0.95rem;
+  margin-top: 0.65rem;
+  padding: 0.25rem 0.85rem;
   font-family: $font-primary;
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: $color-rojo;
@@ -220,23 +281,23 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
   transform: rotate(-2deg);
 }
 
-// Datos del cliente y cajero
 .ticket-customer {
   background-color: mix($color-blanco-crema, $color-beige, 84%);
   border: 1px solid rgba($color-beige, 0.9);
   border-radius: 14px;
-  padding: 0.75rem 0.9rem;
-  margin-bottom: 1rem;
+  padding: 0.65rem 0.75rem;
+  margin-bottom: 0.85rem;
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.28rem;
 
   p {
     font-family: $font-primary;
     font-weight: 700;
-    font-size: 0.84rem;
+    font-size: clamp(0.78rem, 2.4vw, 0.84rem);
     color: $color-marron;
     margin: 0;
+    overflow-wrap: anywhere;
 
     strong {
       color: $color-marron-claro;
@@ -244,26 +305,25 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
   }
 }
 
-// Tabla de productos en el comprobante
 .ticket-items {
   width: 100%;
   border-collapse: separate;
-  border-spacing: 0 0.35rem;
-  margin-bottom: 1rem;
+  border-spacing: 0 0.32rem;
+  margin-bottom: 0.85rem;
 
   thead th {
     font-family: $font-primary;
     font-weight: 700;
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     color: $color-marron-claro;
-    padding: 0.25rem 0.5rem;
+    padding: 0.2rem 0.35rem;
     text-align: left;
 
     &:first-child {
       text-align: center;
-      width: 3.5rem;
+      width: 2.75rem;
     }
 
     &:last-child {
@@ -277,11 +337,16 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
     td {
       font-family: $font-primary;
       font-weight: 700;
-      font-size: 0.84rem;
+      font-size: clamp(0.76rem, 2.3vw, 0.84rem);
       color: $color-marron;
-      padding: 0.5rem;
+      padding: 0.45rem 0.35rem;
       border-top: 1px solid rgba($color-beige, 0.8);
       border-bottom: 1px solid rgba($color-beige, 0.8);
+      overflow-wrap: anywhere;
+
+      @media (min-width: 600px) {
+        padding: 0.5rem;
+      }
 
       &:first-child {
         text-align: center;
@@ -302,64 +367,65 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
   }
 }
 
-// Totales del comprobante
 .ticket-totals {
   border-top: 1.5px dashed rgba($color-beige, 0.95);
   border-bottom: 1.5px dashed rgba($color-beige, 0.95);
-  padding: 0.8rem 0.25rem;
-  margin-bottom: 1rem;
+  padding: 0.7rem 0.15rem;
+  margin-bottom: 0.85rem;
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.35rem;
 
   .line {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: 0.5rem;
     font-family: $font-primary;
     font-weight: 700;
-    font-size: 0.85rem;
+    font-size: clamp(0.78rem, 2.4vw, 0.85rem);
     color: $color-marron-claro;
 
     span:last-child {
       color: $color-marron;
+      white-space: nowrap;
     }
 
     &.grand-total {
-      margin-top: 0.35rem;
-      padding-top: 0.55rem;
+      margin-top: 0.3rem;
+      padding-top: 0.5rem;
       border-top: 1px solid rgba($color-beige, 0.85);
-      font-size: 1.05rem;
+      font-size: clamp(0.92rem, 3vw, 1.05rem);
       color: $color-marron;
 
       strong:last-child {
         background-color: $color-amarillo;
         border: 1px solid darken($color-amarillo, 10%);
         border-radius: 999px;
-        padding: 0.2rem 0.72rem;
+        padding: 0.18rem 0.65rem;
         color: $color-marron;
+        white-space: nowrap;
       }
     }
   }
 }
 
-// Pagos y vuelto
 .ticket-payments {
   background-color: rgba($color-celeste, 0.14);
   border: 1px solid rgba($color-celeste, 0.7);
   border-radius: 14px;
-  padding: 0.75rem 0.9rem;
+  padding: 0.65rem 0.75rem;
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.28rem;
 
   p {
     font-family: $font-primary;
     font-weight: 700;
-    font-size: 0.83rem;
+    font-size: clamp(0.76rem, 2.3vw, 0.83rem);
     color: $color-marron;
     margin: 0;
+    overflow-wrap: anywhere;
 
     strong {
       color: $color-marron-claro;
@@ -367,66 +433,51 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
 
     span {
       color: $color-marron-claro;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
     }
   }
 }
 
-// Nota de anulación al pie
+.invoice-qr {
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1.5px dashed rgba($color-beige, 0.95);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+
+  &__img {
+    width: clamp(112px, 34vw, 144px);
+    height: clamp(112px, 34vw, 144px);
+    display: block;
+    background: $color-blanco-crema;
+    padding: 6px;
+    border-radius: 12px;
+    border: 1px solid rgba($color-beige, 0.9);
+  }
+
+  &__label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: $color-marron-claro;
+  }
+}
+
 .ticket-void-note {
-  margin-top: 0.95rem;
+  margin-top: 0.85rem;
   background-color: rgba($color-rojo, 0.08);
   border: 1.5px solid rgba($color-rojo, 0.4);
   border-left: 4px solid $color-rojo;
   border-radius: 12px;
-  padding: 0.65rem 0.85rem;
+  padding: 0.6rem 0.8rem;
 
   p {
     font-family: $font-primary;
     font-weight: 700;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     color: $color-rojo;
     margin: 0;
-
-    strong {
-      color: $color-rojo;
-    }
-  }
-}
-
-// ==========================================================================
-// Reglas para Impresión Limpia
-// ==========================================================================
-@media print {
-  :host {
-    display: block;
-    color: $color-marron;
-  }
-
-  .no-print {
-    display: none !important;
-  }
-
-  .print-wrapper {
-    padding: 0;
-    margin: 0;
-    border: none;
-    border-radius: 0;
-    background: $color-blanco-crema;
-    box-shadow: none;
-    animation: none;
-  }
-
-  .ticket {
-    max-width: 100%;
-    margin: 0;
-    padding: 0.5rem;
-    border: none;
-    border-radius: 0;
-    box-shadow: none;
-
-    &::before {
-      display: none;
-    }
+    overflow-wrap: anywhere;
   }
 }
