@@ -1,6 +1,7 @@
 /// <reference types="node" />
 
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { authorize } from '../_lib/auth.js';
 import { db } from '../_lib/db.js';
 
 function readJsonBody(req: IncomingMessage): Promise<Record<string, unknown>> {
@@ -36,6 +37,12 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       const url = new URL(req.url ?? '/', 'http://localhost');
       const onlyActive =
         url.searchParams.get('active') === '1' || url.searchParams.get('active') === 'true';
+
+      // El sitio público solo ve promociones activas; el listado completo es del admin.
+      if (!onlyActive) {
+        const adminUser = await authorize(req, res, ['admin']);
+        if (!adminUser) return;
+      }
 
       const result = await db.execute({
         sql: `
@@ -91,6 +98,9 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   }
 
   if (req.method === 'POST') {
+    const adminUser = await authorize(req, res, ['admin']);
+    if (!adminUser) return;
+
     let body: Record<string, unknown>;
     try {
       body = await readJsonBody(req);

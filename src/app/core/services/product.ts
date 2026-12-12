@@ -14,8 +14,11 @@ export class ProductService {
     return this.api.get<ProductCategory[]>('/categories');
   }
 
-  getProducts(): Observable<Product[]> {
-    return this.api.get<Product[]>('/products');
+  getProducts(includeInactive = false): Observable<Product[]> {
+    return this.api.get<Product[]>(
+      '/products',
+      includeInactive ? { includeInactive: true } : undefined,
+    );
   }
 
   createProduct(payload: ProductPayload): Observable<Product> {

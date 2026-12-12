@@ -1,6 +1,7 @@
 /// <reference types="node" />
 
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { authorize } from '../_lib/auth.js';
 import { db } from '../_lib/db.js';
 
 function sendJson(res: ServerResponse, status: number, payload: unknown): void {
@@ -10,6 +11,9 @@ function sendJson(res: ServerResponse, status: number, payload: unknown): void {
 }
 
 export default async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  const authUser = await authorize(req, res, ['admin', 'cashier']);
+  if (!authUser) return;
+
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
     sendJson(res, 405, { error: 'Método no permitido. Usa GET.' });

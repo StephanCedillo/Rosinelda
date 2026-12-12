@@ -131,7 +131,7 @@ export class ProductListPage implements OnInit {
     });
 
     this.productService
-      .getProducts()
+      .getProducts(true)
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: (res) => {

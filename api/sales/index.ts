@@ -1,6 +1,8 @@
 /// <reference types="node" />
 
+import type { Transaction } from '@libsql/client';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { authorize } from '../_lib/auth.js';
 import { db } from '../_lib/db.js';
 
 export type PaymentMethod = 'cash' | 'card' | 'transfer';
@@ -11,6 +13,28 @@ interface RecipeRequirement {
   unit: string;
   stock: number;
   requiredTotal: number;
+}
+
+interface LineItem {
+  productId: number;
+  productName: string;
+  unitPriceCents: number;
+  quantity: number;
+  lineTotalCents: number;
+}
+
+interface SaleTotals {
+  subtotalCents: number;
+  discountCents: number;
+  taxRateBp: number;
+  taxCents: number;
+  totalCents: number;
+}
+
+interface PaymentDecision {
+  approved: boolean;
+  reference?: string;
+  reason?: string;
 }
 
 function readJsonBody(req: IncomingMessage): Promise<Record<string, unknown>> {
@@ -40,29 +64,88 @@ function sendJson(res: ServerResponse, status: number, payload: unknown): void {
   res.end(JSON.stringify(payload));
 }
 
-async function authorizeCardPayment(input: {
+/**
+ * Regla de prueba de la tarjeta: se rechaza si se pide simular el rechazo,
+ * si el token es 'tok_declined' o si la referencia es 'DECLINE'.
+ */
+function authorizeCardPayment(input: {
   amountCents: number;
   cardToken?: string;
-  simulateCardDecline?: boolean;
-}): Promise<{ approved: boolean; reference?: string; reason?: string }> {
-  if (input.simulateCardDecline || input.cardToken === 'tok_declined') {
-    return {
-      approved: false,
-      reason: 'Tarjeta rechazada por el emisor',
-    };
+  simulateDecline: boolean;
+  reference: string | null;
+}): PaymentDecision {
+  if (
+    input.simulateDecline ||
+    input.cardToken === 'tok_declined' ||
+    input.reference?.toUpperCase() === 'DECLINE'
+  ) {
+    return { approved: false, reason: 'Tarjeta rechazada por el emisor' };
   }
 
   if (input.amountCents <= 0) {
-    return {
-      approved: false,
-      reason: 'Monto de cobro inválido',
-    };
+    return { approved: false, reason: 'Monto de cobro inválido' };
   }
 
-  return {
-    approved: true,
-    reference: `AUTH-${Date.now().toString(36).toUpperCase()}`,
-  };
+  return { approved: true, reference: `AUTH-${Date.now().toString(36).toUpperCase()}` };
+}
+
+/** Regla de prueba de la transferencia: se rechaza si se pide simular el rechazo o la referencia es 'DECLINE'. */
+function authorizeTransferPayment(input: {
+  simulateDecline: boolean;
+  reference: string;
+}): PaymentDecision {
+  if (input.simulateDecline || input.reference.toUpperCase() === 'DECLINE') {
+    return { approved: false, reason: 'Transferencia no verificada o rechazada' };
+  }
+  return { approved: true, reference: input.reference };
+}
+
+async function insertSaleWithItems(
+  tx: Transaction,
+  userId: number,
+  totals: SaleTotals,
+  lineItems: LineItem[],
+  status: 'paid' | 'pending',
+): Promise<number> {
+  const saleInsert = await tx.execute({
+    sql: `
+      INSERT INTO sales (
+        user_id, subtotal_cents, discount_cents, tax_rate_bp, tax_cents, total_cents, status
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `,
+    args: [
+      userId,
+      totals.subtotalCents,
+      totals.discountCents,
+      totals.taxRateBp,
+      totals.taxCents,
+      totals.totalCents,
+      status,
+    ],
+  });
+  const saleId = Number(saleInsert.lastInsertRowid);
+
+  for (const line of lineItems) {
+    await tx.execute({
+      sql: `
+        INSERT INTO sale_items (
+          sale_id, product_id, product_name, unit_price_cents, quantity, line_total_cents
+        )
+        VALUES (?, ?, ?, ?, ?, ?)
+      `,
+      args: [
+        saleId,
+        line.productId,
+        line.productName,
+        line.unitPriceCents,
+        line.quantity,
+        line.lineTotalCents,
+      ],
+    });
+  }
+
+  return saleId;
 }
 
 export default async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
@@ -71,6 +154,11 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     sendJson(res, 405, { error: 'Método no permitido. Usa POST.' });
     return;
   }
+
+  // El usuario sale del token, nunca del body.
+  const authUser = await authorize(req, res, ['admin', 'cashier']);
+  if (!authUser) return;
+  const userId = authUser.id;
 
   let body: Record<string, unknown>;
   try {
@@ -84,11 +172,12 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     return;
   }
 
-  const userId = Number(body.userId);
   const rawItems = Array.isArray(body.items) ? body.items : [];
   const paymentMethod = (body.paymentMethod ?? 'cash') as PaymentMethod;
   const discountCents = body.discountCents !== undefined ? Math.round(Number(body.discountCents)) : 0;
-  const receivedCents = body.receivedCents !== undefined ? Math.round(Number(body.receivedCents)) : null;
+  const receivedCents = body.receivedCents !== undefined && body.receivedCents !== null
+    ? Math.round(Number(body.receivedCents))
+    : null;
   const paymentReference = typeof body.reference === 'string' && body.reference.trim()
     ? body.reference.trim()
     : null;
@@ -101,12 +190,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       ? body.customerDoc.trim()
       : null;
   const cardToken = typeof body.cardToken === 'string' ? body.cardToken : undefined;
-  const simulateCardDecline = Boolean(body.simulateCardDecline);
-
-  if (!Number.isInteger(userId) || userId <= 0) {
-    sendJson(res, 400, { error: 'userId válido es requerido.' });
-    return;
-  }
+  const simulateDecline = Boolean(body.simulateCardDecline ?? body.simulateDecline);
 
   if (rawItems.length === 0) {
     sendJson(res, 400, { error: 'La venta debe incluir al menos un producto.' });
@@ -115,6 +199,11 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
 
   if (!['cash', 'card', 'transfer'].includes(paymentMethod)) {
     sendJson(res, 400, { error: 'Método de pago inválido (cash, card, transfer).' });
+    return;
+  }
+
+  if (paymentMethod === 'transfer' && !paymentReference) {
+    sendJson(res, 400, { error: 'La transferencia requiere un número de referencia.' });
     return;
   }
 
@@ -146,7 +235,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   const tx = await db.transaction('write');
 
   try {
-    // 1. Verificar usuario activo
+    // 1. Verificar que el usuario del token siga activo
     const userRes = await tx.execute({
       sql: 'SELECT id, active FROM users WHERE id = ? LIMIT 1',
       args: [userId],
@@ -158,7 +247,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       return;
     }
 
-    // 2. Obtener tasa de IVA configurada en basis points (tax_rate_bp)
+    // 2. Tasa de IVA configurada en puntos base (tax_rate_bp)
     const taxRes = await tx.execute({
       sql: "SELECT value FROM settings WHERE key = 'tax_rate_bp' LIMIT 1",
       args: [],
@@ -167,15 +256,9 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     const taxRateBp =
       rawBp !== undefined && Number.isInteger(Number(rawBp)) ? Number(rawBp) : 1500;
 
-    // 3. Validar productos activos y calcular subtotal
+    // 3. Validar productos activos y calcular subtotal con precios de la base de datos
     let subtotalCents = 0;
-    const lineItems: Array<{
-      productId: number;
-      productName: string;
-      unitPriceCents: number;
-      quantity: number;
-      lineTotalCents: number;
-    }> = [];
+    const lineItems: LineItem[] = [];
 
     for (const [productId, quantity] of quantityByProduct.entries()) {
       const prodRes = await tx.execute({
@@ -215,7 +298,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       return;
     }
 
-    // 4. Calcular insumos requeridos según recipes y validar stock en supplies
+    // 4. Insumos requeridos según recetas y validación de stock
     const requirementsMap = new Map<number, RecipeRequirement>();
 
     for (const line of lineItems) {
@@ -292,12 +375,13 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       return;
     }
 
-    // 5. Calcular base imponible, IVA (basis points) y total
+    // 5. Base imponible, IVA (puntos base) y total
     const taxableCents = subtotalCents - discountCents;
     const taxCents = Math.round((taxableCents * taxRateBp) / 10000);
     const totalCents = taxableCents + taxCents;
+    const totals: SaleTotals = { subtotalCents, discountCents, taxRateBp, taxCents, totalCents };
 
-    // 6. Validar pago según método
+    // 6. Validar / autorizar el pago según el método
     let finalReceivedCents: number | null = null;
     let changeCents: number | null = null;
     let finalReference: string | null = paymentReference;
@@ -315,22 +399,46 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       }
       finalReceivedCents = cashIn;
       changeCents = cashIn - totalCents;
-    } else if (paymentMethod === 'card') {
-      const cardAuth = await authorizeCardPayment({
-        amountCents: totalCents,
-        cardToken,
-        simulateCardDecline,
-      });
+    } else {
+      const decision =
+        paymentMethod === 'card'
+          ? authorizeCardPayment({
+              amountCents: totalCents,
+              cardToken,
+              simulateDecline,
+              reference: paymentReference,
+            })
+          : authorizeTransferPayment({
+              simulateDecline,
+              reference: paymentReference as string,
+            });
 
-      if (!cardAuth.approved) {
-        await tx.rollback();
+      if (!decision.approved) {
+        // Pago rechazado: se guarda el intento (venta pendiente + pago 'rejected').
+        // Hasta aquí no se ha tocado el stock, así que no hay nada que revertir.
+        const pendingSaleId = await insertSaleWithItems(tx, userId, totals, lineItems, 'pending');
+        const rejectedInsert = await tx.execute({
+          sql: `
+            INSERT INTO payments (
+              sale_id, method, status, amount_cents, received_cents, change_cents, reference
+            )
+            VALUES (?, ?, 'rejected', ?, NULL, NULL, ?)
+          `,
+          args: [pendingSaleId, paymentMethod, totalCents, paymentReference],
+        });
+        await tx.commit();
+
         sendJson(res, 402, {
-          error: cardAuth.reason ?? 'Tarjeta rechazada',
-          code: 'CARD_DECLINED',
+          error: decision.reason ?? 'Pago rechazado',
+          code: paymentMethod === 'card' ? 'CARD_DECLINED' : 'PAYMENT_REJECTED',
+          saleId: pendingSaleId,
+          paymentId: Number(rejectedInsert.lastInsertRowid),
+          status: 'rejected',
         });
         return;
       }
-      finalReference = cardAuth.reference ?? finalReference;
+
+      finalReference = decision.reference ?? finalReference;
     }
 
     // 7. Descontar stock de insumos de forma atómica
@@ -354,92 +462,33 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       }
     }
 
-    // 8. Insertar venta (sales) en estado 'paid'
-    const saleInsert = await tx.execute({
-      sql: `
-        INSERT INTO sales (
-          user_id,
-          subtotal_cents,
-          discount_cents,
-          tax_rate_bp,
-          tax_cents,
-          total_cents,
-          status
-        )
-        VALUES (?, ?, ?, ?, ?, ?, 'paid')
-      `,
-      args: [userId, subtotalCents, discountCents, taxRateBp, taxCents, totalCents],
-    });
-    const saleId = Number(saleInsert.lastInsertRowid);
+    // 8. Venta pagada e ítems
+    const saleId = await insertSaleWithItems(tx, userId, totals, lineItems, 'paid');
 
-    // 9. Insertar ítems de venta (sale_items)
-    for (const line of lineItems) {
-      await tx.execute({
-        sql: `
-          INSERT INTO sale_items (
-            sale_id,
-            product_id,
-            product_name,
-            unit_price_cents,
-            quantity,
-            line_total_cents
-          )
-          VALUES (?, ?, ?, ?, ?, ?)
-        `,
-        args: [
-          saleId,
-          line.productId,
-          line.productName,
-          line.unitPriceCents,
-          line.quantity,
-          line.lineTotalCents,
-        ],
-      });
-    }
-
-    // 10. Registrar movimientos de inventario (stock_movements)
+    // 9. Movimientos de inventario
     for (const reqItem of requirementsMap.values()) {
       await tx.execute({
         sql: `
           INSERT INTO stock_movements (supply_id, type, quantity, sale_id, user_id, note)
           VALUES (?, 'sale', ?, ?, ?, ?)
         `,
-        args: [
-          reqItem.supplyId,
-          -reqItem.requiredTotal,
-          saleId,
-          userId,
-          `Venta #${saleId}`,
-        ],
+        args: [reqItem.supplyId, -reqItem.requiredTotal, saleId, userId, `Venta #${saleId}`],
       });
     }
 
-    // 11. Registrar pago aprobado (payments)
+    // 10. Pago aprobado
     const paymentInsert = await tx.execute({
       sql: `
         INSERT INTO payments (
-          sale_id,
-          method,
-          status,
-          amount_cents,
-          received_cents,
-          change_cents,
-          reference
+          sale_id, method, status, amount_cents, received_cents, change_cents, reference
         )
         VALUES (?, ?, 'approved', ?, ?, ?, ?)
       `,
-      args: [
-        saleId,
-        paymentMethod,
-        totalCents,
-        finalReceivedCents,
-        changeCents,
-        finalReference,
-      ],
+      args: [saleId, paymentMethod, totalCents, finalReceivedCents, changeCents, finalReference],
     });
     const paymentId = Number(paymentInsert.lastInsertRowid);
 
-    // 12. Generar número correlativo de factura (invoices.number) e insertar factura
+    // 11. Factura con número secuencial (UNIQUE en la base + transacción de escritura)
     const nextInvoiceRes = await tx.execute({
       sql: 'SELECT COALESCE(MAX(number), 0) + 1 AS next_number FROM invoices',
       args: [],
@@ -448,23 +497,10 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
 
     const invoiceInsert = await tx.execute({
       sql: `
-        INSERT INTO invoices (
-          number,
-          sale_id,
-          customer_name,
-          customer_doc,
-          payment_method,
-          status
-        )
+        INSERT INTO invoices (number, sale_id, customer_name, customer_doc, payment_method, status)
         VALUES (?, ?, ?, ?, ?, 'issued')
       `,
-      args: [
-        invoiceNumber,
-        saleId,
-        customerName,
-        customerDoc,
-        paymentMethod,
-      ],
+      args: [invoiceNumber, saleId, customerName, customerDoc, paymentMethod],
     });
     const invoiceId = Number(invoiceInsert.lastInsertRowid);
 

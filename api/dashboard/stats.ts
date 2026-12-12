@@ -1,6 +1,7 @@
 /// <reference types="node" />
 
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { authorize } from '../_lib/auth.js';
 import { db } from '../_lib/db.js';
 
 function sendJson(res: ServerResponse, status: number, payload: unknown): void {
@@ -10,6 +11,9 @@ function sendJson(res: ServerResponse, status: number, payload: unknown): void {
 }
 
 export default async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  const authUser = await authorize(req, res, ['admin']);
+  if (!authUser) return;
+
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
     sendJson(res, 405, { error: 'Método no permitido. Usa GET.' });
@@ -31,8 +35,8 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
           COALESCE(SUM(subtotal_cents), 0) AS subtotal_cents,
           COALESCE(SUM(tax_cents), 0) AS tax_cents
         FROM sales
-        WHERE status != 'voided'
-          AND date(created_at) = date('now')
+        WHERE status = 'paid'
+          AND date(created_at, '-5 hours') = date('now', '-5 hours')
       `),
       db.execute(`
         SELECT
@@ -42,7 +46,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
           COALESCE(SUM(si.line_total_cents), 0) AS revenue_cents
         FROM sale_items si
         INNER JOIN sales s ON s.id = si.sale_id
-        WHERE s.status != 'voided'
+        WHERE s.status = 'paid'
         GROUP BY si.product_id, si.product_name
         ORDER BY units_sold DESC, revenue_cents DESC
         LIMIT 5
@@ -65,7 +69,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
           COALESCE(SUM(p.amount_cents), 0) AS total_cents
         FROM payments p
         INNER JOIN sales s ON s.id = p.sale_id
-        WHERE s.status != 'voided'
+        WHERE s.status = 'paid'
         GROUP BY p.method
         ORDER BY total_cents DESC
       `),
@@ -76,8 +80,8 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
           COALESCE(SUM(p.amount_cents), 0) AS total_cents
         FROM payments p
         INNER JOIN sales s ON s.id = p.sale_id
-        WHERE s.status != 'voided'
-          AND date(s.created_at) = date('now')
+        WHERE s.status = 'paid'
+          AND date(s.created_at, '-5 hours') = date('now', '-5 hours')
         GROUP BY p.method
         ORDER BY total_cents DESC
       `),

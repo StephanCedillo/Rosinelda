@@ -1,24 +1,15 @@
 /// <reference types="node" />
 
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { hashSync } from 'bcryptjs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { authorize } from '../_lib/auth.js';
 import { db } from '../_lib/db.js';
 
 export type UserRole = 'admin' | 'cashier';
 
+/** Mismo algoritmo que el seed y el login (bcrypt), para que los usuarios creados desde el panel puedan iniciar sesión. */
 export function hashPassword(password: string): string {
-  const salt = randomBytes(16).toString('hex');
-  const hash = createHash('sha256').update(`${salt}:${password}`).digest('hex');
-  return `${salt}:${hash}`;
-}
-
-export function verifyPassword(password: string, stored: string): boolean {
-  const [salt, originalHash] = stored.split(':');
-  if (!salt || !originalHash) return false;
-  const derived = createHash('sha256').update(`${salt}:${password}`).digest('hex');
-  const a = Buffer.from(derived, 'hex');
-  const b = Buffer.from(originalHash, 'hex');
-  return a.length === b.length && timingSafeEqual(a, b);
+  return hashSync(password, 12);
 }
 
 function readJsonBody(req: IncomingMessage): Promise<Record<string, unknown>> {
@@ -49,6 +40,9 @@ function sendJson(res: ServerResponse, status: number, payload: unknown): void {
 }
 
 export default async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  const authUser = await authorize(req, res, ['admin']);
+  if (!authUser) return;
+
   if (req.method === 'GET') {
     try {
       const result = await db.execute(`

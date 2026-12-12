@@ -2,6 +2,7 @@
 
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { db } from '../_lib/db.js';
+import { authorize } from '../_lib/auth.js';
 import { hashPassword, type UserRole } from './index.js';
 
 function readJsonBody(req: IncomingMessage): Promise<Record<string, unknown>> {
@@ -43,6 +44,9 @@ function extractId(req: IncomingMessage): number {
 }
 
 export default async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  const authUser = await authorize(req, res, ['admin']);
+  if (!authUser) return;
+
   const userId = extractId(req);
   if (!Number.isInteger(userId) || userId <= 0) {
     sendJson(res, 400, { error: 'ID de usuario inválido.' });

@@ -1,4 +1,5 @@
 
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { SignJWT, jwtVerify } from 'jose';
 import { ApiError } from './errors.js';
 
@@ -77,4 +78,38 @@ export async function requireRole(
   }
 
   return user;
+}
+
+
+/**
+ * Verifica el token y el rol dentro de un handler. Si falla, ya responde
+ * 401 (sin sesión), 403 (rol insuficiente) o 500 (JWT_SECRET faltante) y
+ * devuelve null: el handler solo debe hacer `if (!user) return;`.
+ */
+export async function authorize(
+  req: IncomingMessage,
+  res: ServerResponse,
+  allowedRoles: UserRole[],
+): Promise<AuthUser | null> {
+  try {
+    return await requireRole(req.headers.authorization, allowedRoles);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : '';
+    let status = 401;
+    let body = 'No autorizado';
+
+    if (message === 'No tienes permisos para realizar esta acción') {
+      status = 403;
+      body = 'Acceso denegado';
+    } else if (message === 'JWT_SECRET no está configurado') {
+      console.error(message);
+      status = 500;
+      body = 'Error interno del servidor';
+    }
+
+    res.statusCode = status;
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.end(JSON.stringify({ error: body }));
+    return null;
+  }
 }

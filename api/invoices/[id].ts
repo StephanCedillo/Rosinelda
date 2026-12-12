@@ -1,6 +1,7 @@
 /// <reference types="node" />
 
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { authorize } from '../_lib/auth.js';
 import { db } from '../_lib/db.js';
 
 function readJsonBody(req: IncomingMessage): Promise<Record<string, unknown>> {
@@ -48,6 +49,9 @@ function extractInvoiceId(req: IncomingMessage): number {
 }
 
 export default async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  const authUser = await authorize(req, res, ['admin', 'cashier']);
+  if (!authUser) return;
+
   const invoiceId = extractInvoiceId(req);
   if (!Number.isInteger(invoiceId) || invoiceId <= 0) {
     sendJson(res, 400, { error: 'ID de factura inválido.' });
@@ -184,10 +188,8 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
           ? body.voidReason.trim()
           : 'Anulación solicitada en POS';
 
-    const actorUserId =
-      body.userId !== undefined && Number.isInteger(Number(body.userId)) && Number(body.userId) > 0
-        ? Number(body.userId)
-        : null;
+    // El responsable sale del token, no del body.
+    const actorUserId = authUser.id;
 
     const tx = await db.transaction('write');
 

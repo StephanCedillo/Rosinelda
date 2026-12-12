@@ -1,6 +1,7 @@
 /// <reference types="node" />
 
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { authorize } from '../_lib/auth.js';
 import { db } from '../_lib/db.js';
 
 function readJsonBody(req: IncomingMessage): Promise<Record<string, unknown>> {
@@ -42,6 +43,9 @@ function extractId(req: IncomingMessage): number {
 }
 
 export default async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  const adminUser = await authorize(req, res, ['admin']);
+  if (!adminUser) return;
+
   const promoId = extractId(req);
   if (!Number.isInteger(promoId) || promoId <= 0) {
     sendJson(res, 400, { error: 'ID de promoción inválido.' });

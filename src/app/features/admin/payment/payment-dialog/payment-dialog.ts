@@ -46,6 +46,9 @@ export class PaymentDialog {
     if (this.method() === 'cash') {
       return this.cashState().receivedCents >= this.totalCents();
     }
+    if (this.method() === 'transfer') {
+      return !!this.transferState().reference;
+    }
     return true;
   });
 

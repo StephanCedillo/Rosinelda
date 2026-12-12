@@ -1,6 +1,7 @@
 /// <reference types="node" />
 
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { authorize } from '../_lib/auth.js';
 import { db } from '../_lib/db.js';
 
 const CONTACT_KEY = 'contact_info';
@@ -84,6 +85,9 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     }
 
     if (req.method === 'PUT' || req.method === 'PATCH') {
+      const adminUser = await authorize(req, res, ['admin']);
+      if (!adminUser) return;
+
       const body = await readJsonBody(req);
 
       const nextContact: ContactSettingsPayload = {

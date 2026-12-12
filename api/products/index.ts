@@ -7,6 +7,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     if (req.method === 'GET') {
       const includeInactive = req.query.includeInactive === 'true';
+      if (includeInactive) {
+        await requireRole(req.headers.authorization, ['admin']);
+      }
       const categoryIdParam = req.query.categoryId;
 
       const conditions: string[] = [];
@@ -47,16 +50,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       await requireRole(req.headers.authorization, ['admin']);
 
       const body = req.body ?? {};
-      const categoryId = Number(body.category_id);
+      const categoryId = Number(body.categoryId ?? body.category_id);
       const name = typeof body.name === 'string' ? body.name.trim() : '';
       const description =
         typeof body.description === 'string' && body.description.trim() !== ''
           ? body.description.trim()
           : null;
-      const priceCents = Number(body.price_cents);
+      const priceCents = Number(body.priceCents ?? body.price_cents);
+      const rawImage = body.imageUrl ?? body.image_url;
       const imageUrl =
-        typeof body.image_url === 'string' && body.image_url.trim() !== ''
-          ? body.image_url.trim()
+        typeof rawImage === 'string' && rawImage.trim() !== ''
+          ? rawImage.trim()
           : null;
       const active = body.active === undefined ? 1 : body.active ? 1 : 0;
 

@@ -3,106 +3,130 @@ import { requireRole } from '../_lib/auth.js';
 import { db } from '../_lib/db.js';
 import { ApiError, sendError } from '../_lib/errors.js';
 
+const SELECT_PRODUCT = `
+  SELECT p.id, p.category_id, p.name, p.description, p.price_cents,
+         p.image_url, p.active, c.name AS category
+  FROM products p
+  JOIN categories c ON c.id = p.category_id
+  WHERE p.id = ?
+`;
+
+function parseId(raw: unknown): number {
+  const id = Number(Array.isArray(raw) ? raw[0] : raw);
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new ApiError('ID de producto inválido', 400);
+  }
+  return id;
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
+    const id = parseId(req.query.id);
+
     if (req.method === 'GET') {
-      const includeInactive = req.query.includeInactive === 'true';
-      const categoryIdParam = req.query.categoryId;
+      const found = await db.execute({ sql: SELECT_PRODUCT, args: [id] });
+      const row = found.rows[0];
+      if (!row) throw new ApiError('Producto no encontrado', 404);
 
-      const conditions: string[] = [];
-      const args: Array<string | number> = [];
-
-      if (!includeInactive) {
-        conditions.push('p.active = 1');
+      // Un producto inactivo solo lo ve el administrador.
+      if (Number(row.active) !== 1) {
+        await requireRole(req.headers.authorization, ['admin']);
       }
+      return res.status(200).json(row);
+    }
 
-      if (categoryIdParam !== undefined && categoryIdParam !== '') {
-        const categoryId = Number(categoryIdParam);
+    if (req.method === 'PUT' || req.method === 'PATCH') {
+      await requireRole(req.headers.authorization, ['admin']);
+
+      const existing = await db.execute({
+        sql: 'SELECT id FROM products WHERE id = ?',
+        args: [id],
+      });
+      if (existing.rows.length === 0) throw new ApiError('Producto no encontrado', 404);
+
+      const body = req.body ?? {};
+      const sets: string[] = [];
+      const args: Array<string | number | null> = [];
+
+      const rawCategory = body.categoryId ?? body.category_id;
+      if (rawCategory !== undefined) {
+        const categoryId = Number(rawCategory);
         if (!Number.isInteger(categoryId) || categoryId <= 0) {
-          throw new ApiError('categoryId inválido', 400);
+          throw new ApiError('Categoría inválida', 400);
         }
-        conditions.push('p.category_id = ?');
+        const cat = await db.execute({
+          sql: 'SELECT id FROM categories WHERE id = ?',
+          args: [categoryId],
+        });
+        if (cat.rows.length === 0) throw new ApiError('La categoría indicada no existe', 404);
+        sets.push('category_id = ?');
         args.push(categoryId);
       }
 
-      const whereClause =
-        conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+      if (body.name !== undefined) {
+        const name = typeof body.name === 'string' ? body.name.trim() : '';
+        if (!name) throw new ApiError('El nombre del producto es obligatorio', 400);
+        sets.push('name = ?');
+        args.push(name);
+      }
 
-      const result = await db.execute({
-        sql: `
-          SELECT p.id, p.category_id, p.name, p.description, p.price_cents,
-                 p.image_url, p.active, c.name AS category
-          FROM products p
-          JOIN categories c ON c.id = p.category_id
-          ${whereClause}
-          ORDER BY c.name, p.name
-        `,
-        args,
+      if (body.description !== undefined) {
+        const description =
+          typeof body.description === 'string' && body.description.trim() !== ''
+            ? body.description.trim()
+            : null;
+        sets.push('description = ?');
+        args.push(description);
+      }
+
+      const rawPrice = body.priceCents ?? body.price_cents;
+      if (rawPrice !== undefined) {
+        const priceCents = Number(rawPrice);
+        if (!Number.isInteger(priceCents) || priceCents < 0) {
+          throw new ApiError('El precio en centavos debe ser un entero >= 0', 400);
+        }
+        sets.push('price_cents = ?');
+        args.push(priceCents);
+      }
+
+      if (body.imageUrl !== undefined || body.image_url !== undefined) {
+        const rawImage = body.imageUrl ?? body.image_url;
+        const imageUrl =
+          typeof rawImage === 'string' && rawImage.trim() !== '' ? rawImage.trim() : null;
+        sets.push('image_url = ?');
+        args.push(imageUrl);
+      }
+
+      if (body.active !== undefined) {
+        sets.push('active = ?');
+        args.push(body.active ? 1 : 0);
+      }
+
+      if (sets.length === 0) throw new ApiError('No hay campos para actualizar', 400);
+
+      sets.push("updated_at = datetime('now')");
+      await db.execute({
+        sql: `UPDATE products SET ${sets.join(', ')} WHERE id = ?`,
+        args: [...args, id],
       });
 
-      return res.status(200).json(result.rows);
+      const updated = await db.execute({ sql: SELECT_PRODUCT, args: [id] });
+      return res.status(200).json(updated.rows[0]);
     }
 
-    if (req.method === 'POST') {
+    if (req.method === 'DELETE') {
       await requireRole(req.headers.authorization, ['admin']);
 
-      const body = req.body ?? {};
-      const categoryId = Number(body.category_id);
-      const name = typeof body.name === 'string' ? body.name.trim() : '';
-      const description =
-        typeof body.description === 'string' && body.description.trim() !== ''
-          ? body.description.trim()
-          : null;
-      const priceCents = Number(body.price_cents);
-      const imageUrl =
-        typeof body.image_url === 'string' && body.image_url.trim() !== ''
-          ? body.image_url.trim()
-          : null;
-      const active = body.active === undefined ? 1 : body.active ? 1 : 0;
-
-      if (!Number.isInteger(categoryId) || categoryId <= 0) {
-        throw new ApiError('Categoría válida es obligatoria', 400);
-      }
-      if (!name) {
-        throw new ApiError('El nombre del producto es obligatorio', 400);
-      }
-      if (!Number.isInteger(priceCents) || priceCents < 0) {
-        throw new ApiError('El precio en centavos debe ser un entero >= 0', 400);
-      }
-
-      const catCheck = await db.execute({
-        sql: 'SELECT id FROM categories WHERE id = ?',
-        args: [categoryId],
-      });
-      if (catCheck.rows.length === 0) {
-        throw new ApiError('La categoría indicada no existe', 404);
-      }
-
-      const insert = await db.execute({
-        sql: `
-          INSERT INTO products (
-            category_id, name, description, price_cents, image_url, active
-          )
-          VALUES (?, ?, ?, ?, ?, ?)
-        `,
-        args: [categoryId, name, description, priceCents, imageUrl, active],
-      });
-
-      const id = Number(insert.lastInsertRowid);
-      const created = await db.execute({
-        sql: `
-          SELECT p.id, p.category_id, p.name, p.description, p.price_cents,
-                 p.image_url, p.active, c.name AS category
-          FROM products p
-          JOIN categories c ON c.id = p.category_id
-          WHERE p.id = ?
-        `,
+      // Baja lógica: el producto puede estar en ventas y facturas históricas.
+      const result = await db.execute({
+        sql: "UPDATE products SET active = 0, updated_at = datetime('now') WHERE id = ?",
         args: [id],
       });
-
-      return res.status(201).json(created.rows[0]);
+      if ((result.rowsAffected ?? 0) === 0) throw new ApiError('Producto no encontrado', 404);
+      return res.status(204).end();
     }
 
+    res.setHeader('Allow', 'GET, PUT, PATCH, DELETE');
     return res.status(405).json({ error: 'Método no permitido' });
   } catch (e) {
     return sendError(res, e);
