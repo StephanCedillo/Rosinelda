@@ -62,7 +62,7 @@ $font-primary: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
   -webkit-backdrop-filter: blur(10px);
   border-bottom: 1.5px solid rgba($color-beige, 0.95);
   box-shadow: 0 8px 24px -14px rgba($color-marron, 0.18);
-  animation: adminShellIn 0.22s ease-out both;
+ 
 
   @media (max-width: 640px) {
     padding: 0.85rem 1rem;
@@ -239,13 +239,13 @@ $font-primary: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
 }
 
 // Contenedor principal donde se renderizan las rutas hijas
+// En admin-layout.scss
 .admin-content {
   width: 100%;
   max-width: 1480px;
   margin: 0 auto;
   padding: 1.45rem 1.5rem 2.25rem;
   box-sizing: border-box;
-  animation: adminShellIn 0.26s ease-out both;
 
   @media (max-width: 640px) {
     padding: 1rem 0.85rem 1.6rem;

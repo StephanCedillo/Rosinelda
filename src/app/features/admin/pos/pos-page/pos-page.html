@@ -1,41 +1,67 @@
 <section class="pos-layout">
-      <div class="catalog-column">
-        <header class="pos-header">
-          <h1>Punto de Venta — La Rosinelda</h1>
-        </header>
+  <div class="catalog-column">
+    <header class="pos-header">
+      <h1>Punto de Venta — La Rosinelda</h1>
+    </header>
 
-        @if (errorMsg()) {
-          <div class="alert error">{{ errorMsg() }}</div>
-        }
+    @if (errorMsg()) {
+      <div class="alert error">{{ errorMsg() }}</div>
+    }
 
-        @if (lastCompletedSale()) {
-          <div class="alert success">
-            Venta registrada — Factura #{{ lastCompletedSale()!.invoiceNumber }} ·
-            Total {{ formatCents(lastCompletedSale()!.totalCents) }}
-            @if (lastCompletedSale()!.changeCents && lastCompletedSale()!.changeCents! > 0) {
-              · Vuelto {{ formatCents(lastCompletedSale()!.changeCents!) }}
-            }
-          </div>
-        }
-
-        @if (loadingProducts()) {
-          <p>Cargando productos...</p>
-        } @else {
-          <app-product-grid
-            [products]="products()"
-            (selectProduct)="onProductSelected($event)"
-          />
+    @if (lastCompletedSale()) {
+      <div class="alert success">
+        Venta registrada — Factura #{{ lastCompletedSale()!.invoiceNumber }} ·
+        Total {{ formatCents(lastCompletedSale()!.totalCents) }}
+        @if (lastCompletedSale()!.changeCents && lastCompletedSale()!.changeCents! > 0) {
+          · Vuelto {{ formatCents(lastCompletedSale()!.changeCents!) }}
         }
       </div>
+    }
 
-      <app-cart-panel (proceedToPayment)="openPaymentDialog()" />
+    @if (loadingProducts()) {
+      <p>Cargando productos...</p>
+    } @else {
+      <app-product-grid
+        [products]="products()"
+        (selectProduct)="onProductSelected($event)"
+      />
+    }
+  </div>
 
-      @if (paymentDialogOpen()) {
-        <app-payment-dialog
-          [totalCents]="cart.totalCents()"
-          [submitting]="saleService.loading()"
-          (cancel)="closePaymentDialog()"
-          (confirmPayment)="onConfirmPayment($event)"
-        />
-      }
-    </section>
+  @if (mobileCartOpen()) {
+    <div
+      class="cart-backdrop"
+      (click)="closeMobileCart()"
+      aria-hidden="true"
+    ></div>
+  }
+
+  <app-cart-panel
+    [class.is-open]="mobileCartOpen()"
+    (proceedToPayment)="openPaymentDialog()"
+  />
+
+  @if (paymentDialogOpen()) {
+    <app-payment-dialog
+      [totalCents]="cart.totalCents()"
+      [submitting]="saleService.loading()"
+      (cancel)="closePaymentDialog()"
+      (confirmPayment)="onConfirmPayment($event)"
+    />
+  }
+
+  <div class="mobile-cart-bar">
+    <div class="mobile-cart-bar__info">
+      <span>Carrito</span>
+      <strong>{{ formatCents(cart.totalCents()) }}</strong>
+    </div>
+    <button
+      type="button"
+      class="mobile-cart-bar__btn"
+      (click)="toggleMobileCart()"
+      [attr.aria-expanded]="mobileCartOpen()"
+    >
+      {{ mobileCartOpen() ? 'Ocultar' : 'Ver carrito' }}
+    </button>
+  </div>
+</section>

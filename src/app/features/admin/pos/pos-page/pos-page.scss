@@ -1,3 +1,5 @@
+@use 'sass:color';
+
 // ==========================================================================
 // Paleta Oficial · La Rosinelda
 // ==========================================================================
@@ -61,10 +63,11 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
   align-items: start;
   font-family: $font-primary;
   color: $color-marron;
-  animation: posLayoutIn 0.25s ease-out both;
+
 
   @media (max-width: 1080px) {
     grid-template-columns: 1fr;
+    padding-bottom: 5.5rem;
   }
 
   // Panel lateral del carrito fijo en escritorio
@@ -74,8 +77,45 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
     display: block;
 
     @media (max-width: 1080px) {
-      position: static;
+      position: fixed;
+      left: 0.75rem;
+      right: 0.75rem;
+      bottom: 4.85rem;
+      top: auto;
+      z-index: 998;
+      max-height: 70dvh;
+      overflow-y: auto;
+      border-radius: 22px;
+      box-shadow: 0 22px 48px -10px rgba($color-marron, 0.35);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(24px);
+      pointer-events: none;
+      transition:
+        transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.18s ease,
+        visibility 0.18s ease;
+
+      &.is-open {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
     }
+  }
+}
+
+.cart-backdrop {
+  display: none;
+
+  @media (max-width: 1080px) {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 990;
+    background: rgba($color-marron, 0.38);
+    backdrop-filter: blur(2px);
   }
 }
 
@@ -85,7 +125,7 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
   background:
     radial-gradient(circle at top right, rgba($color-celeste, 0.16), transparent 42%),
     radial-gradient(circle at top left, rgba($color-amarillo, 0.18), transparent 38%),
-    linear-gradient(180deg, $color-blanco-crema 0%, mix($color-blanco-crema, $color-beige, 92%) 100%);
+    linear-gradient(180deg, $color-blanco-crema 0%, color.mix($color-blanco-crema, $color-beige, 92%) 100%);
   border: 1.5px solid rgba($color-beige, 0.9);
   border-radius: 24px;
   padding: 1.45rem;
@@ -95,7 +135,6 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
   overflow: hidden;
   box-shadow: 0 14px 36px -14px rgba($color-marron, 0.14);
 
-  // Franja decorativa superior con los colores oficiales de La Rosinelda
   &::before {
     content: '';
     position: absolute;
@@ -182,5 +221,55 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
     background-color: rgba($color-celeste, 0.24);
     border: 1.5px solid rgba($color-celeste, 0.92);
     border-left: 5px solid $color-celeste;
+  }
+}
+
+// Barra fija inferior solo en celular/tablet para moverse siempre con la pantalla
+.mobile-cart-bar {
+  display: none;
+
+  @media (max-width: 1080px) {
+    position: fixed;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.7rem 0.9rem;
+    border-radius: 16px;
+    border: 1.5px solid rgba($color-beige, 0.95);
+    background: $color-blanco-crema;
+    box-shadow: 0 14px 30px -8px rgba($color-marron, 0.35);
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+
+    span {
+      font-size: 0.75rem;
+      color: $color-marron-claro;
+    }
+
+    strong {
+      font-size: 1rem;
+      color: $color-marron;
+    }
+  }
+
+  &__btn {
+    padding: 0.65rem 1rem;
+    border: none;
+    border-radius: 12px;
+    background: $color-rojo;
+    color: $color-blanco-crema;
+    font-family: $font-primary;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
   }
 }

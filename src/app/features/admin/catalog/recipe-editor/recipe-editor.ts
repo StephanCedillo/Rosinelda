@@ -1,15 +1,16 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, DOCUMENT } from '@angular/common';
 import {
   Component,
   EventEmitter,
+  HostListener,
   Input,
   OnChanges,
+  OnDestroy,
   OnInit,
   Output,
   SimpleChanges,
   inject,
   signal,
-  OnDestroy
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Recipe, Supply } from '../../../../core/models/inventory.model';
@@ -17,9 +18,6 @@ import { Product } from '../../../../core/models/product.model';
 import { InventoryService } from '../../../../core/services/inventory';
 import { ProductService } from '../../../../core/services/product';
 import { ToastService } from '../../../../core/services/toast';
-import { HostListener } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
-
 
 @Component({
   selector: 'app-recipe-editor',
@@ -27,25 +25,24 @@ import { DOCUMENT } from '@angular/common';
   templateUrl: './recipe-editor.html',
   styleUrl: './recipe-editor.scss',
 })
-export class RecipeEditor implements OnInit, OnChanges {
+export class RecipeEditor implements OnInit, OnChanges, OnDestroy {
   private readonly productService = inject(ProductService);
   private readonly inventoryService = inject(InventoryService);
   private readonly toast = inject(ToastService);
   private readonly doc = inject(DOCUMENT);
-private previousOverflow = '';
 
+  private previousOverflow = '';
 
-ngOnDestroy(): void {
-  this.doc.body.style.overflow = this.previousOverflow;
-}
   @Input({ required: true }) product!: Product;
   @Output() closed = new EventEmitter<void>();
+
   @HostListener('document:keydown.escape')
   onEscape(): void {
     if (!this.saving()) {
       this.closed.emit();
     }
   }
+
   supplies = signal<Supply[]>([]);
   items = signal<Recipe[]>([]);
   loading = signal(false);
@@ -55,10 +52,8 @@ ngOnDestroy(): void {
   newQuantity = 1;
 
   ngOnInit(): void {
-     this.previousOverflow = this.doc.body.style.overflow;
-  this.doc.body.style.overflow = 'hidden';
+    this.previousOverflow = this.doc.body.style.overflow;
 
-  
     this.loadSupplies();
     if (this.product?.id) {
       this.loadRecipe(this.product.id);
@@ -69,6 +64,10 @@ ngOnDestroy(): void {
     if (changes['product'] && !changes['product'].firstChange && this.product?.id) {
       this.loadRecipe(this.product.id);
     }
+  }
+
+  ngOnDestroy(): void {
+    this.doc.body.style.overflow = this.previousOverflow;
   }
 
   private loadSupplies(): void {

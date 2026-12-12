@@ -28,6 +28,16 @@ export class PosPage implements OnInit {
 
   // Reemplaza por el id de sesión del cajero autenticado cuando conectes AuthService
   readonly activeUserId = signal<number>(1);
+readonly mobileCartOpen = signal(false);
+
+toggleMobileCart(): void {
+  this.mobileCartOpen.update((open) => !open);
+}
+
+closeMobileCart(): void {
+  this.mobileCartOpen.set(false);
+}
+
 
   ngOnInit(): void {
     this.cart.loadTaxRate();
@@ -65,6 +75,7 @@ export class PosPage implements OnInit {
   }
 
   openPaymentDialog(): void {
+    this.mobileCartOpen.set(false);
     if (this.cart.lines().length === 0 || this.cart.totalCents() <= 0) return;
     this.errorMsg.set(null);
     this.paymentDialogOpen.set(true);

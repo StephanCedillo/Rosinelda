@@ -27,6 +27,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       lowStockRes,
       paymentsByMethodRes,
       todayPaymentsByMethodRes,
+      hourlySalesRes,
     ] = await Promise.all([
       db.execute(`
         SELECT
@@ -85,6 +86,17 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         GROUP BY p.method
         ORDER BY total_cents DESC
       `),
+      db.execute(`
+        SELECT
+          strftime('%H', created_at, '-5 hours') AS hour,
+          COUNT(*) AS sales_count,
+          COALESCE(SUM(total_cents), 0) AS total_cents
+        FROM sales
+        WHERE status = 'paid'
+          AND date(created_at, '-5 hours') = date('now', '-5 hours')
+        GROUP BY strftime('%H', created_at, '-5 hours')
+        ORDER BY hour ASC
+      `),
     ]);
 
     const todayRow = todaySalesRes.rows[0] ?? {};
@@ -122,6 +134,12 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       totalCents: Number(r.total_cents),
     }));
 
+    const hourlySales = hourlySalesRes.rows.map((r) => ({
+      hour: String(r.hour ?? '00'),
+      salesCount: Number(r.sales_count ?? 0),
+      totalCents: Number(r.total_cents ?? 0),
+    }));
+
     sendJson(res, 200, {
       today: {
         salesCount: todaySalesCount,
@@ -134,6 +152,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       lowStockSupplies,
       paymentsByMethod,
       todayPaymentsByMethod,
+      hourlySales,
     });
   } catch (err) {
     console.error('Error en GET /api/dashboard/stats:', err);

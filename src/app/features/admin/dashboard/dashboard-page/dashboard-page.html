@@ -1,112 +1,193 @@
- <section class="dashboard-page">
-      <header class="page-header">
+<section class="dashboard-page">
+  <header class="page-header">
+    <div>
+      <h1>Dashboard — La Rosinelda</h1>
+      <p>Resumen de ventas del día, productos estrella, alertas de stock y cobros.</p>
+    </div>
+    <button type="button" class="btn-secondary" [disabled]="loading()" (click)="loadStats()">
+      {{ loading() ? 'Actualizando...' : 'Actualizar' }}
+    </button>
+  </header>
+
+  @if (errorMsg()) {
+    <div class="alert error">{{ errorMsg() }}</div>
+  }
+
+  @if (loading() && !stats()) {
+    <p>Cargando métricas...</p>
+  } @else if (stats(); as data) {
+    <div class="kpi-grid">
+      <article class="kpi-card">
+        <small>Ventas del día</small>
+        <strong>{{ formatCents(data.today.salesCents) }}</strong>
+        <span>{{ data.today.salesCount }} ventas registradas</span>
+      </article>
+
+      <article class="kpi-card">
+        <small>Ticket promedio hoy</small>
+        <strong>{{ formatCents(data.today.averageTicketCents) }}</strong>
+        <span>IVA hoy: {{ formatCents(data.today.taxCents) }}</span>
+      </article>
+
+      <article class="kpi-card">
+        <small>Insumos con stock bajo</small>
+        <strong>{{ data.lowStockSupplies.length }}</strong>
+        <span>Requieren reposición</span>
+      </article>
+    </div>
+
+    <section class="panel performance-section" aria-labelledby="performance-title">
+      <div class="performance-header">
         <div>
-          <h1>Dashboard — La Rosinelda</h1>
-          <p>Resumen de ventas del día, productos estrella, alertas de stock y cobros.</p>
-        </div>
-        <button type="button" class="btn-secondary" [disabled]="loading()" (click)="loadStats()">
-          {{ loading() ? 'Actualizando...' : 'Actualizar' }}
-        </button>
-      </header>
-
-      @if (errorMsg()) {
-        <div class="alert error">{{ errorMsg() }}</div>
-      }
-
-      @if (loading() && !stats()) {
-        <p>Cargando métricas...</p>
-      } @else if (stats(); as data) {
-        <div class="kpi-grid">
-          <article class="kpi-card">
-            <small>Ventas del día</small>
-            <strong>{{ formatCents(data.today.salesCents) }}</strong>
-            <span>{{ data.today.salesCount }} ventas registradas</span>
-          </article>
-
-          <article class="kpi-card">
-            <small>Ticket promedio hoy</small>
-            <strong>{{ formatCents(data.today.averageTicketCents) }}</strong>
-            <span>IVA hoy: {{ formatCents(data.today.taxCents) }}</span>
-          </article>
-
-          <article class="kpi-card">
-            <small>Insumos con stock bajo</small>
-            <strong>{{ data.lowStockSupplies.length }}</strong>
-            <span>Requieren reposición</span>
-          </article>
-        </div>
-
-        <div class="dashboard-grid">
-          <section class="panel">
-            <h2>Más vendidos</h2>
-            @if (data.topProducts.length === 0) {
-              <p class="empty">Aún no hay ventas registradas.</p>
+          <h2 id="performance-title">Rendimiento de ventas</h2>
+          <p class="performance-subtitle">
+            @if (peakHours().length > 0) {
+              Mayor actividad hoy: <strong>{{ peakSummaryText() }}</strong>
             } @else {
-              <table class="stats-table">
-                <thead>
-                  <tr>
-                    <th>Producto</th>
-                    <th>Unidades</th>
-                    <th>Ingresos</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (prod of data.topProducts; track prod.productId) {
-                    <tr>
-                      <td>{{ prod.productName }}</td>
-                      <td>{{ prod.unitsSold }}</td>
-                      <td><strong>{{ formatCents(prod.revenueCents) }}</strong></td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
+              Actividad por hora y top 5 de productos vendidos.
             }
-          </section>
-
-          <section class="panel">
-            <h2>Total por forma de pago</h2>
-            @if (data.paymentsByMethod.length === 0) {
-              <p class="empty">Sin pagos registrados.</p>
-            } @else {
-              <ul class="payment-list">
-                @for (pay of data.paymentsByMethod; track pay.method) {
-                  <li class="payment-row">
-                    <div>
-                      <strong>{{ formatMethod(pay.method) }}</strong>
-                      <small>{{ pay.txCount }} cobros</small>
-                    </div>
-                    <strong>{{ formatCents(pay.totalCents) }}</strong>
-                  </li>
-                }
-              </ul>
-            }
-          </section>
-
-          <section class="panel full-width">
-            <h2>Stock bajo</h2>
-            @if (data.lowStockSupplies.length === 0) {
-              <p class="empty">Todos los insumos están por encima de su stock mínimo.</p>
-            } @else {
-              <table class="stats-table">
-                <thead>
-                  <tr>
-                    <th>Insumo</th>
-                    <th>Stock actual</th>
-                    <th>Mínimo</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (item of data.lowStockSupplies; track item.id) {
-                    <tr>
-                      <td>{{ item.name }}</td>
-                      <td class="low-stock">{{ item.stock }} {{ item.unit }}</td>
-                      <td>{{ item.minStock }} {{ item.unit }}</td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            }
-          </section>
+          </p>
         </div>
-      }
+      </div>
+
+      <div class="charts-grid">
+        <article class="chart-card">
+          <div class="chart-card__header">
+            <h3>Ventas por hora</h3>
+            @if (peakHours().length > 0) {
+              <span class="peak-badge">Pico: {{ peakHours().join(', ') }}</span>
+            }
+          </div>
+
+          @if (loading()) {
+            <p class="empty">Cargando ventas por hora...</p>
+          } @else if (hourlySeries().length === 0) {
+            <p class="empty">Aún no hay ventas registradas hoy por hora.</p>
+          } @else {
+            <div class="v-bar-chart" role="img" aria-label="Gráfico de barras de ventas por hora">
+              @for (slot of hourlySeries(); track slot.hour) {
+                <div class="v-bar-col" [class.is-peak]="isPeakHour(slot.hour)">
+                  <span class="v-bar-value">{{ formatCents(slot.totalCents) }}</span>
+                  <div class="v-bar-track">
+                    <div
+                      class="v-bar-fill"
+                      [style.height.%]="getBarHeightPercent(slot.totalCents)"
+                      [title]="formatHourLabel(slot.hour) + ' · ' + formatCents(slot.totalCents) + ' (' + slot.salesCount + ' ventas)'"
+                    ></div>
+                  </div>
+                  <span class="v-bar-label">{{ formatHourLabel(slot.hour) }}</span>
+                </div>
+              }
+            </div>
+          }
+        </article>
+
+        <article class="chart-card">
+          <div class="chart-card__header">
+            <h3>Productos más vendidos</h3>
+            <span class="chart-meta">Top 5 por unidades</span>
+          </div>
+
+          @if (loading()) {
+            <p class="empty">Cargando productos más vendidos...</p>
+          } @else if (topFiveProducts().length === 0) {
+            <p class="empty">Aún no hay unidades vendidas registradas.</p>
+          } @else {
+            <div class="h-bar-list" role="img" aria-label="Gráfico de barras horizontales de los 5 productos más vendidos">
+              @for (prod of topFiveProducts(); track prod.productId; let idx = $index) {
+                <div class="h-bar-row">
+                  <div class="h-bar-meta">
+                    <span class="h-bar-rank">#{{ idx + 1 }}</span>
+                    <span class="h-bar-name" [title]="prod.productName">{{ prod.productName }}</span>
+                    <strong class="h-bar-units">{{ prod.unitsSold }} uds</strong>
+                  </div>
+                  <div class="h-bar-track">
+                    <div
+                      class="h-bar-fill"
+                      [style.width.%]="getHorizontalBarPercent(prod.unitsSold)"
+                    ></div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </article>
+      </div>
     </section>
+
+    <div class="dashboard-grid">
+      <section class="panel">
+        <h2>Más vendidos</h2>
+        @if (data.topProducts.length === 0) {
+          <p class="empty">Aún no hay ventas registradas.</p>
+        } @else {
+          <table class="stats-table">
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Unidades</th>
+                <th>Ingresos</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (prod of data.topProducts; track prod.productId) {
+                <tr>
+                  <td>{{ prod.productName }}</td>
+                  <td>{{ prod.unitsSold }}</td>
+                  <td><strong>{{ formatCents(prod.revenueCents) }}</strong></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </section>
+
+      <section class="panel">
+        <h2>Total por forma de pago</h2>
+        @if (data.paymentsByMethod.length === 0) {
+          <p class="empty">Sin pagos registrados.</p>
+        } @else {
+          <ul class="payment-list">
+            @for (pay of data.paymentsByMethod; track pay.method) {
+              <li class="payment-row">
+                <div>
+                  <strong>{{ formatMethod(pay.method) }}</strong>
+                  <small>{{ pay.txCount }} cobros</small>
+                </div>
+                <strong>{{ formatCents(pay.totalCents) }}</strong>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <section class="panel full-width">
+        <h2>Stock bajo</h2>
+        @if (data.lowStockSupplies.length === 0) {
+          <p class="empty">Todos los insumos están por encima de su stock mínimo.</p>
+        } @else {
+          <table class="stats-table">
+            <thead>
+              <tr>
+                <th>Insumo</th>
+                <th>Stock actual</th>
+                <th>Mínimo</th>
+                <th>Faltante</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of data.lowStockSupplies; track item.id) {
+                <tr>
+                  <td>{{ item.name }}</td>
+                  <td class="low-stock">{{ item.stock }} {{ item.unit }}</td>
+                  <td>{{ item.minStock }} {{ item.unit }}</td>
+                  <td><strong>{{ getMissingStock(item.stock, item.minStock) }} {{ item.unit }}</strong></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </section>
+    </div>
+  }
+</section>
