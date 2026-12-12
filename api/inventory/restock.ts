@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { requireRole } from '../_lib/auth';
-import { db } from '../_lib/db';
-import { ApiError, sendError } from '../_lib/errors';
+import { requireRole } from '../_lib/auth.js';
+import { db } from '../_lib/db.js';
+import { ApiError, sendError } from '../_lib/errors.js';
 
 type DbMovementType = 'in' | 'adjust';
 

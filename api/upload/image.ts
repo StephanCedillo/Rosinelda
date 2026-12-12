@@ -2,8 +2,8 @@ import { put } from '@vercel/blob';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import formidable from 'formidable';
 import fs from 'node:fs/promises';
-import { requireRole } from '../_lib/auth';
-import { ApiError, sendError } from '../_lib/errors';
+import { requireRole } from '../_lib/auth.js';
+import { ApiError, sendError } from '../_lib/errors.js';
 
 export const config = {
   api: {

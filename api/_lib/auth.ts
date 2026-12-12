@@ -1,6 +1,6 @@
 
 import { SignJWT, jwtVerify } from 'jose';
-import { ApiError } from './errors';
+import { ApiError } from './errors.js';
 
 export type UserRole = 'admin' | 'cashier';
 
