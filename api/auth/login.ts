@@ -1,4 +1,3 @@
-
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { compare } from 'bcryptjs';
 import { db } from '../_lib/db';
@@ -14,7 +13,9 @@ export default async function handler(
   }
 
   try {
-    const { email, password } = req.body ?? {};
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const email = body['email'];
+    const password = body['password'];
 
     if (
       typeof email !== 'string' ||
@@ -22,7 +23,7 @@ export default async function handler(
       !email.trim() ||
       !password
     ) {
-      throw new ApiError(400, 'Correo y contraseña son obligatorios');
+      throw new ApiError('Correo y contraseña son obligatorios', 400);
     }
 
     const result = await db.execute({
@@ -35,25 +36,26 @@ export default async function handler(
       args: [email.trim().toLowerCase()],
     });
 
-    const user = result.rows[0];
+    const user = result.rows[0] as Record<string, unknown> | undefined;
 
     if (
       !user ||
-      Number(user.active) !== 1 ||
-      !(await compare(password, String(user.password_hash)))
+      Number(user['active']) !== 1 ||
+      !(await compare(password, String(user['password_hash'])))
     ) {
-      throw new ApiError(401, 'Credenciales incorrectas');
+      throw new ApiError('Credenciales incorrectas', 401);
     }
 
-    if (user.role !== 'admin' && user.role !== 'cashier') {
-      throw new ApiError(403, 'Rol de usuario no válido');
+    const role = user['role'];
+    if (role !== 'admin' && role !== 'cashier') {
+      throw new ApiError('Rol de usuario no válido', 403);
     }
 
     const authUser = {
-      id: Number(user.id),
-      name: String(user.name),
-      email: String(user.email),
-      role: user.role as 'admin' | 'cashier',
+      id: Number(user['id']),
+      name: String(user['name']),
+      email: String(user['email']),
+      role: role as 'admin' | 'cashier',
     };
 
     const token = await createToken(authUser);
