@@ -1,1 +1,125 @@
-<p>invoice-list-page works!</p>
+<section class="invoices-page">
+      <header class="page-header">
+        <h1>Facturas</h1>
+
+        <div class="filters">
+          <input
+            type="search"
+            placeholder="Buscar por # factura, cliente o CI/RUC..."
+            [value]="search()"
+            (input)="onSearchChange($any($event.target).value)"
+          />
+
+          <select
+            [value]="statusFilter()"
+            (change)="onStatusChange($any($event.target).value)"
+          >
+            <option value="">Todas</option>
+            <option value="issued">Emitidas</option>
+            <option value="voided">Anuladas</option>
+          </select>
+
+          <button type="button" class="btn-secondary" (click)="loadInvoices()">
+            Actualizar
+          </button>
+        </div>
+      </header>
+
+      @if (feedbackMsg()) {
+        <div class="alert success">{{ feedbackMsg() }}</div>
+      }
+
+      @if (errorMsg()) {
+        <div class="alert error">{{ errorMsg() }}</div>
+      }
+
+      <div class="invoices-layout">
+        <div class="list-column">
+          @if (loadingList()) {
+            <p>Cargando facturas...</p>
+          } @else if (invoices().length === 0) {
+            <p class="empty-list">No se encontraron facturas con los filtros actuales.</p>
+          } @else {
+            <table class="invoices-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Cliente</th>
+                  <th>Pago</th>
+                  <th>Total</th>
+                  <th>Estado</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (inv of invoices(); track inv.id) {
+                  <tr
+                    [class.selected]="selectedDetail()?.invoice?.id === inv.id"
+                    (click)="selectInvoice(inv.id)"
+                  >
+                    <td>#{{ inv.number }}</td>
+                    <td>
+                      <div>{{ inv.customerName }}</div>
+                      @if (inv.customerDoc) {
+                        <small>{{ inv.customerDoc }}</small>
+                      }
+                    </td>
+                    <td>{{ formatMethod(inv.paymentMethod) }}</td>
+                    <td><strong>{{ formatCents(inv.totalCents) }}</strong></td>
+                    <td>
+                      <span
+                        class="badge"
+                        [class.badge-voided]="inv.status === 'voided'"
+                        [class.badge-issued]="inv.status !== 'voided'"
+                      >
+                        {{ inv.status === 'voided' ? 'Anulada' : 'Emitida' }}
+                      </span>
+                    </td>
+                    <td (click)="$event.stopPropagation()">
+                      <button type="button" class="btn-link" (click)="selectInvoice(inv.id)">
+                        Ver
+                      </button>
+                      @if (inv.status !== 'voided') {
+                        <button
+                          type="button"
+                          class="btn-link danger"
+                          (click)="openVoidDialog(inv)"
+                        >
+                          Anular
+                        </button>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+
+        <aside class="detail-column">
+          <app-invoice-detail
+            [detail]="selectedDetail()"
+            [loading]="loadingDetail()"
+            (printInvoice)="printingDetail.set($event)"
+            (requestVoid)="openVoidDialogById($event)"
+          />
+        </aside>
+      </div>
+
+      @if (voidTarget()) {
+        <app-void-dialog
+          [invoiceId]="voidTarget()!.id"
+          [invoiceNumber]="voidTarget()!.number"
+          [submitting]="invoiceService.voiding()"
+          (cancel)="voidTarget.set(null)"
+          (confirmVoid)="handleConfirmVoid($event)"
+        />
+      }
+
+      @if (printingDetail()) {
+        <app-invoice-print
+          [detail]="printingDetail()"
+          (close)="printingDetail.set(null)"
+        />
+      }
+    </section>

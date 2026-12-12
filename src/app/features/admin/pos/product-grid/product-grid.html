@@ -1,1 +1,35 @@
-<p>product-grid works!</p>
+ <div class="product-grid-wrapper">
+      <div class="toolbar">
+        <input
+          type="search"
+          placeholder="Buscar producto..."
+          [value]="query()"
+          (input)="query.set($any($event.target).value)"
+        />
+      </div>
+
+      @if (filteredProducts().length === 0) {
+        <p class="empty-msg">No hay productos disponibles para mostrar.</p>
+      } @else {
+        <div class="grid">
+          @for (product of filteredProducts(); track product.id) {
+            <button
+              type="button"
+              class="product-card"
+              (click)="selectProduct.emit(product)"
+            >
+              @if (product.imageUrl) {
+                <img [src]="product.imageUrl" [alt]="product.name" class="product-img" />
+              }
+              <div class="product-info">
+                <span class="product-name">{{ product.name }}</span>
+                @if (product.category) {
+                  <span class="product-cat">{{ product.category }}</span>
+                }
+                <strong class="product-price">{{ formatCents(product.priceCents) }}</strong>
+              </div>
+            </button>
+          }
+        </div>
+      }
+    </div>

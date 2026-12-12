@@ -1,1 +1,32 @@
-<p>cash-form works!</p>
+<div class="payment-form cash-form">
+      <div class="field">
+        <label for="cash-received-usd">Efectivo recibido (USD)</label>
+        <input
+          id="cash-received-usd"
+          type="number"
+          min="0"
+          step="0.01"
+          [value]="receivedUsd()"
+          (input)="onReceivedInput($event)"
+        />
+      </div>
+
+      <div class="quick-bills">
+        @for (billCents of quickBillsCents(); track billCents) {
+          <button type="button" class="chip" (click)="setReceivedCents(billCents)">
+            {{ formatCents(billCents) }}
+          </button>
+        }
+      </div>
+
+      <div class="change-box">
+        <span>Vuelto estimado:</span>
+        <strong [class.insufficient]="!isEnough()">
+          @if (isEnough()) {
+            {{ formatCents(changeCents()) }}
+          } @else {
+            Faltan {{ formatCents(amountCents() - receivedCents()) }}
+          }
+        </strong>
+      </div>
+    </div>

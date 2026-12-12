@@ -1,1 +1,112 @@
-<p>payment-dialog works!</p>
+ <div class="modal-backdrop" (click)="cancel.emit()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <header class="modal-header">
+          <h2>Cobrar — {{ formatCents(totalCents()) }}</h2>
+          <button type="button" class="btn-close" (click)="cancel.emit()">×</button>
+        </header>
+
+        <div class="customer-fields">
+          <div class="field">
+            <label for="customer-name">Cliente</label>
+            <input
+              id="customer-name"
+              type="text"
+              [value]="customerName()"
+              (input)="customerName.set($any($event.target).value)"
+            />
+          </div>
+          <div class="field">
+            <label for="customer-doc">Cédula / RUC (opcional)</label>
+            <input
+              id="customer-doc"
+              type="text"
+              placeholder="0102030405"
+              [value]="customerDoc()"
+              (input)="customerDoc.set($any($event.target).value)"
+            />
+          </div>
+        </div>
+
+        <div class="method-tabs" role="tablist">
+          <button
+            type="button"
+            [class.active]="method() === 'cash'"
+            (click)="method.set('cash')"
+          >
+            Efectivo
+          </button>
+          <button
+            type="button"
+            [class.active]="method() === 'card'"
+            (click)="method.set('card')"
+          >
+            Tarjeta
+          </button>
+          <button
+            type="button"
+            [class.active]="method() === 'transfer'"
+            (click)="method.set('transfer')"
+          >
+            Transferencia
+          </button>
+        </div>
+
+        <div class="method-body">
+          @switch (method()) {
+            @case ('cash') {
+              <app-cash-form
+                [amountCents]="totalCents()"
+                (valueChange)="cashState.set($event)"
+              />
+            }
+            @case ('card') {
+              <app-card-form
+                [amountCents]="totalCents()"
+                (valueChange)="cardState.set($event)"
+              />
+            }
+            @case ('transfer') {
+              <app-transfer-form
+                [amountCents]="totalCents()"
+                (valueChange)="transferState.set($event)"
+              />
+            }
+          }
+        </div>
+
+        @if (simMessage()) {
+          <p class="sim-status" [class.sim-error]="simRejected()">
+            {{ simMessage() }}
+          </p>
+        }
+
+        <footer class="modal-footer">
+          <button
+            type="button"
+            class="btn-secondary"
+            [disabled]="submitting()"
+            (click)="cancel.emit()"
+          >
+            Cancelar
+          </button>
+
+          <button
+            type="button"
+            class="btn-outline"
+            [disabled]="submitting() || paymentService.loading()"
+            (click)="runSimulation()"
+          >
+            {{ paymentService.loading() ? 'Simulando...' : 'Simular pago' }}
+          </button>
+
+          <button
+            type="button"
+            class="btn-primary"
+            [disabled]="submitting() || !canConfirm()"
+            (click)="submit()"
+          >
+            {{ submitting() ? 'Procesando...' : 'Confirmar venta' }}
+          </button>
+        </footer>
+      </div>
+    </div>

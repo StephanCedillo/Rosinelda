@@ -1,1 +1,116 @@
-<p>invoice-detail works!</p>
+ @if (loading()) {
+      <div class="detail-card">
+        <p>Cargando detalle de factura...</p>
+      </div>
+    } @else if (!detail()) {
+      <div class="detail-card empty-detail">
+        <p>Selecciona una factura de la lista para ver su detalle.</p>
+      </div>
+    } @else {
+      @let data = detail()!;
+      <div class="detail-card">
+        <header class="detail-header">
+          <div>
+            <h3>Factura #{{ data.invoice.number }}</h3>
+            <small>{{ data.invoice.createdAt }}</small>
+          </div>
+          <span
+            class="badge"
+            [class.badge-voided]="data.invoice.status === 'voided'"
+            [class.badge-issued]="data.invoice.status !== 'voided'"
+          >
+            {{ data.invoice.status === 'voided' ? 'Anulada' : 'Emitida' }}
+          </span>
+        </header>
+
+        <div class="meta-grid">
+          <div>
+            <small>Cliente</small>
+            <strong>{{ data.invoice.customerName }}</strong>
+          </div>
+          <div>
+            <small>CI / RUC</small>
+            <strong>{{ data.invoice.customerDoc || 'N/A' }}</strong>
+          </div>
+          <div>
+            <small>Método de pago</small>
+            <strong>{{ formatMethod(data.invoice.paymentMethod) }}</strong>
+          </div>
+          <div>
+            <small>Cajero</small>
+            <strong>{{ data.invoice.cashierName || 'Sistema' }}</strong>
+          </div>
+        </div>
+
+        @if (data.invoice.status === 'voided') {
+          <div class="void-box">
+            <strong>Factura anulada</strong>
+            @if (data.invoice.voidReason) {
+              <p>Motivo: {{ data.invoice.voidReason }}</p>
+            }
+            @if (data.invoice.voidedAt) {
+              <small>Fecha anulación: {{ data.invoice.voidedAt }}</small>
+            }
+          </div>
+        }
+
+        <h4>Productos vendidos</h4>
+        <table class="items-table">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Cant.</th>
+              <th>P. Unit.</th>
+              <th>Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of data.items; track item.id) {
+              <tr>
+                <td>{{ item.productName }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ formatCents(item.unitPriceCents) }}</td>
+                <td>{{ formatCents(item.lineTotalCents) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        <div class="totals-box">
+          <div class="row">
+            <span>Subtotal</span>
+            <span>{{ formatCents(data.invoice.subtotalCents) }}</span>
+          </div>
+          @if (data.invoice.discountCents > 0) {
+            <div class="row">
+              <span>Descuento</span>
+              <span>-{{ formatCents(data.invoice.discountCents) }}</span>
+            </div>
+          }
+          <div class="row">
+            <span>IVA ({{ taxPercent() }}%)</span>
+            <span>{{ formatCents(data.invoice.taxCents) }}</span>
+          </div>
+          <div class="row total">
+            <strong>Total</strong>
+            <strong>{{ formatCents(data.invoice.totalCents) }}</strong>
+          </div>
+        </div>
+
+        <footer class="detail-actions">
+          <button type="button" class="btn-outline" (click)="printInvoice.emit(data)">
+            Imprimir
+          </button>
+
+          @if (data.invoice.status !== 'voided') {
+            <button
+              type="button"
+              class="btn-danger"
+              (click)="requestVoid.emit(data.invoice.id)"
+            >
+              Anular factura
+            </button>
+          }
+        </footer>
+      </div>
+    }

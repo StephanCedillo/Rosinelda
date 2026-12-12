@@ -1,1 +1,95 @@
-<p>invoice-print works!</p>
+@if (detail(); as data) {
+      <div class="print-wrapper">
+        <div class="print-actions no-print">
+          <button type="button" class="btn-primary" (click)="printNow()">
+            Imprimir comprobante
+          </button>
+          <button type="button" class="btn-secondary" (click)="close.emit()">
+            Cerrar
+          </button>
+        </div>
+
+        <article class="ticket">
+          <header class="ticket-header">
+            <h3>La Rosinelda</h3>
+            <p>Comprobante de Venta</p>
+            <p><strong>Factura #{{ data.invoice.number }}</strong></p>
+            <small>{{ data.invoice.createdAt }}</small>
+            @if (data.invoice.status === 'voided') {
+              <div class="void-stamp">ANULADA</div>
+            }
+          </header>
+
+          <section class="ticket-customer">
+            <p><strong>Cliente:</strong> {{ data.invoice.customerName }}</p>
+            @if (data.invoice.customerDoc) {
+              <p><strong>CI / RUC:</strong> {{ data.invoice.customerDoc }}</p>
+            }
+            @if (data.invoice.cashierName) {
+              <p><strong>Cajero:</strong> {{ data.invoice.cashierName }}</p>
+            }
+          </section>
+
+          <table class="ticket-items">
+            <thead>
+              <tr>
+                <th>Cant.</th>
+                <th>Producto</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of data.items; track item.id) {
+                <tr>
+                  <td>{{ item.quantity }}</td>
+                  <td>{{ item.productName }}</td>
+                  <td>{{ formatCents(item.lineTotalCents) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+
+          <section class="ticket-totals">
+            <div class="line">
+              <span>Subtotal</span>
+              <span>{{ formatCents(data.invoice.subtotalCents) }}</span>
+            </div>
+            @if (data.invoice.discountCents > 0) {
+              <div class="line">
+                <span>Descuento</span>
+                <span>-{{ formatCents(data.invoice.discountCents) }}</span>
+              </div>
+            }
+            <div class="line">
+              <span>IVA ({{ taxPercent() }}%)</span>
+              <span>{{ formatCents(data.invoice.taxCents) }}</span>
+            </div>
+            <div class="line grand-total">
+              <strong>Total</strong>
+              <strong>{{ formatCents(data.invoice.totalCents) }}</strong>
+            </div>
+          </section>
+
+          <section class="ticket-payments">
+            @for (pay of data.payments; track pay.id) {
+              <p>
+                <strong>Pago:</strong> {{ formatMethod(pay.method) }} —
+                {{ formatCents(pay.amountCents) }}
+                @if (pay.reference) {
+                  <span>(Ref: {{ pay.reference }})</span>
+                }
+              </p>
+              @if (pay.changeCents !== null && pay.changeCents > 0) {
+                <p><strong>Vuelto:</strong> {{ formatCents(pay.changeCents) }}</p>
+              }
+            }
+          </section>
+
+          @if (data.invoice.status === 'voided' && data.invoice.voidReason) {
+            <footer class="ticket-void-note">
+              <p><strong>Motivo anulación:</strong> {{ data.invoice.voidReason }}</p>
+            </footer>
+          }
+        </article>
+      </div>
+    }

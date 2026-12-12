@@ -1,1 +1,53 @@
-<p>void-dialog works!</p>
+ <div class="modal-backdrop" (click)="cancel.emit()">
+      <div class="modal-card void-modal" (click)="$event.stopPropagation()">
+        <header class="modal-header">
+          <h2>Anular Factura #{{ invoiceNumber() }}</h2>
+          <button type="button" class="btn-close" [disabled]="submitting()" (click)="cancel.emit()">
+            ×
+          </button>
+        </header>
+
+        <div class="modal-body">
+          <p class="warning-text">
+            Esta acción marcará la factura y su venta como <strong>anuladas</strong> y devolverá
+            automáticamente el stock de los insumos al inventario.
+          </p>
+
+          <div class="field">
+            <label for="void-reason">Motivo de anulación</label>
+            <input
+              id="void-reason"
+              type="text"
+              placeholder="Ej. Error en digitación, cliente canceló..."
+              [value]="reason()"
+              [disabled]="submitting()"
+              (input)="reason.set($any($event.target).value)"
+            />
+          </div>
+
+          @if (errorMsg()) {
+            <p class="error-text">{{ errorMsg() }}</p>
+          }
+        </div>
+
+        <footer class="modal-footer">
+          <button
+            type="button"
+            class="btn-secondary"
+            [disabled]="submitting()"
+            (click)="cancel.emit()"
+          >
+            Volver
+          </button>
+
+          <button
+            type="button"
+            class="btn-danger"
+            [disabled]="submitting()"
+            (click)="submit()"
+          >
+            {{ submitting() ? 'Anulando...' : 'Confirmar anulación' }}
+          </button>
+        </footer>
+      </div>
+    </div>

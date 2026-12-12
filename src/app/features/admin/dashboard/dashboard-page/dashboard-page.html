@@ -1,1 +1,112 @@
-<p>dashboard-page works!</p>
+ <section class="dashboard-page">
+      <header class="page-header">
+        <div>
+          <h1>Dashboard — La Rosinelda</h1>
+          <p>Resumen de ventas del día, productos estrella, alertas de stock y cobros.</p>
+        </div>
+        <button type="button" class="btn-secondary" [disabled]="loading()" (click)="loadStats()">
+          {{ loading() ? 'Actualizando...' : 'Actualizar' }}
+        </button>
+      </header>
+
+      @if (errorMsg()) {
+        <div class="alert error">{{ errorMsg() }}</div>
+      }
+
+      @if (loading() && !stats()) {
+        <p>Cargando métricas...</p>
+      } @else if (stats(); as data) {
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <small>Ventas del día</small>
+            <strong>{{ formatCents(data.today.salesCents) }}</strong>
+            <span>{{ data.today.salesCount }} ventas registradas</span>
+          </article>
+
+          <article class="kpi-card">
+            <small>Ticket promedio hoy</small>
+            <strong>{{ formatCents(data.today.averageTicketCents) }}</strong>
+            <span>IVA hoy: {{ formatCents(data.today.taxCents) }}</span>
+          </article>
+
+          <article class="kpi-card">
+            <small>Insumos con stock bajo</small>
+            <strong>{{ data.lowStockSupplies.length }}</strong>
+            <span>Requieren reposición</span>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <section class="panel">
+            <h2>Más vendidos</h2>
+            @if (data.topProducts.length === 0) {
+              <p class="empty">Aún no hay ventas registradas.</p>
+            } @else {
+              <table class="stats-table">
+                <thead>
+                  <tr>
+                    <th>Producto</th>
+                    <th>Unidades</th>
+                    <th>Ingresos</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (prod of data.topProducts; track prod.productId) {
+                    <tr>
+                      <td>{{ prod.productName }}</td>
+                      <td>{{ prod.unitsSold }}</td>
+                      <td><strong>{{ formatCents(prod.revenueCents) }}</strong></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            }
+          </section>
+
+          <section class="panel">
+            <h2>Total por forma de pago</h2>
+            @if (data.paymentsByMethod.length === 0) {
+              <p class="empty">Sin pagos registrados.</p>
+            } @else {
+              <ul class="payment-list">
+                @for (pay of data.paymentsByMethod; track pay.method) {
+                  <li class="payment-row">
+                    <div>
+                      <strong>{{ formatMethod(pay.method) }}</strong>
+                      <small>{{ pay.txCount }} cobros</small>
+                    </div>
+                    <strong>{{ formatCents(pay.totalCents) }}</strong>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+
+          <section class="panel full-width">
+            <h2>Stock bajo</h2>
+            @if (data.lowStockSupplies.length === 0) {
+              <p class="empty">Todos los insumos están por encima de su stock mínimo.</p>
+            } @else {
+              <table class="stats-table">
+                <thead>
+                  <tr>
+                    <th>Insumo</th>
+                    <th>Stock actual</th>
+                    <th>Mínimo</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (item of data.lowStockSupplies; track item.id) {
+                    <tr>
+                      <td>{{ item.name }}</td>
+                      <td class="low-stock">{{ item.stock }} {{ item.unit }}</td>
+                      <td>{{ item.minStock }} {{ item.unit }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            }
+          </section>
+        </div>
+      }
+    </section>

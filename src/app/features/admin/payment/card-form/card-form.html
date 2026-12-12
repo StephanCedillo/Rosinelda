@@ -1,1 +1,23 @@
-<p>card-form works!</p>
+<div class="payment-form card-form">
+      <p class="amount-hint">Monto a cobrar con tarjeta: <strong>{{ formatCents(amountCents()) }}</strong></p>
+
+      <div class="field">
+        <label for="card-ref">Referencia / Lote / Autorización (opcional)</label>
+        <input
+          id="card-ref"
+          type="text"
+          placeholder="Ej. AUTH-00192"
+          [value]="reference()"
+          (input)="reference.set($any($event.target).value); emitCurrent()"
+        />
+      </div>
+
+      <label class="checkbox-row">
+        <input
+          type="checkbox"
+          [checked]="simulateDecline()"
+          (change)="simulateDecline.set($any($event.target).checked); emitCurrent()"
+        />
+        <span>Simular tarjeta rechazada (prueba de rollback)</span>
+      </label>
+    </div>

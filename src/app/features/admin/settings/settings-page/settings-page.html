@@ -1,1 +1,74 @@
-<p>settings-page works!</p>
+<section class="settings-page">
+      <header class="page-header">
+        <h1>Configuración del Sistema</h1>
+        <p>Ajusta la tasa de IVA aplicable a las ventas y facturas del POS.</p>
+      </header>
+
+      @if (successMsg()) {
+        <div class="alert success">{{ successMsg() }}</div>
+      }
+
+      @if (errorMsg()) {
+        <div class="alert error">{{ errorMsg() }}</div>
+      }
+
+      <div class="card tax-card">
+        <div class="card-header">
+          <h2>Impuesto al Valor Agregado (IVA)</h2>
+          <span class="current-badge">
+            Actual: {{ (settings.taxRateBp() / 100).toFixed(2) }}% ({{ settings.taxRateBp() }} bp)
+          </span>
+        </div>
+
+        @if (settings.loading()) {
+          <p>Cargando configuración de IVA...</p>
+        } @else {
+          <div class="field">
+            <label for="iva-percent">Porcentaje de IVA (%)</label>
+            <input
+              id="iva-percent"
+              type="number"
+              min="0"
+              max="100"
+              step="0.01"
+              [value]="percentInput()"
+              [disabled]="settings.saving()"
+              (input)="onPercentChange($event)"
+            />
+            <small>
+              Equivale a <strong>{{ previewTaxRateBp() }}</strong> basis points (bp) en base de datos.
+            </small>
+          </div>
+
+          <div class="quick-rates">
+            <button type="button" class="chip" (click)="setPercent(0)">0%</button>
+            <button type="button" class="chip" (click)="setPercent(5)">5%</button>
+            <button type="button" class="chip" (click)="setPercent(12)">12%</button>
+            <button type="button" class="chip" (click)="setPercent(15)">15%</button>
+          </div>
+
+          <div class="preview-box">
+            <small>Ejemplo sobre un subtotal de $10.00 (1000 ctv):</small>
+            <div class="preview-row">
+              <span>IVA calculado:</span>
+              <strong>{{ formatCents(sampleTaxCents()) }}</strong>
+            </div>
+            <div class="preview-row">
+              <span>Total estimado:</span>
+              <strong>{{ formatCents(1000 + sampleTaxCents()) }}</strong>
+            </div>
+          </div>
+
+          <footer class="card-actions">
+            <button
+              type="button"
+              class="btn-primary"
+              [disabled]="settings.saving() || !isValidRate()"
+              (click)="save()"
+            >
+              {{ settings.saving() ? 'Guardando...' : 'Guardar IVA' }}
+            </button>
+          </footer>
+        }
+      </div>
+    </section>

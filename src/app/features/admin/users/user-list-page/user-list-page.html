@@ -1,1 +1,70 @@
-<p>user-list-page works!</p>
+<section class="admin-feature-page">
+      <header class="page-header">
+        <div>
+          <h1>Usuarios y Roles</h1>
+          <p>Administra el acceso de administradores y cajeros en La Rosinelda.</p>
+        </div>
+        <button type="button" class="btn-primary" (click)="openCreate()">
+          + Nuevo usuario
+        </button>
+      </header>
+
+      @if (feedbackMsg()) {
+        <div class="alert success">{{ feedbackMsg() }}</div>
+      }
+
+      @if (errorMsg()) {
+        <div class="alert error">{{ errorMsg() }}</div>
+      }
+
+      @if (loading()) {
+        <p>Cargando usuarios...</p>
+      } @else if (users().length === 0) {
+        <p class="empty">No hay usuarios registrados.</p>
+      } @else {
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Correo</th>
+              <th>Rol</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (u of users(); track u.id) {
+              <tr>
+                <td><strong>{{ u.name }}</strong></td>
+                <td>{{ u.email }}</td>
+                <td>{{ u.role === 'admin' ? 'Administrador' : 'Cajero' }}</td>
+                <td>
+                  <span class="badge" [class.inactive]="!u.active">
+                    {{ u.active ? 'Activo' : 'Inactivo' }}
+                  </span>
+                </td>
+                <td class="actions-cell">
+                  <button type="button" class="btn-link" (click)="openEdit(u)">
+                    Editar
+                  </button>
+                  @if (u.active) {
+                    <button type="button" class="btn-link danger" (click)="deactivateUser(u)">
+                      Desactivar
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+
+      @if (formOpen()) {
+        <app-user-form
+          [user]="editingUser()"
+          [submitting]="saving()"
+          (cancel)="closeForm()"
+          (save)="handleSave($event)"
+        />
+      }
+    </section>

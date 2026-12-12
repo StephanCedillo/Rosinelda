@@ -1,1 +1,88 @@
-<p>cart-panel works!</p>
+<aside class="cart-panel">
+      <div class="cart-header">
+        <h2>Orden actual</h2>
+        @if (cart.lines().length > 0) {
+          <button type="button" class="btn-secondary" (click)="cart.clear()">
+            Limpiar
+          </button>
+        }
+      </div>
+
+      @if (cart.lines().length === 0) {
+        <p class="empty-cart">Selecciona productos de la grilla para iniciar una venta.</p>
+      } @else {
+        <ul class="cart-lines">
+          @for (line of cart.lines(); track line.product.id) {
+            <li class="cart-line">
+              <div class="line-meta">
+                <strong>{{ line.product.name }}</strong>
+                <small>{{ formatCents(line.product.priceCents) }} c/u</small>
+              </div>
+              <div class="line-controls">
+                <button
+                  type="button"
+                  (click)="cart.decrement(line.product.id)"
+                  aria-label="Disminuir cantidad"
+                >
+                  -
+                </button>
+                <span>{{ line.quantity }}</span>
+                <button
+                  type="button"
+                  (click)="cart.increment(line.product.id)"
+                  aria-label="Aumentar cantidad"
+                >
+                  +
+                </button>
+                <strong class="line-total">
+                  {{ formatCents(line.product.priceCents * line.quantity) }}
+                </strong>
+                <button
+                  type="button"
+                  class="btn-remove"
+                  (click)="cart.removeProduct(line.product.id)"
+                  aria-label="Eliminar producto"
+                >
+                  ×
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+
+      <app-discount-input />
+
+      <div class="summary">
+        <div class="row">
+          <span>Subtotal</span>
+          <span>{{ formatCents(cart.subtotalCents()) }}</span>
+        </div>
+
+        @if (cart.appliedDiscountCents() > 0) {
+          <div class="row discount">
+            <span>Descuento</span>
+            <span>-{{ formatCents(cart.appliedDiscountCents()) }}</span>
+          </div>
+        }
+
+        <div class="row">
+          <span>IVA ({{ taxPercentLabel() }}%)</span>
+          <span>{{ formatCents(cart.taxCents()) }}</span>
+        </div>
+
+        <div class="row total">
+          <strong>Total</strong>
+          <strong>{{ formatCents(cart.totalCents()) }}</strong>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="btn-checkout"
+        [disabled]="cart.lines().length === 0 || cart.totalCents() <= 0"
+        (click)="proceedToPayment.emit()"
+      >
+        Cobrar {{ formatCents(cart.totalCents()) }}
+      </button>
+    </aside>

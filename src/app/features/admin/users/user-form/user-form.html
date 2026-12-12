@@ -1,1 +1,96 @@
-<p>user-form works!</p>
+ <div class="modal-backdrop" (click)="cancel.emit()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <header class="modal-header">
+          <h2>{{ user() ? 'Editar usuario' : 'Nuevo usuario' }}</h2>
+          <button type="button" class="btn-close" [disabled]="submitting()" (click)="cancel.emit()">
+            ×
+          </button>
+        </header>
+
+        <div class="modal-body">
+          <div class="field">
+            <label for="u-name">Nombre completo</label>
+            <input
+              id="u-name"
+              type="text"
+              placeholder="Ej. María Pérez"
+              [value]="name()"
+              [disabled]="submitting()"
+              (input)="name.set($any($event.target).value)"
+            />
+          </div>
+
+          <div class="field">
+            <label for="u-email">Correo electrónico</label>
+            <input
+              id="u-email"
+              type="email"
+              placeholder="maria@rosinelda.local"
+              [value]="email()"
+              [disabled]="submitting()"
+              (input)="email.set($any($event.target).value)"
+            />
+          </div>
+
+          <div class="field">
+            <label for="u-role">Rol</label>
+            <select
+              id="u-role"
+              [value]="role()"
+              [disabled]="submitting()"
+              (change)="role.set($any($event.target).value)"
+            >
+              <option value="cashier">Cajero (cashier)</option>
+              <option value="admin">Administrador (admin)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="u-password">
+              {{ user() ? 'Nueva contraseña (dejar vacío para mantener)' : 'Contraseña' }}
+            </label>
+            <input
+              id="u-password"
+              type="password"
+              placeholder="••••••"
+              [value]="password()"
+              [disabled]="submitting()"
+              (input)="password.set($any($event.target).value)"
+            />
+          </div>
+
+          <label class="checkbox-row">
+            <input
+              type="checkbox"
+              [checked]="active()"
+              [disabled]="submitting()"
+              (change)="active.set($any($event.target).checked)"
+            />
+            <span>Usuario activo</span>
+          </label>
+
+          @if (errorMsg()) {
+            <p class="error-text">{{ errorMsg() }}</p>
+          }
+        </div>
+
+        <footer class="modal-footer">
+          <button
+            type="button"
+            class="btn-secondary"
+            [disabled]="submitting()"
+            (click)="cancel.emit()"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="btn-primary"
+            [disabled]="submitting()"
+            (click)="submit()"
+          >
+            {{ submitting() ? 'Guardando...' : 'Guardar usuario' }}
+          </button>
+        </footer>
+      </div>
+    </div>

@@ -1,1 +1,41 @@
-<p>pos-page works!</p>
+<section class="pos-layout">
+      <div class="catalog-column">
+        <header class="pos-header">
+          <h1>Punto de Venta — La Rosinelda</h1>
+        </header>
+
+        @if (errorMsg()) {
+          <div class="alert error">{{ errorMsg() }}</div>
+        }
+
+        @if (lastCompletedSale()) {
+          <div class="alert success">
+            Venta registrada — Factura #{{ lastCompletedSale()!.invoiceNumber }} ·
+            Total {{ formatCents(lastCompletedSale()!.totalCents) }}
+            @if (lastCompletedSale()!.changeCents && lastCompletedSale()!.changeCents! > 0) {
+              · Vuelto {{ formatCents(lastCompletedSale()!.changeCents!) }}
+            }
+          </div>
+        }
+
+        @if (loadingProducts()) {
+          <p>Cargando productos...</p>
+        } @else {
+          <app-product-grid
+            [products]="products()"
+            (selectProduct)="onProductSelected($event)"
+          />
+        }
+      </div>
+
+      <app-cart-panel (proceedToPayment)="openPaymentDialog()" />
+
+      @if (paymentDialogOpen()) {
+        <app-payment-dialog
+          [totalCents]="cart.totalCents()"
+          [submitting]="saleService.loading()"
+          (cancel)="closePaymentDialog()"
+          (confirmPayment)="onConfirmPayment($event)"
+        />
+      }
+    </section>

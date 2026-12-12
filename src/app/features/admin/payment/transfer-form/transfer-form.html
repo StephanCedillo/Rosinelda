@@ -1,1 +1,23 @@
-<p>transfer-form works!</p>
+ <div class="payment-form transfer-form">
+      <p class="amount-hint">Monto por transferencia: <strong>{{ formatCents(amountCents()) }}</strong></p>
+
+      <div class="field">
+        <label for="transfer-ref">Número de comprobante / transferencia</label>
+        <input
+          id="transfer-ref"
+          type="text"
+          placeholder="Ej. TRF-884120"
+          [value]="reference()"
+          (input)="reference.set($any($event.target).value); emitCurrent()"
+        />
+      </div>
+
+      <label class="checkbox-row">
+        <input
+          type="checkbox"
+          [checked]="simulateDecline()"
+          (change)="simulateDecline.set($any($event.target).checked); emitCurrent()"
+        />
+        <span>Simular transferencia rechazada</span>
+      </label>
+    </div>
