@@ -1,8 +1,8 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { compare } from 'bcryptjs';
-import { db } from '../_lib/db';
-import { ApiError, sendError } from '../_lib/errors';
-import { createToken } from '../_lib/auth';
+import { db } from '../_lib/db.js';
+import { ApiError, sendError } from '../_lib/errors.js';
+import { createToken } from '../_lib/auth.js';
 
 export default async function handler(
   req: VercelRequest,

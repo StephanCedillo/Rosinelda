@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { getAuthenticatedUser } from '../_lib/auth';
-import { sendError } from '../_lib/errors';
+import { getAuthenticatedUser } from '../_lib/auth.js';
+import { sendError } from '../_lib/errors.js';
 
 export default async function handler(
   req: VercelRequest,
