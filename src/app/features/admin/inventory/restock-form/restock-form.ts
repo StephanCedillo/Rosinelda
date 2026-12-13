@@ -13,7 +13,8 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Supply } from '../../../../core/models/inventory.model';
 import { InventoryService } from '../../../../core/services/inventory';
 import { ToastService } from '../../../../core/services/toast';
-
+import { DOCUMENT } from '@angular/common';
+import { AfterViewInit, ElementRef, OnDestroy, Renderer2 } from '@angular/core';
 export type StockMovementMode = 'add' | 'remove';
 
 @Component({
@@ -37,7 +38,17 @@ export class RestockForm implements OnChanges {
   readonly mode = signal<StockMovementMode>('add');
   readonly saving = signal(false);
   readonly errorMsg = signal<string | null>(null);
+private readonly el = inject(ElementRef<HTMLElement>);
+private readonly renderer = inject(Renderer2);
+private readonly document = inject(DOCUMENT);
 
+ngAfterViewInit(): void {
+  this.renderer.appendChild(this.document.body, this.el.nativeElement);
+}
+
+ngOnDestroy(): void {
+  this.el.nativeElement.remove();
+}
   form = this.fb.group({
     supplyId: [null as number | null, [Validators.required, Validators.min(1)]],
     quantity: [1, [Validators.required, Validators.min(0.01)]],

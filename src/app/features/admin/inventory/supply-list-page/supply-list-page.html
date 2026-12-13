@@ -6,6 +6,9 @@
     </div>
 
     <div class="header-actions">
+      <button type="button" class="btn-outline" (click)="openCreateSupply()">
+        + Nuevo insumo
+      </button>
       <button type="button" class="btn-primary" (click)="openStockForm(null, 'add')">
         + Reponer stock
       </button>
@@ -18,12 +21,17 @@
   <div class="toolbar">
     <input
       type="text"
-      [(ngModel)]="searchTerm"
+      [ngModel]="searchTerm()"
+      (ngModelChange)="searchTerm.set($event)"
       placeholder="Buscar insumo..."
       class="search-input"
     />
     <label class="checkbox-label">
-      <input type="checkbox" [(ngModel)]="onlyLowStock" />
+      <input
+        type="checkbox"
+        [ngModel]="onlyLowStock()"
+        (ngModelChange)="onlyLowStock.set($event)"
+      />
       <span>Solo stock bajo</span>
     </label>
   </div>
@@ -47,11 +55,17 @@
             <tr>
               <td class="item-name">{{ supply.name }}</td>
               <td class="mono">{{ supply.stock }} {{ supply.unit }}</td>
-              <td class="mono muted">{{ supply.minStock }} {{ supply.unit }}</td>
+              <td class="mono muted">
+                @if (supply.minStock > 0) {
+                  {{ supply.minStock }} {{ supply.unit }}
+                } @else {
+                  — {{ supply.unit }}
+                }
+              </td>
               <td>
                 @if (supply.stock <= 0) {
                   <span class="badge danger">Agotado</span>
-                } @else if (supply.stock <= supply.minStock) {
+                } @else if (supply.minStock > 0 && supply.stock <= supply.minStock) {
                   <span class="badge warning">Stock bajo</span>
                 } @else {
                   <span class="badge ok">OK</span>
@@ -72,6 +86,13 @@
                 <button
                   type="button"
                   class="btn-link muted"
+                  (click)="openEditSupply(supply)"
+                >
+                  Editar
+                </button>
+                <button
+                  type="button"
+                  class="btn-link muted"
                   (click)="selectSupplyHistory(supply)"
                 >
                   Movimientos
@@ -87,6 +108,80 @@
           }
         </tbody>
       </table>
+    </div>
+  }
+
+  @if (showSupplyModal()) {
+    <div class="modal-backdrop" (click)="closeSupplyModal()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <h2>{{ editingSupply() ? 'Editar insumo' : 'Nuevo insumo' }}</h2>
+
+        @if (formError()) {
+          <p class="form-error">{{ formError() }}</p>
+        }
+
+        <div class="form-field">
+          <label for="supplyName">Nombre</label>
+          <input
+            id="supplyName"
+            type="text"
+            [(ngModel)]="supplyNameInput"
+            placeholder="Ej. Chocolate cobertura"
+          />
+        </div>
+
+        <div class="form-field">
+          <label for="supplyUnit">Unidad</label>
+          <select id="supplyUnit" [(ngModel)]="supplyUnitInput">
+            <option value="g">g</option>
+            <option value="ml">ml</option>
+            <option value="unidad">unidad</option>
+          </select>
+        </div>
+
+        @if (!editingSupply()) {
+          <div class="form-field">
+            <label for="supplyStock">Stock inicial</label>
+            <input
+              id="supplyStock"
+              type="number"
+              min="0"
+              step="1"
+              [(ngModel)]="supplyInitialStockInput"
+            />
+          </div>
+        }
+
+        <div class="form-field">
+          <label for="supplyMin">Stock mínimo (alerta)</label>
+          <input
+            id="supplyMin"
+            type="number"
+            min="0"
+            step="1"
+            [(ngModel)]="supplyMinStockInput"
+          />
+        </div>
+
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="btn-outline"
+            [disabled]="savingSupply()"
+            (click)="closeSupplyModal()"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="btn-primary"
+            [disabled]="savingSupply()"
+            (click)="saveSupply()"
+          >
+            {{ savingSupply() ? 'Guardando...' : 'Guardar' }}
+          </button>
+        </div>
+      </div>
     </div>
   }
 

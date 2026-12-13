@@ -31,7 +31,7 @@ $font-primary: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
 @keyframes modalCardIn {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.985);
+    transform: translateY(10px) scale(0.985);
   }
   to {
     opacity: 1;
@@ -40,22 +40,34 @@ $font-primary: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
 }
 
 // ==========================================================================
-// Modal de Reponer / Quitar Insumo
+// Host & Modal de Reponer / Quitar Insumo
 // ==========================================================================
+:host {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: 9999;
+  display: block;
+  font-family: $font-primary;
+  color: $color-marron;
+}
+
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  width: 100vw;
+  height: 100dvh;
+  z-index: 9999;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 1.25rem;
+  box-sizing: border-box;
   font-family: $font-primary;
-  background-color: rgba($color-marron, 0.45);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
+  background-color: rgba($color-marron, 0.46);
   overflow-y: auto;
-  animation: modalBackdropIn 0.18s ease-out both;
+  animation: modalBackdropIn 0.16s ease-out both;
 }
 
 form.modal-card,
@@ -66,7 +78,7 @@ form.modal-card,
   max-height: calc(100dvh - 2.5rem);
   display: flex;
   flex-direction: column;
-  margin: 0;
+  margin: auto;
   overflow: hidden;
   border-radius: 22px;
   border: 1.5px solid rgba($color-beige, 0.95);
@@ -82,7 +94,7 @@ form.modal-card,
   box-shadow:
     0 24px 54px -16px rgba($color-marron, 0.34),
     0 6px 18px rgba($color-marron-claro, 0.12);
-  animation: modalCardIn 0.22s ease-out both;
+  animation: modalCardIn 0.2s ease-out both;
 
   &::before {
     content: '';

@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
+import { AuthService } from '../../../../core/services/auth';
 import { InvoiceDetailResult } from '../../../../core/services/invoice';
 
 
@@ -12,6 +13,9 @@ import { InvoiceDetailResult } from '../../../../core/services/invoice';
 
 
 export class InvoiceDetail {
+  private readonly auth = inject(AuthService);
+  readonly canVoid = computed(() => this.auth.userRole() === 'admin');
+
   readonly detail = input<InvoiceDetailResult | null>(null);
   readonly loading = input<boolean>(false);
 

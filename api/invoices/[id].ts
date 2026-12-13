@@ -167,6 +167,12 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   }
 
   if (req.method === 'POST' || req.method === 'PATCH' || req.method === 'DELETE') {
+    // Anular facturas es una acción exclusiva del administrador (el cajero solo vende y consulta).
+    if (authUser.role !== 'admin') {
+      sendJson(res, 403, { error: 'Solo el administrador puede anular facturas.' });
+      return;
+    }
+
     let body: Record<string, unknown> = {};
     if (req.method !== 'DELETE') {
       try {
@@ -186,7 +192,12 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         ? body.reason.trim()
         : typeof body.voidReason === 'string' && body.voidReason.trim()
           ? body.voidReason.trim()
-          : 'Anulación solicitada en POS';
+          : '';
+
+    if (reason.length < 3) {
+      sendJson(res, 400, { error: 'Debes indicar el motivo de la anulación.' });
+      return;
+    }
 
     // El responsable sale del token, no del body.
     const actorUserId = authUser.id;
@@ -224,18 +235,18 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       const saleId = Number(inv.sale_id);
       const movementUserId = actorUserId ?? Number(inv.user_id);
 
-      // Calcular insumos a devolver según los ítems vendidos y sus recetas actuales
+      // Devolver EXACTAMENTE lo que se descontó: se suman los movimientos 'sale' de esta venta
+      // (no la receta actual, que pudo cambiar después de vender).
       const returnRes = await tx.execute({
         sql: `
           SELECT
-            r.supply_id,
+            sm.supply_id,
             s.name AS supply_name,
-            SUM(si.quantity * r.quantity) AS return_qty
-          FROM sale_items si
-          INNER JOIN recipes r ON r.product_id = si.product_id
-          INNER JOIN supplies s ON s.id = r.supply_id
-          WHERE si.sale_id = ?
-          GROUP BY r.supply_id
+            -SUM(sm.quantity) AS return_qty
+          FROM stock_movements sm
+          INNER JOIN supplies s ON s.id = sm.supply_id
+          WHERE sm.sale_id = ? AND sm.type = 'sale'
+          GROUP BY sm.supply_id, s.name
         `,
         args: [saleId],
       });
@@ -275,16 +286,22 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         }
       }
 
-      await tx.execute({
+      const voidUpdate = await tx.execute({
         sql: `
           UPDATE invoices
           SET status = 'voided',
               void_reason = ?,
               voided_at = datetime('now')
-          WHERE id = ?
+          WHERE id = ? AND status != 'voided'
         `,
         args: [reason, invoiceId],
       });
+
+      if ((voidUpdate.rowsAffected ?? 0) === 0) {
+        await tx.rollback();
+        sendJson(res, 409, { error: 'La factura ya se encuentra anulada.', code: 'ALREADY_VOIDED' });
+        return;
+      }
 
       await tx.execute({
         sql: `

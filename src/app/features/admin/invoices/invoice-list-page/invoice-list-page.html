@@ -79,7 +79,7 @@
                       <button type="button" class="btn-link" (click)="selectInvoice(inv.id)">
                         Ver
                       </button>
-                      @if (inv.status !== 'voided') {
+                      @if (inv.status !== 'voided' && canVoid()) {
                         <button
                           type="button"
                           class="btn-link danger"

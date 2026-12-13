@@ -1,6 +1,7 @@
 
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { AuthService } from '../../../../core/services/auth';
 import {
   InvoiceDetailResult,
   InvoiceRecord,
@@ -20,6 +21,8 @@ import { VoidDialog, VoidDialogConfirmPayload } from '../void-dialog/void-dialog
 
 export class InvoiceListPage implements OnInit {
   readonly invoiceService = inject(InvoiceService);
+  private readonly auth = inject(AuthService);
+  readonly canVoid = computed(() => this.auth.userRole() === 'admin');
 
   readonly invoices = signal<InvoiceRecord[]>([]);
   readonly total = signal<number>(0);
@@ -148,4 +151,5 @@ export class InvoiceListPage implements OnInit {
   formatCents(cents: number): string {
     return `$${(cents / 100).toFixed(2)}`;
   }
+  
 }

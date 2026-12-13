@@ -102,7 +102,7 @@
             Imprimir
           </button>
 
-          @if (data.invoice.status !== 'voided') {
+          @if (data.invoice.status !== 'voided' && canVoid()) {
             <button
               type="button"
               class="btn-danger"
