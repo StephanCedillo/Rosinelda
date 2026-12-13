@@ -1,64 +1,92 @@
+
 # Rosinelda · Gestión y sitio promocional
 
-Aplicación web para **La Rosinelda**, heladería de Ibarra: un panel para vender, cobrar, facturar y controlar el inventario, y un sitio público que presenta el local y sus productos. Proyecto individual para el **VibeThon 2026** (IEEE Computer Society UTN SBC).
+Aplicación web para **La Rosinelda**, una heladería ubicada en Ibarra, Imbabura, Ecuador. El proyecto integra un sistema de gestión administrativa y un sitio web promocional. Permite administrar productos, realizar ventas, procesar pagos simulados, generar facturas, controlar inventario y gestionar promociones, mientras que el sitio público permite a los clientes conocer el establecimiento y consultar su catálogo.
+
+Proyecto individual desarrollado para el **VibeThon 2026**, organizado por IEEE Computer Society UTN SBC.
 
 | | |
 |---|---|
-| **Producción (Vercel)** | **https://rosinelda.vercel.app/** |
-| **Pitch (YouTube)** | **_______** |
+| **Producción (Vercel)** | [https://rosinelda.vercel.app/](https://rosinelda.vercel.app/) |
+| **Pitch (YouTube)**  |[https://youtu.be/wt7w3-kb3bA](https://youtu.be/wt7w3-kb3bA) |
 | **Autor** | Stephan Cedillo |
 
 ## Credenciales de demostración
 
-Todos los datos son de prueba. Los usuarios los crea el script de datos de demostración (ver [Instalación](#instalación-y-ejecución-local)).
+Todos los datos utilizados son de prueba. Las cuentas se generan mediante el script de datos de demostración (`scripts/seed.ts`).
 
 | Rol | Correo | Contraseña |
 |---|---|---|
 | Administrador | **[COMPLETAR]** | **[COMPLETAR]** |
 | Cajero | **[COMPLETAR]** | **[COMPLETAR]** |
 
-Inicio de sesión: `/login`. Sitio público: `/`.
+- Inicio de sesión: `/login`
+- Sitio público: `/`
 
 ---
 
-## 1. Módulos
+## 1. Módulos del sistema
 
-| # | Módulo | Dónde está | Acceso |
+| # | Módulo | Ruta o ubicación | Acceso |
 |---|---|---|---|
-| 1 | Catálogo | `/admin/catalog` | Admin |
-| 2 | Punto de venta | `/admin/pos` | Admin, cajero |
-| 3 | Pago simulado | Diálogo de cobro del POS | Admin, cajero |
-| 4 | Facturación | `/admin/invoices` | Admin, cajero |
-| 5 | Inventario y recetas | `/admin/inventory`, editor de receta en el catálogo | Admin |
-| 6 | Panel de gestión | `/admin/dashboard` | Admin |
-| 7 | Acceso por rol | `/login` + validación en la API | — |
+| 1 | Catálogo de productos | `/admin/catalog` | Administrador |
+| 2 | Punto de venta (POS) | `/admin/pos` | Administrador, cajero |
+| 3 | Procesamiento de pagos | Diálogo de cobro del POS | Administrador, cajero |
+| 4 | Facturación | `/admin/invoices` | Administrador, cajero |
+| 5 | Inventario y recetas | `/admin/inventory` y editor de recetas | Administrador |
+| 6 | Dashboard administrativo | `/admin/dashboard` | Administrador |
+| 7 | Autenticación y permisos | `/login` | Según rol |
 | 8 | Sitio promocional | `/`, `/catalogo`, `/promociones`, `/contacto` | Público |
 
-Además: administración de promociones (`/admin/promotions`), usuarios (`/admin/users`) y ajustes de IVA y contacto (`/admin/settings`).
+**Módulos administrativos adicionales:**
 
-## 2. Stack
+- Gestión de promociones: `/admin/promotions`.
+- Gestión de usuarios: `/admin/users`.
+- Configuración de IVA y datos de contacto: `/admin/settings`.
+
+## 2. Tecnologías utilizadas
 
 | Capa | Tecnología |
 |---|---|
-| Frontend | Angular 21 + TypeScript (SPA, componentes standalone, signals) |
-| Estilos | SCSS con variables CSS |
-| Backend | Vercel Functions (carpeta `api/`, mismo proyecto) |
+| Frontend | Angular 21 + TypeScript |
+| Arquitectura frontend | SPA, componentes standalone y signals |
+| Estilos | SCSS y variables CSS |
+| Backend | Vercel Functions |
 | Base de datos | Turso (SQLite / libSQL) |
-| Imágenes | Vercel Blob |
-| Autenticación | JWT firmado con `jose`, contraseñas con `bcryptjs` |
-| Ticket | `qrcode` para el código QR de la factura |
-| Versionamiento | Git + GitHub |
+| Almacenamiento de imágenes | Vercel Blob |
+| Autenticación | JWT mediante `jose` |
+| Seguridad de contraseñas | `bcryptjs` |
+| Generación de códigos QR | `qrcode` |
+| Generación de documentos PDF | `jspdf` |
+| Versionamiento | Git y GitHub |
+| Despliegue | Vercel |
 
-Un solo proyecto y un solo repositorio: Angular nunca habla con Turso; todo pasa por la API, que valida permisos y reglas del negocio.
+### Arquitectura
 
+El proyecto utiliza una arquitectura cliente-servidor dentro de un mismo repositorio. Angular se encarga de la interfaz y la interacción con el usuario, mientras que las Vercel Functions gestionan las operaciones del sistema, la autenticación, las reglas del negocio y las consultas a la base de datos.
+
+Angular nunca se conecta directamente a Turso. Todas las operaciones pasan por la API, que valida los permisos y procesa las solicitudes.
+
+```text
+Angular (navegador)
+       │
+       │ HTTP / JSON
+       ▼
+Vercel Functions (/api)
+       │
+       ├──────────────► Turso (SQLite / libSQL)
+       │
+       └──────────────► Vercel Blob
+                         (Imágenes)
 ```
-Angular (navegador)  ──HTTP/JSON──▶  Vercel Functions (/api)  ──▶  Turso
-                                              └──────────────────▶  Vercel Blob
-```
 
-## 3. Mapa de la base de datos
+## 3. Diseño de la base de datos
 
-12 tablas. Todo el dinero se guarda en **centavos enteros**.
+La base de datos está estructurada en **13 tablas relacionales e índices de apoyo** para mantener la integridad de la información y facilitar el seguimiento de las operaciones comerciales.
+
+Todo el dinero se almacena en centavos enteros para evitar errores de precisión en los cálculos monetarios, y las tasas porcentuales en puntos base (por ejemplo, `tax_rate_bp = 1500` para el 15 %).
+
+### Diagrama entidad-relación
 
 ```mermaid
 erDiagram
@@ -69,216 +97,573 @@ erDiagram
   supplies ||--o{ recipes : "se consume en"
   supplies ||--o{ stock_movements : historial
   products ||--o{ sale_items : "se vende en"
-  sales ||--|{ sale_items : contiene
+  sales ||--o{ sale_items : contiene
   sales ||--o{ payments : "intentos de pago"
   sales ||--o| invoices : "se factura en"
   sales ||--o{ stock_movements : origina
 
-  users { int id PK
+  users {
+    int id PK
+    text name
     text email UK
-    text role "admin | cashier"
-    int active }
-  categories { int id PK
-    text name UK }
-  products { int id PK
+    text password_hash
+    text role
+    int active
+    text created_at
+  }
+  categories {
+    int id PK
+    text name UK
+  }
+  products {
+    int id PK
     int category_id FK
+    text name
+    text description
     int price_cents
     text image_url
-    int active }
-  supplies { int id PK
-    text unit "g | ml | unidad"
+    int active
+    text created_at
+    text updated_at
+  }
+  supplies {
+    int id PK
+    text name UK
+    text unit
     int stock
-    int min_stock }
-  recipes { int product_id PK
+    int min_stock
+    int active
+  }
+  recipes {
+    int product_id PK
     int supply_id PK
-    int quantity }
-  sales { int id PK
+    int quantity
+  }
+  sales {
+    int id PK
     int user_id FK
     int subtotal_cents
     int discount_cents
     int tax_rate_bp
     int tax_cents
     int total_cents
-    text status "pending | paid | voided" }
-  sale_items { int id PK
+    text status
+    text created_at
+  }
+  sale_items {
+    int id PK
     int sale_id FK
     int product_id FK
     text product_name
     int unit_price_cents
-    int quantity }
-  payments { int id PK
-    int sale_id FK
-    text method "cash | card | transfer"
-    text status "approved | rejected"
-    int amount_cents
-    text reference }
-  invoices { int id PK
-    int number UK
-    int sale_id FK
-    text customer_name
-    text status "issued | voided"
-    text void_reason }
-  stock_movements { int id PK
-    int supply_id FK
-    text type "in | sale | void_return | adjust"
     int quantity
-    int sale_id FK }
-  promotions { int id PK
+    int line_total_cents
+  }
+  payments {
+    int id PK
+    int sale_id FK
+    text method
+    text status
+    int amount_cents
+    int received_cents
+    int change_cents
+    text reference
+    text created_at
+  }
+  invoices {
+    int id PK
+    int number UK
+    int sale_id FK,UK
+    text customer_name
+    text customer_doc
+    text payment_method
+    text status
+    text void_reason
+    text voided_at
+    text created_at
+  }
+  stock_movements {
+    int id PK
+    int supply_id FK
+    text type
+    int quantity
+    int sale_id FK
+    int user_id FK
+    text note
+    text created_at
+  }
+  promotions {
+    int id PK
     text title
-    int active }
-  settings { text key PK
-    text value }
+    text description
+    text image_url
+    int active
+    text starts_at
+    text ends_at
+    int discount_cents
+    int discount_bp
+  }
+  contact_messages {
+    int id PK
+    text name
+    text email
+    text message
+  }
+  settings {
+    text key PK
+    text value
+  }
 ```
 
-`settings` guarda la tasa de IVA (`tax_rate_bp`, en puntos base: 1500 = 15 %) y los datos de contacto del local.
+### Índices principales
 
-**Por qué se diseñó así**
+- `idx_sales_created` sobre `sales(created_at)`.
+- `idx_movements_supply` sobre `stock_movements(supply_id)`.
+- `idx_payments_sale` sobre `payments(sale_id)`.
+- `idx_sale_items_sale` sobre `sale_items(sale_id)`.
+- `idx_products_category` sobre `products(category_id)`.
 
-- **`sale_items` copia el nombre y el precio** del producto al momento de la venta. Cambiar un precio después no altera las facturas anteriores.
-- **`payments` es una tabla aparte de `sales`**: cada intento de cobro queda guardado con su estado. Un pago rechazado deja una venta `pending` con un pago `rejected`; uno aprobado cierra la venta (`paid`).
-- **`stock_movements` es el historial** de entradas, salidas por venta, devoluciones por anulación y ajustes. `supplies.stock` es el valor actual.
-- **`recipes`** une producto e insumo con la cantidad que consume una unidad. Por eso cada venta descuenta insumos reales y no existe «stock del producto».
-- **`invoices.number` es `UNIQUE`** y se asigna dentro de la transacción de la venta: no se repiten números.
+### Decisiones de diseño
+
+- **Historial de productos vendidos:** `sale_items` almacena una copia del nombre (`product_name`), precio unitario (`unit_price_cents`) y total de línea (`line_total_cents`) al momento de la venta, evitando que cambios posteriores en el catálogo alteren registros históricos.
+- **Separación de pagos y ventas:** `payments` registra cada intento de cobro (`cash`, `card`, `transfer`) con su estado (`approved` o `rejected`), montos y referencia.
+- **Facturación trazable:** `invoices` mantiene unicidad tanto en `number` como en `sale_id`, registrando datos del cliente (`customer_name`, `customer_doc`), método de pago, estado (`issued` o `voided`), motivo y fecha de anulación (`void_reason`, `voided_at`).
+- **Control de inventario:** `stock_movements` registra entradas (`in`), salidas por venta (`sale`), devoluciones por anulación (`void_return`) y ajustes (`adjust`), junto con `user_id` y `note`, mientras `supplies` conserva el stock actual y mínimo.
+- **Recetas de productos:** `recipes` define la clave compuesta (`product_id`, `supply_id`) y la cantidad de insumo requerida por unidad.
+- **Promociones con descuento:** `promotions` soporta vigencia (`starts_at`, `ends_at`), estado activo y descuentos en centavos (`discount_cents`) o puntos base (`discount_bp`).
+- **Configuración y contacto:** `settings` centraliza parámetros clave-valor (como `tax_rate_bp`) y `contact_messages` almacena las consultas enviadas desde el formulario público.
 
 ## 4. Reglas del negocio
 
-- **Una venta se guarda completa o no se guarda.** `POST /api/sales` usa una transacción de Turso: valida productos y stock, calcula totales con los precios de la base de datos, descuenta insumos con `UPDATE … WHERE stock >= ?`, y registra venta, ítems, movimientos, pago y factura. Si algo falla, se revierte todo. No existe una venta sin pago, una factura sin venta ni stock descontado de más.
-- **Sin stock suficiente no se vende** (respuesta 409 con el detalle del insumo que falta).
-- **Totales al centavo:** `IVA = round(base × tasa_bp / 10000)`, calculado igual en el cliente y en el servidor. IVA configurable, 15 % por defecto.
-- **Pago simulado (sin pasarela real):**
-  - *Efectivo:* exige monto recibido ≥ total y calcula el vuelto.
-  - *Tarjeta:* se rechaza si se activa «Simular rechazo» o la referencia es `DECLINE`.
-  - *Transferencia:* exige número de referencia; se rechaza con `DECLINE` o «Simular rechazo».
-  - Todo intento queda guardado en `payments`.
-- **Anular una factura** exige un motivo, marca factura y venta como `voided`, y **devuelve el stock** con movimientos `void_return`.
-- **Facturas internas de demostración**, sin conexión con el SRI.
+### Procesamiento de ventas
+
+Una venta se procesa mediante una transacción de Turso a través de `POST /api/sales`. El servidor realiza las siguientes operaciones:
+
+1. Valida los productos y sus cantidades.
+2. Consulta los precios directamente desde la base de datos.
+3. Comprueba que exista suficiente inventario para elaborar los productos.
+4. Calcula subtotal, descuentos, IVA y total.
+5. Descuenta los insumos correspondientes según las recetas.
+6. Registra la venta y sus respectivos productos.
+7. Registra el intento de pago.
+8. Genera la factura correspondiente cuando el pago es aprobado.
+
+Si alguna operación falla, la transacción se revierte para evitar registros incompletos o inconsistencias en el inventario.
+
+### Control de inventario
+
+- No se permite vender productos cuando los insumos necesarios son insuficientes.
+- El servidor responde con un error `409 Conflict` cuando no existe stock suficiente.
+- Los descuentos de inventario se realizan mediante actualizaciones condicionadas para evitar cantidades negativas.
+- Las anulaciones generan movimientos de devolución (`void_return`).
+
+### Cálculos monetarios
+
+Los cálculos se realizan utilizando valores enteros en centavos.
+
+La fórmula utilizada para calcular el IVA es:
+
+$$
+\text{IVA} = \text{round}\left(\frac{\text{base} \times \text{tasa\_bp}}{10000}\right)
+$$
+
+La tasa se almacena en puntos base. Por ejemplo, `1500` representa el 15 %. El IVA es configurable desde el panel administrativo y tiene un valor predeterminado del 15 %.
+
+### Simulación de pagos
+
+El sistema permite probar tres métodos de pago:
+
+| Método | Comportamiento |
+|---|---|
+| Efectivo | Exige que el monto recibido sea igual o superior al total y calcula el vuelto. |
+| Tarjeta | Permite simular aprobaciones y rechazos. |
+| Transferencia | Requiere una referencia y permite simular aprobaciones y rechazos. |
+
+Para las pruebas de rechazo se utiliza la opción «Simular rechazo» o la referencia `DECLINE`. Todos los intentos quedan registrados en `payments`.
+
+### Anulación de facturas
+
+La anulación requiere un motivo y actualiza los estados de la factura y de la venta a `voided`. Además, devuelve los insumos utilizados mediante movimientos de inventario identificados como `void_return`.
+
+**Importante:** las facturas son documentos internos de demostración y no tienen validez tributaria ni conexión con el SRI.
 
 ## 5. Roles y permisos
 
-Los permisos se validan **en la API** (token + rol en cada endpoint), no solo ocultando pantallas en Angular.
+La seguridad se implementa tanto en el frontend como en el backend. Los permisos se verifican directamente en la API mediante el token de autenticación y el rol del usuario.
 
 | Acción | Cajero | Administrador |
-|---|:-:|:-:|
+|---|:---:|:---:|
 | Vender y cobrar | ✔ | ✔ |
-| Consultar, imprimir y anular facturas | ✔ | ✔ |
-| Ver panel de gestión | ✘ | ✔ |
-| Editar catálogo, precios y recetas | ✘ | ✔ |
-| Inventario (ingresos, movimientos) | ✘ | ✔ |
-| Usuarios, promociones, IVA y contacto | ✘ | ✔ |
+| Consultar facturas | ✔ | ✔ |
+| Imprimir facturas | ✔ | ✔ |
+| Anular facturas | ✔ | ✔ |
+| Consultar dashboard | ✘ | ✔ |
+| Administrar catálogo y precios | ✘ | ✔ |
+| Administrar recetas | ✘ | ✔ |
+| Gestionar inventario | ✘ | ✔ |
+| Administrar usuarios | ✘ | ✔ |
+| Gestionar promociones | ✘ | ✔ |
+| Configurar IVA y contacto | ✘ | ✔ |
 
-## 6. Vibe Pack
+El acceso a rutas restringidas también se controla mediante guards de Angular. Si un cajero intenta acceder a una sección administrativa no autorizada, se redirige a `/acceso-denegado`.
 
-- **Identidad visual:** logotipo SVG en `public/assets/rosinelda_logo_Color.svg` (componente `Logo`) y paleta definida como variables CSS en `src/styles.scss` (`--color-primary #61340E`, `--color-secondary #875C38`, `--color-beige #D9C090`, además de acentos rojo, amarillo y azul). Se usa en el sitio público y en el panel.
-- **Interacción:** modo **«Vibe Clásico / Vibe Fresco»** (`ThemeService`, atributo `data-vibe-mode`) y **menú lateral animado**, visibles en el sitio público.
+## 6. Identidad visual e interacción (Vibe Pack)
 
-## 7. Instrucciones de prueba (flujo completo)
+El diseño visual busca representar la identidad de La Rosinelda mediante una interfaz cálida, moderna y adaptable a dispositivos móviles.
 
-1. **Sitio público:** abre `/`, revisa catálogo, promociones y contacto. Prueba también en celular.
-2. **Cajero:** entra en `/login` con el usuario cajero. Solo ve *POS* y *Facturas*.
-3. **Venta:** en el POS agrega productos, aplica un descuento y pulsa *Cobrar*.
-   - Paga en **efectivo** con un monto mayor al total y verifica el vuelto.
-   - Intenta otra venta con **tarjeta** activando «Simular rechazo»: no se genera factura ni se descuenta stock.
-   - Repite con tarjeta aprobada y con **transferencia** (con referencia).
-4. **Factura:** abre *Facturas*, consulta el detalle, imprime (incluye QR) y comprueba el número secuencial.
-5. **Administrador:** cierra sesión y entra como administrador.
-   - *Dashboard:* ventas del día, más vendidos, stock bajo y total por forma de pago. Deben coincidir con las ventas hechas.
-   - *Inventario:* los insumos bajaron según la receta; el historial muestra los movimientos de la venta.
-6. **Anular:** anula una factura con motivo. El stock regresa y el movimiento `void_return` aparece en el historial.
-7. **Catálogo → POS:** cambia el precio de un producto; el POS lo refleja de inmediato.
-8. **Catálogo → sitio público:** desactiva un producto o edita una promoción; el cambio aparece en el sitio público.
-9. **Roles:** como cajero intenta abrir `/admin/catalog` (redirige a *Acceso denegado*).
+### Identidad visual
+
+- Logotipo SVG: `public/assets/rosinelda_logo_Color.svg`.
+- Componente reutilizable: `Logo`.
+- Variables de color definidas en: `src/styles.scss`.
+
+**Paleta principal:**
+
+| Variable | Color | Código |
+|---|---|---|
+| Primary | Café oscuro | `#61340E` |
+| Secondary | Café | `#875C38` |
+| Beige | Beige cálido | `#D9C090` |
+
+También se utilizan acentos rojos, amarillos y azules para complementar la identidad visual.
+
+### Interacciones
+
+- Modo **Vibe Clásico / Vibe Fresco**, gestionado mediante `ThemeService` y el atributo `data-vibe-mode`.
+- Menú lateral animado.
+- Interfaz adaptable a dispositivos móviles.
+- Componentes reutilizables y estados visuales de carga.
+
+## 7. Instrucciones de prueba
+
+Para comprobar el funcionamiento del sistema se recomienda realizar el siguiente recorrido:
+
+### 1. Sitio público
+
+Acceder a `/` y revisar:
+
+- Página de inicio.
+- Catálogo de productos.
+- Promociones.
+- Formulario de contacto.
+
+Comprobar también la adaptación de la interfaz a dispositivos móviles.
+
+### 2. Acceso como cajero
+
+Ingresar desde `/login` con las credenciales de demostración del cajero.
+
+Comprobar que únicamente tenga acceso al punto de venta y a las facturas.
+
+### 3. Realizar una venta
+
+Desde el POS:
+
+1. Agregar productos al carrito.
+2. Modificar cantidades.
+3. Aplicar un descuento.
+4. Pulsar el botón de cobro.
+
+Probar los siguientes escenarios:
+
+- **Efectivo:** ingresar un monto superior al total y verificar el vuelto.
+- **Tarjeta rechazada:** activar «Simular rechazo» y comprobar que no se genere una factura ni se descuente inventario.
+- **Tarjeta aprobada:** realizar una venta correctamente.
+- **Transferencia:** ingresar una referencia y comprobar el resultado del pago.
+
+### 4. Facturación
+
+Ingresar a la sección de facturas y comprobar:
+
+- Registro de las ventas aprobadas.
+- Detalle de los productos.
+- Numeración secuencial.
+- Código QR.
+- Impresión y descarga de la factura en PDF.
+
+### 5. Acceso como administrador
+
+Cerrar sesión e ingresar con las credenciales del administrador.
+
+Revisar:
+
+**Dashboard:**
+- Ventas del día.
+- Ventas por hora.
+- Hora pico de ventas.
+- Los cinco productos más vendidos.
+- Insumos con stock bajo.
+- Totales agrupados por método de pago.
+
+**Inventario:**
+- Comprobar que los insumos disminuyeron según las recetas.
+- Revisar el historial de movimientos.
+- Verificar las entradas, salidas y devoluciones.
+
+### 6. Anulación de una factura
+
+Anular una factura indicando el motivo.
+
+Comprobar que:
+
+- La factura y la venta cambien a `voided`.
+- Los insumos regresen al inventario.
+- Se registre el movimiento `void_return`.
+
+### 7. Sincronización del catálogo
+
+Modificar el precio de un producto desde el catálogo administrativo y comprobar que el POS utilice el nuevo precio.
+
+### 8. Sincronización con el sitio público
+
+Desactivar un producto o modificar una promoción desde el panel administrativo y verificar que los cambios se reflejen en el sitio público.
+
+### 9. Validación de permisos
+
+Ingresar como cajero e intentar acceder directamente a `/admin/catalog`.
+
+El sistema debe impedir el acceso y redirigir a `/acceso-denegado`.
 
 ## 8. Instalación y ejecución local
 
-Requisitos: Node 20+, una base en [Turso](https://turso.tech) y un proyecto en [Vercel](https://vercel.com).
+### Requisitos
+
+- Node.js 20 o superior.
+- npm.
+- Una base de datos en [Turso](https://turso.tech).
+- Una cuenta y proyecto en [Vercel](https://vercel.com).
+- Git.
+
+### Instalación de dependencias
 
 ```bash
 npm install
 ```
 
-Crea `.env.local` en la raíz (ver [variables](#9-variables-de-entorno)), crea las tablas y carga los datos de demostración:
+### Configuración de variables
+
+Crear el archivo `.env.local` en la raíz del proyecto con las variables necesarias para conectar la base de datos, autenticar usuarios y almacenar imágenes.
+
+### Migración y datos de demostración
+
+Ejecutar:
 
 ```bash
-npm run db:migrate                 # ejecuta scripts/schema.sql en Turso
-npx tsx scripts/seed.ts            # usuarios, categorías, 20 productos, insumos y recetas
+npm run db:migrate
 ```
 
-El seed crea el administrador y el cajero con las variables `ADMIN_*` y `CASHIER_*`. Para correr la aplicación, en dos terminales:
+Este comando ejecuta el esquema definido en `scripts/schema.sql` sobre Turso.
+
+Posteriormente:
 
 ```bash
-vercel dev --listen 3000           # API (Vercel Functions)
-ng serve                           # Angular en http://localhost:4200 (proxy a /api)
+npx tsx scripts/seed.ts
 ```
+
+El script genera los datos iniciales:
+
+- Usuarios administrador y cajero.
+- Categorías.
+- 20 productos.
+- Insumos.
+- Recetas.
+
+Las credenciales se configuran mediante las variables `ADMIN_*` y `CASHIER_*`.
+
+### Ejecución local
+
+Se necesitan dos terminales:
+
+**Terminal 1 – API y funciones de Vercel**
+
+```bash
+vercel dev --listen 3000
+```
+
+**Terminal 2 – Angular**
+
+```bash
+ng serve
+```
+
+Angular estará disponible en:
+
+```text
+http://localhost:4200
+```
+
+La configuración de proxy permite dirigir las solicitudes `/api` hacia el servidor local de Vercel.
 
 ## 9. Variables de entorno
 
-Se configuran en Vercel (*Settings → Environment Variables*) y en `.env.local`. **Nunca se suben al repositorio** (`.gitignore`).
+Las variables deben configurarse en `.env.local` para desarrollo y en Vercel, dentro de `Settings → Environment Variables`, para producción.
 
-| Variable | Uso |
+| Variable | Descripción |
 |---|---|
-| `TURSO_DATABASE_URL` | URL de la base en Turso |
-| `TURSO_AUTH_TOKEN` | Token de Turso |
-| `JWT_SECRET` | Clave para firmar los tokens de sesión |
-| `JWT_EXPIRES_IN` | Duración de la sesión (por defecto `8h`) |
-| `BLOB_READ_WRITE_TOKEN` | Subida de imágenes a Vercel Blob |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Solo para el seed: usuario administrador |
-| `CASHIER_EMAIL`, `CASHIER_PASSWORD` | Solo para el seed: usuario cajero |
+| `TURSO_DATABASE_URL` | URL de conexión a Turso. |
+| `TURSO_AUTH_TOKEN` | Token de autenticación de Turso. |
+| `JWT_SECRET` | Clave utilizada para firmar los tokens JWT. |
+| `JWT_EXPIRES_IN` | Duración de la sesión (por defecto `8h`). |
+| `BLOB_READ_WRITE_TOKEN` | Token para subir y administrar imágenes en Vercel Blob. |
+| `ADMIN_EMAIL` | Correo del administrador durante el seed. |
+| `ADMIN_PASSWORD` | Contraseña del administrador durante el seed. |
+| `CASHIER_EMAIL` | Correo del cajero durante el seed. |
+| `CASHIER_PASSWORD` | Contraseña del cajero durante el seed. |
 
-## 10. Estructura
+**Importante:** el archivo `.env.local` está excluido del repositorio mediante `.gitignore`. Nunca deben publicarse tokens, contraseñas ni claves privadas.
 
+## 10. Estructura del proyecto
+
+```text
+api/
+  _lib/                  Conexión a BD, autenticación,
+                         JWT, roles, errores y dinero.
+  auth/
+  products/
+  categories/
+  inventory/
+  recipes/
+  sales/
+  payments/
+  invoices/
+  dashboard/
+  settings/
+  promotions/
+  users/
+  upload/
+  contact.ts
+
+scripts/
+  schema.sql
+  migrate.ts
+  seed.ts
+
+src/
+  app/
+    core/                Modelos, servicios, guards,
+                         interceptors y utilidades.
+    shared/              Logo, Skeleton y componentes
+                         reutilizables.
+    layouts/             PublicLayout y AdminLayout.
+    features/
+      public/             Inicio, catálogo, promociones
+                          y contacto.
+      auth/               Login y acceso denegado.
+      admin/              POS, pagos, facturas,
+                          inventario, catálogo,
+                          dashboard, promociones,
+                          usuarios y configuración.
+
+public/
+  assets/
+    rosinelda_logo_Color.svg
 ```
-api/                     Backend (Vercel Functions)
-  _lib/                  db, auth (JWT y roles), errores, dinero
-  auth/ products/ categories/ inventory/ recipes/ sales/ payments/
-  invoices/ dashboard/ settings/ promotions/ users/ upload/
-scripts/                 schema.sql, migrate.ts, seed.ts
-src/app/
-  core/                  models, services, guards, interceptors, utils
-  shared/                Logo, Skeleton y otros componentes reutilizables
-  layouts/               PublicLayout y AdminLayout
-  features/
-    public/              inicio, catálogo, promociones, contacto
-    auth/                login y acceso denegado
-    admin/               pos, payment, invoices, inventory, catalog,
-                         dashboard, promotions-admin, users, settings
-```
 
-## 11. API
+## 11. API y endpoints
+
+La API está organizada por módulos y utiliza métodos HTTP para realizar operaciones sobre los recursos del sistema.
 
 | Endpoint | Acceso |
 |---|---|
-| `POST /api/auth/login`, `GET /api/auth/me` | Público / con sesión |
-| `GET /api/products`, `GET /api/products/:id` | Público (solo activos) |
-| `POST`, `PUT`, `DELETE /api/products`, `/api/products/:id` | Admin (`DELETE` desactiva) |
-| `GET /api/products?includeInactive=true` | Admin |
-| `GET /api/categories`; `POST` | Público; admin |
-| `GET /api/inventory/supplies`; `POST` | Admin y cajero; admin |
-| `POST /api/inventory/restock`, `GET /api/inventory/movements` | Admin |
-| `GET /api/recipes/:productId`; `PUT` | Admin y cajero; admin |
-| `POST /api/sales` | Admin y cajero |
-| `POST /api/payments/simulate` | Admin y cajero |
-| `GET /api/invoices`, `GET /api/invoices/:id`, anulación | Admin y cajero |
-| `GET /api/dashboard/stats` | Admin |
-| `GET /api/settings/tax`, `GET /api/settings/contact` | Público |
-| `PUT /api/settings/tax`, `PUT /api/settings/contact` | Admin |
-| `GET /api/promotions` | Público (activas); el admin ve todas |
-| `POST`, `PUT`, `DELETE /api/promotions` | Admin |
-| `GET`, `POST`, `PUT /api/users` | Admin |
-| `POST /api/upload/image` | Admin |
+| `POST /api/auth/login` | Público |
+| `GET /api/auth/me` | Usuario autenticado |
+| `GET /api/products` | Público (productos activos) |
+| `GET /api/products/:id` | Público |
+| `GET /api/products?includeInactive=true` | Administrador |
+| `POST /api/products` | Administrador |
+| `PUT /api/products/:id` | Administrador |
+| `DELETE /api/products/:id` | Administrador (desactivación) |
+| `GET /api/categories` | Público |
+| `POST /api/categories` | Administrador |
+| `GET /api/inventory/supplies` | Administrador y cajero |
+| `POST /api/inventory/supplies` | Administrador |
+| `POST /api/inventory/restock` | Administrador |
+| `GET /api/inventory/movements` | Administrador |
+| `GET /api/recipes/:productId` | Administrador y cajero |
+| `PUT /api/recipes/:productId` | Administrador |
+| `POST /api/sales` | Administrador y cajero |
+| `POST /api/payments/simulate` | Administrador y cajero |
+| `GET /api/invoices` | Administrador y cajero |
+| `GET /api/invoices/:id` | Administrador y cajero |
+| Anulación de facturas | Administrador y cajero |
+| `GET /api/dashboard/stats` | Administrador |
+| `GET /api/settings/tax` | Público |
+| `GET /api/settings/contact` | Público |
+| `PUT /api/settings/tax` | Administrador |
+| `PUT /api/settings/contact` | Administrador |
+| `GET /api/promotions` | Público (activas); administrador (todas) |
+| `POST /api/promotions` | Administrador |
+| `PUT /api/promotions/:id` | Administrador |
+| `DELETE /api/promotions/:id` | Administrador |
+| `GET /api/users` | Administrador |
+| `POST /api/users` | Administrador |
+| `PUT /api/users/:id` | Administrador |
+| `POST /api/upload/image` | Administrador |
+| `POST /api/contact` | Público |
 
-## 12. Uso de inteligencia artificial
+## 12. Uso de inteligencia artificial durante el desarrollo
 
-Trabajé con asistentes de IA como apoyo, y yo respondo por el funcionamiento y el despliegue.
+Durante el desarrollo se utilizaron diferentes herramientas de inteligencia artificial como apoyo para la planificación, programación, depuración y aprendizaje de las tecnologías utilizadas.
 
-- **ChatGPT y Claude (chat):** planificación de la arquitectura, diseño del esquema, depuración y aprendizaje del stack. Claude también revisó el código de la API (seguridad, roles, pagos rechazados) y ayudó a escribir pruebas de integración contra una base local.
-- **Claude Code y Gemini:** asistencia al programar los componentes y servicios.
-- **Cómo lo gestioné:** definí el stack y las reglas del negocio desde las bases, revisé el código generado, y probé el flujo completo (venta, pago, factura, stock y anulación) sobre la URL de producción. **Un ejemplo de ello es cuando los servicios del api no correspondian con el nombre de atributos de la base de datos creada por eso surgieron grandes problemas**
+| Herramienta | Uso |
+|---|---|
+| ChatGPT | Planificación de arquitectura, diseño de base de datos, resolución de problemas y comprensión de tecnologías. |
+| Claude | Revisión de arquitectura, análisis de seguridad, validación de roles y lógica de pagos. |
+| Claude Code | Asistencia en la implementación de componentes, servicios y funcionalidades. |
+| Gemini | Apoyo en programación y resolución de problemas técnicos. |
 
-## 13. Extras incluidos
+### Participación y control del desarrollo
 
-- Esqueletos de carga (`Skeleton`) y mensajes de error claros en el sitio público.
-- Factura imprimible con código QR de demostración.
+Las herramientas de IA se utilizaron como asistentes, pero las decisiones sobre la arquitectura, las tecnologías y las reglas del negocio fueron revisadas durante el desarrollo.
 
-## 14. Alcance de la simulación
+Se analizaron las propuestas de código, se corrigieron errores y se realizaron pruebas para comprobar el funcionamiento de los módulos y su integración.
 
-Sin pasarela de pago real, sin conexión con el SRI, RUC y cédulas ficticios. Ventas, pagos y clientes son datos de prueba; no se solicitan ni se guardan datos reales de tarjetas ni de personas.
+Uno de los principales problemas técnicos encontrados fue la falta de correspondencia entre los nombres de los atributos utilizados en el frontend, los servicios de Angular y la estructura de la base de datos.
+
+Por ejemplo, algunos formularios enviaban propiedades como `priceCents`, mientras que determinados endpoints de la API esperaban `price_cents`. Esta diferencia provocó errores durante las operaciones de creación y actualización de productos.
+
+Para solucionarlo fue necesario revisar la comunicación entre las capas, identificar las diferencias en los nombres de los atributos y alinear los datos enviados y recibidos.
+
+También se revisaron aspectos como:
+
+- Validación de permisos y roles desde el backend.
+- Manejo de pagos aprobados y rechazados.
+- Integridad de las transacciones.
+- Control de inventario.
+- Validación de datos recibidos por los endpoints.
+- Pruebas de integración sobre una base de datos local.
+
+El objetivo fue utilizar la IA como una herramienta de apoyo para aprender, acelerar el desarrollo y resolver problemas, manteniendo la responsabilidad sobre el código, las decisiones técnicas y las pruebas realizadas.
+
+## 13. Funcionalidades adicionales
+
+Además de los módulos principales, el proyecto incorpora:
+
+- Componentes Skeleton para representar estados de carga.
+- Mensajes de error y estados de respuesta en la interfaz.
+- Facturas imprimibles con código QR.
+- Descarga de facturas en formato PDF.
+- Dashboard con gráficos de ventas por hora y productos más vendidos.
+- Identificación de la hora pico de ventas.
+- Indicadores de inventario bajo.
+- Formulario de contacto que almacena los mensajes en la base de datos.
+- Gestión dinámica de promociones.
+- Almacenamiento de imágenes mediante Vercel Blob.
+- Actualización del catálogo público a partir de los cambios administrativos.
+
+## 14. Alcance y limitaciones de la simulación
+
+El proyecto está desarrollado con fines demostrativos y educativos.
+
+Las siguientes funcionalidades no representan integraciones comerciales reales:
+
+- **Pagos:** no existe conexión con pasarelas de pago bancarias. Los cobros se simulan dentro del sistema.
+- **Facturación:** no existe conexión con el Servicio de Rentas Internas (SRI). Las facturas generadas son documentos internos de demostración.
+- **Identificación:** los RUC y números de cédula utilizados son ficticios.
+- **Datos comerciales:** los usuarios, clientes, ventas y pagos corresponden a información de prueba.
+
+El sistema no solicita ni almacena datos reales de tarjetas bancarias ni información personal sensible para procesar pagos.
+
+---
+
+**Desarrollado por Stephan Cedillo · VibeThon 2026**
