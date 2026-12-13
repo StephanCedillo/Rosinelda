@@ -1,90 +1,102 @@
- <section class="admin-feature-page">
-      <header class="page-header">
-        <div>
-          <h1>Promociones</h1>
-          <p>Gestiona descuentos fijos en centavos/USD o porcentuales en basis points.</p>
-        </div>
-        <button type="button" class="btn-primary" (click)="openCreate()">
-          + Nueva promoción
-        </button>
-      </header>
+<section class="admin-feature-page">
+  <header class="page-header">
+    <div class="page-header__copy">
+      <h1>Promociones</h1>
+      <p>Gestiona descuentos fijos en centavos/USD o porcentuales en basis points.</p>
+    </div>
+    <button type="button" class="btn-primary" (click)="openCreate()">
+      + Nueva promoción
+    </button>
+  </header>
 
-      @if (feedbackMsg()) {
-        <div class="alert success">{{ feedbackMsg() }}</div>
-      }
+  @if (feedbackMsg()) {
+    <div class="alert success" role="status">{{ feedbackMsg() }}</div>
+  }
 
-      @if (errorMsg()) {
-        <div class="alert error">{{ errorMsg() }}</div>
-      }
+  @if (errorMsg()) {
+    <div class="alert error" role="alert">{{ errorMsg() }}</div>
+  }
 
-      @if (loading()) {
-        <p>Cargando promociones...</p>
-      } @else if (promotions().length === 0) {
-        <p class="empty">No hay promociones creadas.</p>
-      } @else {
-        <table class="data-table">
-          <thead>
+  @if (loading()) {
+    <p class="loading-pill">Cargando promociones...</p>
+  } @else if (promotions().length === 0) {
+    <p class="empty">No hay promociones creadas.</p>
+  } @else {
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Descuento</th>
+            <th>Vigencia</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (promo of promotions(); track promo.id) {
             <tr>
-              <th>Nombre</th>
-              <th>Descuento</th>
-              <th>Vigencia</th>
-              <th>Estado</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (promo of promotions(); track promo.id) {
-              <tr>
-                <td>
+              <td data-label="Nombre">
+                <div class="cell-content">
                   <strong>{{ promo.name }}</strong>
                   @if (promo.description) {
-                    <div><small>{{ promo.description }}</small></div>
+                    <small>{{ promo.description }}</small>
                   }
-                </td>
-                <td>
-                    @if (promo.discountCents > 0) {
-                      <strong>${{ (promo.discountCents / 100).toFixed(2) }}</strong>
-                    }
-                     @if (promo.discountBp > 0) {
+                </div>
+              </td>
+              <td data-label="Descuento" class="discount-cell">
+                <div class="cell-content cell-content--inline">
+                  @if (promo.discountCents > 0) {
+                    <strong>${{ (promo.discountCents / 100).toFixed(2) }}</strong>
+                  }
+                  @if (promo.discountBp > 0) {
                     <span>
-                        {{ promo.discountCents > 0 ? ' + ' : '' }}
-                        {{ (promo.discountBp / 100).toFixed(2).replace(/\.00$/, '') }}%
-                     </span>
-                     }
-                    @if (promo.discountCents <= 0 && promo.discountBp <= 0) {
-                         <small>Sin descuento</small>
-                     }
-                </td>
-                <td>
+                      {{ promo.discountCents > 0 ? ' + ' : '' }}
+                      {{ (promo.discountBp / 100).toFixed(2).replace(/\.00$/, '') }}%
+                    </span>
+                  }
+                  @if (promo.discountCents <= 0 && promo.discountBp <= 0) {
+                    <small>Sin descuento</small>
+                  }
+                </div>
+              </td>
+              <td data-label="Vigencia">
+                <div class="cell-content">
                   <small>
                     {{ promo.startsAt || 'Sin inicio' }} → {{ promo.endsAt || 'Sin fin' }}
                   </small>
-                </td>
-                <td>
+                </div>
+              </td>
+              <td data-label="Estado">
+                <div class="cell-content">
                   <span class="badge" [class.inactive]="!promo.active">
                     {{ promo.active ? 'Activa' : 'Inactiva' }}
                   </span>
-                </td>
-                <td class="actions-cell">
+                </div>
+              </td>
+              <td data-label="Acciones" class="actions-cell">
+                <div class="actions-group">
                   <button type="button" class="btn-link" (click)="openEdit(promo)">
                     Editar
                   </button>
                   <button type="button" class="btn-link danger" (click)="deletePromo(promo)">
                     Eliminar
                   </button>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
 
-      @if (formOpen()) {
-        <app-promotion-form
-          [promotion]="editingPromo()"
-          [submitting]="saving()"
-          (cancel)="closeForm()"
-          (save)="handleSave($event)"
-        />
-      }
-    </section>
+  @if (formOpen()) {
+    <app-promotion-form
+      [promotion]="editingPromo()"
+      [submitting]="saving()"
+      (cancel)="closeForm()"
+      (save)="handleSave($event)"
+    />
+  }
+</section>

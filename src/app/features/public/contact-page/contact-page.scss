@@ -26,26 +26,31 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Se
 :host {
   display: block;
   width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
   font-family: $font-primary;
   color: $color-marron;
 }
 
 // ==========================================================================
-// Footer a todo el ancho
+// Footer a todo el ancho (sin desbordes en móvil)
 // ==========================================================================
 .contact-footer {
   position: relative;
   box-sizing: border-box;
-  width: 100vw;
-  max-width: 100vw;
-  margin-left: calc(50% - 50vw);
+  width: 100%;
+  max-width: 100%;
   margin-top: $wave-height;
   background:
     radial-gradient(circle at 100% 100%, rgba($color-amarillo, 0.3), transparent 42%),
     radial-gradient(circle at 0% 100%, rgba($color-celeste, 0.26), transparent 44%),
     linear-gradient(180deg, $footer-top 0%, $footer-bottom 100%);
 
-  // Borde superior ondulado
+  // Si el componente vive dentro de un contenedor estrecho y quieres full-bleed seguro:
+  @supports (width: 100dvw) {
+    width: 100%;
+  }
+
   &__wave {
     position: absolute;
     left: 0;
@@ -60,9 +65,10 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Se
 
   &__inner {
     box-sizing: border-box;
+    width: 100%;
     max-width: 1200px;
     margin: 0 auto;
-    padding: clamp(1.5rem, 4vw, 2.5rem) 1.25rem 1.25rem;
+    padding: clamp(1.5rem, 4vw, 2.5rem) clamp(1rem, 3vw, 1.5rem) 1.5rem;
   }
 }
 
@@ -79,24 +85,32 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Se
   padding-bottom: 1.5rem;
   border-bottom: 1.5px dashed rgba($color-marron-claro, 0.3);
 
+  > div {
+    min-width: 0;
+    max-width: 100%;
+  }
+
   p {
     margin: 0;
     max-width: 42ch;
+    min-width: 0;
     font-size: 1rem;
     font-weight: 500;
     line-height: 1.55;
     color: $color-marron-claro;
+    overflow-wrap: break-word;
   }
 
   h2 {
     position: relative;
     margin: 0.7rem 0 0;
     padding-bottom: 0.8rem;
-    font-size: clamp(1.9rem, 4vw, 2.7rem);
+    font-size: clamp(1.85rem, 5vw, 2.7rem);
     font-weight: 800;
-    line-height: 1.05;
+    line-height: 1.08;
     letter-spacing: -0.03em;
     color: $color-marron;
+    overflow-wrap: break-word;
 
     &::after {
       content: '';
@@ -113,11 +127,13 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Se
 
 .footer-badge {
   display: inline-block;
+  max-width: 100%;
+  box-sizing: border-box;
   padding: 0.38rem 0.95rem;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.08em;
   color: $color-blanco-crema;
   background: $color-rojo;
   border-radius: 999px;
@@ -130,10 +146,11 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Se
 .footer-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 2.25rem;
+  gap: 2rem;
 
   @media (min-width: 760px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.25rem;
   }
 
   @media (min-width: 1040px) {
@@ -144,6 +161,7 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Se
 
 .footer-col {
   min-width: 0;
+  max-width: 100%;
 
   &--form {
     @media (min-width: 760px) and (max-width: 1039px) {
@@ -172,6 +190,7 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Se
 
   &::before {
     content: '';
+    flex-shrink: 0;
     width: 22px;
     height: 5px;
     border-radius: 999px;
@@ -183,27 +202,35 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Se
 // Marca
 // ==========================================================================
 .footer-brand {
-  font-size: clamp(1.9rem, 3.2vw, 2.4rem);
+  display: block;
+  max-width: 100%;
+  font-size: clamp(1.8rem, 6vw, 2.4rem);
   font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.035em;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
   color: $color-marron;
+  overflow-wrap: break-word;
 }
 
 .footer-tagline {
   margin: 0;
-  max-width: 34ch;
+  max-width: 100%;
   font-size: 0.95rem;
   font-weight: 500;
   line-height: 1.6;
   color: $color-marron-claro;
+  overflow-wrap: break-word;
+
+  @media (min-width: 1040px) {
+    max-width: 34ch;
+  }
 }
 
 .open-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.32rem 0.8rem;
+  padding: 0.34rem 0.85rem;
   font-size: 0.74rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -212,6 +239,7 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Se
 
   &::before {
     content: '';
+    flex-shrink: 0;
     width: 8px;
     height: 8px;
     border-radius: 50%;
@@ -234,8 +262,11 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Se
 .footer-social {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.55rem;
-  padding: 0.6rem 1.15rem;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 0.65rem 1.15rem;
   font-size: 0.9rem;
   font-weight: 800;
   text-decoration: none;
@@ -264,7 +295,7 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Se
 .contact-list {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.35rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -274,9 +305,10 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Se
   --ic: #{$color-rojo};
 
   display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  padding: 0.55rem 0.4rem;
+  align-items: flex-start;
+  gap: 0.85rem;
+  min-width: 0;
+  padding: 0.6rem 0.5rem;
   border-radius: 16px;
   transition: background-color 0.18s ease;
 
@@ -292,10 +324,11 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Se
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 42px;
-    height: 42px;
+    width: 40px;
+    height: 40px;
+    margin-top: 0.1rem;
     flex-shrink: 0;
-    border-radius: 14px;
+    border-radius: 13px;
     color: var(--ic);
     background: $color-blanco-crema;
     box-shadow: 0 8px 16px -10px rgba($color-marron, 0.5);
@@ -304,8 +337,9 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Se
   &__body {
     display: flex;
     flex-direction: column;
-    gap: 0.1rem;
+    gap: 0.15rem;
     min-width: 0;
+    flex: 1;
   }
 
   &__label {
@@ -321,7 +355,8 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Se
     font-weight: 700;
     line-height: 1.4;
     color: $color-marron;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+    word-break: break-word;
   }
 
   a.contact-item__value {
@@ -349,12 +384,14 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Se
   display: flex;
   flex-direction: column;
   gap: 0.95rem;
+  min-width: 0;
 }
 
 .field-group {
   display: flex;
   flex-direction: column;
   gap: 0.38rem;
+  min-width: 0;
 
   label {
     font-size: 0.82rem;
@@ -365,6 +402,7 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Se
   input,
   textarea {
     width: 100%;
+    max-width: 100%;
     box-sizing: border-box;
     padding: 0.72rem 1rem;
     font-family: $font-primary;
@@ -395,6 +433,8 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Se
 
 .submit-btn {
   align-self: flex-start;
+  max-width: 100%;
+  box-sizing: border-box;
   margin-top: 0.15rem;
   padding: 0.8rem 1.7rem;
   font-family: $font-primary;
@@ -435,6 +475,7 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Se
   font-size: 0.9rem;
   font-weight: 700;
   border-radius: 14px;
+  overflow-wrap: break-word;
 
   &--success {
     color: color.adjust($color-verde, $lightness: -16%);
@@ -454,7 +495,8 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Se
 // ==========================================================================
 .footer-map {
   position: relative;
-  margin-top: 2.5rem;
+  max-width: 100%;
+  margin-top: 2.25rem;
   overflow: hidden;
   background: rgba($color-beige, 0.3);
   border: 1.5px solid rgba($color-beige, 0.9);
@@ -464,6 +506,7 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Se
   &__frame {
     display: block;
     width: 100%;
+    max-width: 100%;
     height: 300px;
     border: 0;
   }
@@ -475,6 +518,8 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Se
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
+    box-sizing: border-box;
+    max-width: calc(100% - 2rem);
     padding: 0.65rem 1.2rem;
     font-size: 0.88rem;
     font-weight: 800;
@@ -551,6 +596,7 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Se
 
 // Línea de tres colores al final
 .footer-strip {
+  width: 100%;
   height: 8px;
   background: linear-gradient(
     90deg,
@@ -567,42 +613,79 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Se
   .contact-footer {
     margin-top: 44px;
 
-    &__wave { height: 44px; }
-    &__inner { padding-left: 1rem; padding-right: 1rem; }
+    &__wave {
+      height: 44px;
+    }
+
+    &__inner {
+      padding: 1.25rem 1rem 1.25rem;
+    }
   }
 
   .footer-intro {
-    margin-bottom: 1.5rem;
-    padding-bottom: 1.25rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+    margin-bottom: 1.4rem;
+    padding-bottom: 1.15rem;
+
+    h2 {
+      margin-top: 0.55rem;
+      padding-bottom: 0.65rem;
+      font-size: 1.85rem;
+    }
+
+    p {
+      font-size: 0.95rem;
+      max-width: 100%;
+    }
   }
 
-  .footer-grid { gap: 1.75rem; }
+  .footer-grid {
+    gap: 1.65rem;
+  }
 
-  // 16px evita el zoom automático de iOS al tocar un campo
-  .field-group input,
-  .field-group textarea { font-size: 16px; }
+  .footer-col--brand {
+    align-items: stretch;
+  }
 
-  .submit-btn {
-    align-self: stretch;
-    padding: 0.9rem 1.5rem;
-    text-align: center;
+  .open-pill {
+    align-self: flex-start;
   }
 
   .footer-social {
+    width: 100%;
+  }
+
+  // 16px evita el zoom automático de iOS al tocar un campo
+  .field-group input,
+  .field-group textarea {
+    font-size: 16px;
+  }
+
+  .submit-btn {
     align-self: stretch;
-    justify-content: center;
+    width: 100%;
+    padding: 0.9rem 1.5rem;
+    text-align: center;
   }
 
   // El botón pasa debajo del mapa para no tapar los controles de Google
   .footer-map {
     display: flex;
     flex-direction: column;
+    margin-top: 1.75rem;
+    border-radius: 20px;
 
-    &__frame { height: 240px; }
+    &__frame {
+      height: 230px;
+    }
 
     &__btn {
       position: static;
       justify-content: center;
+      width: calc(100% - 1.5rem);
+      max-width: none;
       margin: 0.75rem;
       box-shadow: none;
     }
@@ -619,13 +702,4 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Se
     animation: none !important;
     transition: none !important;
   }
-}
-
-.contact-footer {
-  position: relative;
-  box-sizing: border-box;
-  width: 100vw;
-  margin-left: calc(50% - 50vw); // sale del contenedor y ocupa toda la pantalla
-  margin-top: $wave-height;
-  
 }

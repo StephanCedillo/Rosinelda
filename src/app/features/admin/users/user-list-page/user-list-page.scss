@@ -1,3 +1,5 @@
+@use 'sass:color';
+
 // ==========================================================================
 // Paleta Oficial · La Rosinelda
 // ==========================================================================
@@ -50,11 +52,17 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
 // ==========================================================================
 :host {
   display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
   font-family: $font-primary;
   color: $color-marron;
 }
 
 .admin-feature-page {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   font-family: $font-primary;
   color: $color-marron;
   padding: 1.5rem;
@@ -63,11 +71,20 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
   background:
     radial-gradient(circle at top right, rgba($color-celeste, 0.16), transparent 42%),
     radial-gradient(circle at top left, rgba($color-amarillo, 0.18), transparent 38%),
-    linear-gradient(180deg, $color-blanco-crema 0%, mix($color-blanco-crema, $color-beige, 92%) 100%);
+    linear-gradient(
+      180deg,
+      $color-blanco-crema 0%,
+      color.mix($color-blanco-crema, $color-beige, $weight: 92%) 100%
+    );
   box-shadow: 0 14px 36px -14px rgba($color-marron, 0.14);
   animation: usersPageIn 0.24s ease-out both;
 
-  > p:not(.empty) {
+  @media (max-width: 768px) {
+    padding: 1rem;
+    border-radius: 18px;
+  }
+
+  .loading-pill {
     font-family: $font-primary;
     font-weight: 700;
     font-size: 0.9rem;
@@ -107,10 +124,15 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
   margin-bottom: 1.2rem;
   border-bottom: 1.5px solid rgba($color-beige, 0.85);
 
+  &__copy {
+    min-width: 0;
+    flex: 1 1 240px;
+  }
+
   h1 {
     font-family: $font-primary;
     font-weight: 700;
-    font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+    font-size: clamp(1.45rem, 4vw, 1.85rem);
     letter-spacing: -0.02em;
     color: $color-marron;
     margin: 0;
@@ -133,7 +155,8 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
     font-weight: 700;
     font-size: 0.88rem;
     color: $color-marron-claro;
-    margin: 0.3rem 0 0;
+    margin: 0.32rem 0 0;
+    line-height: 1.45;
   }
 
   .btn-primary {
@@ -141,16 +164,25 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
     font-weight: 700;
     font-size: 0.88rem;
     color: $color-blanco-crema;
-    background: linear-gradient(135deg, $color-rojo 0%, darken($color-rojo, 6%) 100%);
+    background: linear-gradient(
+      135deg,
+      $color-rojo 0%,
+      color.adjust($color-rojo, $lightness: -6%) 100%
+    );
     border: 1.5px solid $color-rojo;
     border-radius: 12px;
-    padding: 0.6rem 1.15rem;
+    padding: 0.62rem 1.15rem;
     cursor: pointer;
+    white-space: nowrap;
     box-shadow: 0 8px 18px -6px rgba($color-rojo, 0.42);
     transition: transform 0.15s ease, box-shadow 0.18s ease, background 0.18s ease;
 
     &:hover {
-      background: linear-gradient(135deg, lighten($color-rojo, 4%) 0%, $color-rojo 100%);
+      background: linear-gradient(
+        135deg,
+        color.adjust($color-rojo, $lightness: 4%) 0%,
+        $color-rojo 100%
+      );
       transform: translateY(-1.5px);
       box-shadow: 0 12px 22px -6px rgba($color-rojo, 0.5);
     }
@@ -163,6 +195,12 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
       outline: none;
       box-shadow: 0 0 0 3.5px rgba($color-amarillo, 0.75);
     }
+
+    @media (max-width: 640px) {
+      width: 100%;
+      justify-content: center;
+      padding: 0.76rem 1.15rem;
+    }
   }
 }
 
@@ -174,6 +212,7 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
   border-radius: 14px;
   padding: 0.78rem 1rem;
   margin-bottom: 1rem;
+  overflow-wrap: break-word;
 
   &.success {
     color: $color-marron;
@@ -190,12 +229,19 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
   }
 }
 
+.table-responsive {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 // Tabla de usuarios
 .data-table {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0 0.45rem;
-  background-color: mix($color-blanco-crema, $color-beige, 90%);
+  background-color: color.mix($color-blanco-crema, $color-beige, $weight: 90%);
   border: 1.5px solid rgba($color-beige, 0.9);
   border-radius: 18px;
   padding: 0.55rem 0.75rem 0.75rem;
@@ -248,7 +294,7 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
 
       &:nth-child(2) {
         color: $color-marron-claro;
-        word-break: break-word;
+        overflow-wrap: anywhere;
       }
 
       &:nth-child(3) {
@@ -260,6 +306,87 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
         border-right: 1px solid rgba($color-beige, 0.85);
         border-top-right-radius: 12px;
         border-bottom-right-radius: 12px;
+      }
+    }
+  }
+
+  // Modo tarjeta en móvil
+  @media (max-width: 768px) {
+    display: block;
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    box-shadow: none;
+    border-spacing: 0;
+
+    thead {
+      display: none;
+    }
+
+    tbody {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    tbody tr {
+      display: flex;
+      flex-direction: column;
+      border-radius: 16px;
+      border: 1.5px solid rgba($color-beige, 0.95);
+      background-color: $color-blanco-crema;
+      padding: 0.35rem 0.85rem;
+      box-shadow: 0 8px 20px -12px rgba($color-marron, 0.18);
+
+      td {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.62rem 0;
+        border: 0;
+        border-bottom: 1px dashed rgba($color-beige, 0.85);
+        text-align: right;
+        white-space: normal;
+
+        &:first-child,
+        &:last-child {
+          border-radius: 0;
+          border-left: 0;
+          border-right: 0;
+        }
+
+        &:nth-child(2),
+        &:nth-child(3) {
+          white-space: normal;
+        }
+
+        &:last-child {
+          border-bottom: 0;
+          padding-bottom: 0.55rem;
+        }
+
+        &::before {
+          content: attr(data-label);
+          flex: 0 0 auto;
+          font-size: 0.72rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.04em;
+          color: $color-marron-claro;
+          text-align: left;
+          padding-top: 0.12rem;
+        }
+
+        .cell-content {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          min-width: 0;
+          flex: 1;
+          overflow-wrap: anywhere;
+        }
       }
     }
   }
@@ -292,6 +419,13 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
   text-align: right;
   white-space: nowrap;
 
+  .actions-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.45rem;
+  }
+
   .btn-link {
     font-family: $font-primary;
     font-weight: 700;
@@ -300,18 +434,13 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
     background-color: rgba($color-celeste, 0.24);
     border: 1px solid rgba($color-celeste, 0.9);
     border-radius: 9px;
-    padding: 0.32rem 0.72rem;
-    margin-left: 0.4rem;
+    padding: 0.36rem 0.75rem;
     cursor: pointer;
     transition:
       background-color 0.15s ease,
       color 0.15s ease,
       border-color 0.15s ease,
       transform 0.14s ease;
-
-    &:first-child {
-      margin-left: 0;
-    }
 
     &:hover {
       background-color: $color-celeste;
@@ -328,6 +457,19 @@ $font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, san
         background-color: $color-rojo;
         border-color: $color-rojo;
       }
+    }
+  }
+
+  @media (max-width: 768px) {
+    white-space: normal;
+
+    .actions-group {
+      width: 100%;
+      justify-content: flex-end;
+    }
+
+    .btn-link {
+      padding: 0.45rem 0.85rem;
     }
   }
 }
