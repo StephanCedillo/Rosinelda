@@ -17,8 +17,8 @@ Todos los datos utilizados son de prueba. Las cuentas se generan mediante el scr
 
 | Rol | Correo | Contraseña |
 |---|---|---|
-| Administrador | **[COMPLETAR]** | **[COMPLETAR]** |
-| Cajero | **[COMPLETAR]** | **[COMPLETAR]** |
+| Administrador | **[admin@rosinelda.test]** | **[TuClaveAdminDePrueba]** |
+| Cajero | **[cajero@rosinelda.test]** | **[TuClaveCajeroDePrueba]** |
 
 - Inicio de sesión: `/login`
 - Sitio público: `/`
