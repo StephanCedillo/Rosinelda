@@ -1,6 +1,6 @@
 <div class="promotions-section">
   <header class="promo-header">
-    <div>
+    <div class="promo-header__text">
       <span class="promo-badge">Especiales del día</span>
       <h2>Promociones</h2>
       <p>Combos, descuentos y ofertas activas para disfrutar en local o llevar.</p>
@@ -8,7 +8,7 @@
 
     @if (!loading() && !error() && promotions().length > 0) {
       <span class="promo-count">
-        {{ promotions().length }}
+        <strong>{{ promotions().length }}</strong>
         {{ promotions().length === 1 ? 'promo activa' : 'promos activas' }}
       </span>
     }
@@ -35,39 +35,52 @@
     </div>
   } @else {
     <div class="promotions-grid">
-      @for (promo of promotions(); track promo.id) {
+      @for (promo of promotions(); track promo.id; let i = $index) {
         @let discountRatio = getDiscountRatio(promo);
-        @let promoPrice = getPromoPriceDollars(promo);
+        @let promoAmount = getPromoAmountDollars(promo);
+        @let amountLabel = getPromoAmountLabel(promo);
 
-        <article class="promo-card">
-          <div class="promo-card__top">
-            <span class="promo-card__tag">{{ promo.badge || 'Promo Rosinelda' }}</span>
+        <article class="promo-card" [style.--i]="i">
+          <div class="promo-card__main">
+            <div class="promo-card__top">
+              <span class="promo-card__tag">{{ promo.badge || 'Promo Rosinelda' }}</span>
 
-            @if (discountRatio !== null) {
-              <span class="promo-card__discount">{{ discountRatio | percent }} OFF</span>
+              @if (discountRatio !== null) {
+                <span class="promo-card__discount" aria-label="Descuento porcentual">
+                  <strong>{{ discountRatio | percent }}</strong>
+                  <small>OFF</small>
+                </span>
+              } @else if (promoAmount !== null) {
+                <span class="promo-card__discount" aria-label="Descuento en dólares">
+                  <strong>{{ promoAmount | currency }}</strong>
+                  <small>PROMO</small>
+                </span>
+              }
+            </div>
+
+            <h3 class="promo-card__title">{{ getTitle(promo) }}</h3>
+
+            @if (promo.description) {
+              <p class="promo-card__desc">{{ promo.description }}</p>
             }
           </div>
 
-          <h3 class="promo-card__title">{{ getTitle(promo) }}</h3>
-
-          @if (promo.description) {
-            <p class="promo-card__desc">{{ promo.description }}</p>
-          }
-
           <div class="promo-card__footer">
-            @if (promoPrice !== null) {
+            @if (promoAmount !== null) {
               <div class="promo-card__price-box">
-                <span>Precio promo</span>
-                <strong>{{ promoPrice | currency }}</strong>
+                <span>{{ amountLabel }}</span>
+                <strong>{{ promoAmount | currency }}</strong>
               </div>
             } @else if (discountRatio !== null) {
               <div class="promo-card__price-box">
                 <span>Beneficio activo</span>
-                <strong>{{ discountRatio | percent }} de descuento</strong>
+                <strong class="is-text">{{ discountRatio | percent }} de descuento</strong>
               </div>
             } @else {
-              <span class="promo-card__note">Disponible hoy</span>
+              <span class="promo-card__note">Disponible hoy en local</span>
             }
+
+            <span class="promo-card__cta">En caja</span>
           </div>
         </article>
       }

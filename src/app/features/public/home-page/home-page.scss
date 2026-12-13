@@ -1,8 +1,43 @@
+@use 'sass:color';
+
+// ==========================================================================
+// Paleta Oficial · La Rosinelda
+// ==========================================================================
+$color-marron: #61340e;
+$color-marron-claro: #875c38;
+$color-beige: #d9c090;
+$color-rojo: #bb1f34;
+$color-amarillo: #fbd356;
+$color-celeste: #7dcbe3;
+$color-blanco-crema: #ffffff;
+$color-fondo: #fffaf0;
+
+$font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+// ==========================================================================
+// Animaciones
+// ==========================================================================
+@keyframes heroFadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes heroFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+
+// ==========================================================================
+// Base
+// ==========================================================================
+:host {
+  display: block;
+  font-family: $font-primary;
+  color: $color-marron;
+}
+
 .one-page {
-  --hero-accent: var(--accent-primary, #e81f76);
-  --hero-gold: var(--brand-yellow, #f5ce3e);
-  --hero-sky: var(--brand-sky, #6bc4e8);
-  --hero-navy: var(--brand-navy, #285597);
+  overflow-x: clip; // evita scroll horizontal por las manchas decorativas
 }
 
 .page-block {
@@ -12,149 +47,369 @@
   margin: 0 auto;
 
   &--hero {
-    padding-top: 2.5rem;
-    padding-bottom: 3.5rem;
+    position: relative;
+    isolation: isolate;
+    padding-top: 2.75rem;
+    padding-bottom: 3.75rem;
+
+    // Manchas de color suaves detrás del hero
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    &::before {
+      width: 380px;
+      height: 380px;
+      top: -70px;
+      right: -90px;
+      background: radial-gradient(circle, rgba($color-amarillo, 0.38), transparent 70%);
+    }
+
+    &::after {
+      width: 340px;
+      height: 340px;
+      bottom: -50px;
+      left: -110px;
+      background: radial-gradient(circle, rgba($color-celeste, 0.32), transparent 70%);
+    }
   }
 }
 
 .hero-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 2.25rem;
+  gap: 2.75rem;
   align-items: center;
 
   @media (min-width: 900px) {
     grid-template-columns: 1.1fr 0.9fr;
-    gap: 2.75rem;
+    gap: 3.25rem;
+  }
+}
+
+// ==========================================================================
+// Contenido
+// ==========================================================================
+.hero-content {
+  > * {
+    animation: heroFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @for $i from 1 through 5 {
+    > :nth-child(#{$i}) {
+      animation-delay: #{$i * 80}ms;
+    }
   }
 }
 
 .hero-badge {
-  display: inline-block;
-  padding: 0.35rem 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.95rem;
+  margin-bottom: 1.1rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: $color-rojo;
+  background: rgba($color-rojo, 0.09);
+  border: 1.5px solid rgba($color-rojo, 0.25);
   border-radius: 999px;
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  background: color-mix(in srgb, var(--hero-accent) 14%, transparent);
-  color: var(--hero-accent);
-  margin-bottom: 0.9rem;
+
+  &::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: $color-rojo;
+  }
 }
 
 .hero-content h1 {
-  margin: 0 0 0.85rem;
-  font-size: clamp(2.2rem, 4.5vw, 3.5rem);
-  line-height: 1.08;
+  margin: 0 0 1.1rem;
+  font-size: clamp(2.5rem, 5.6vw, 4.1rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  color: $color-marron;
+}
+
+.hero-title__accent {
+  position: relative;
+  isolation: isolate;
+  white-space: nowrap;
+  color: $color-rojo;
+
+  // Subrayado tipo marcador
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: -3%;
+    right: -3%;
+    bottom: 0.05em;
+    height: 0.3em;
+    border-radius: 999px;
+    background: rgba($color-amarillo, 0.85);
+    transform: rotate(-1.2deg);
+  }
 }
 
 .hero-subtitle {
-  margin: 0 0 1.5rem;
-  font-size: 1.05rem;
-  line-height: 1.6;
-  color: var(--text-muted, #5c5358);
+  max-width: 54ch;
+  margin: 0 0 1.75rem;
+  font-size: clamp(1rem, 1.6vw, 1.12rem);
+  font-weight: 500;
+  line-height: 1.65;
+  color: $color-marron-claro;
+
+  strong {
+    color: $color-marron;
+    font-weight: 800;
+  }
 }
 
+// ==========================================================================
+// Botones
+// ==========================================================================
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  margin-bottom: 2rem;
+  margin-bottom: 2.25rem;
 
   button {
-    border-radius: 999px;
-    padding: 0.7rem 1.35rem;
-    font-weight: 600;
-    cursor: pointer;
+    font-family: $font-primary;
+    font-size: 0.95rem;
+    font-weight: 800;
     border: 1.5px solid transparent;
-    transition: transform 0.15s ease, opacity 0.2s ease, background-color 0.2s ease;
+    border-radius: 999px;
+    padding: 0.8rem 1.5rem;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 
     &:hover {
-      transform: translateY(-1px);
+      transform: translateY(-2px);
+    }
+
+    &:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    &:focus-visible {
+      outline: 3px solid rgba($color-celeste, 0.85);
+      outline-offset: 2px;
     }
   }
 
   .btn-primary {
-    background: var(--hero-accent);
-    color: #fff;
+    color: $color-blanco-crema;
+    background: $color-rojo;
+    box-shadow: 0 14px 24px -12px rgba($color-rojo, 0.85);
+
+    &:hover {
+      background: color.adjust($color-rojo, $lightness: -6%);
+      box-shadow: 0 18px 28px -12px rgba($color-rojo, 0.9);
+    }
   }
 
   .btn-secondary {
-    background: var(--hero-gold);
-    color: #1f1a1d;
+    color: $color-marron;
+    background: $color-amarillo;
+    box-shadow: 0 12px 22px -14px rgba($color-marron, 0.6);
+
+    &:hover {
+      background: color.adjust($color-amarillo, $lightness: -4%);
+    }
   }
 
   .btn-ghost {
-    background: transparent;
-    border-color: var(--border-soft, rgba(31, 26, 29, 0.16));
-    color: inherit;
+    color: $color-marron;
+    background: rgba($color-blanco-crema, 0.7);
+    border-color: rgba($color-beige, 0.95);
+
+    &:hover {
+      background: rgba($color-beige, 0.3);
+    }
   }
 }
 
+// ==========================================================================
+// Pilares
+// ==========================================================================
 .hero-pillars {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   gap: 0.9rem;
   margin: 0;
 
   .pillar-item {
-    padding: 0.9rem 1rem;
-    border-radius: 14px;
-    background: var(--bg-surface, #fff);
-    border: 1px solid var(--border-soft, rgba(31, 26, 29, 0.08));
+    --pillar: #{$color-rojo};
+
+    position: relative;
+    padding: 1.15rem 1.1rem 1rem;
+    border-radius: 18px;
+    background: $color-blanco-crema;
+    border: 1.5px solid rgba($color-beige, 0.7);
+    box-shadow: 0 12px 24px -20px rgba($color-marron, 0.5);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+
+    &:nth-child(2) { --pillar: #{color.adjust($color-celeste, $lightness: -14%)}; }
+    &:nth-child(3) { --pillar: #{color.adjust($color-amarillo, $lightness: -6%)}; }
+
+    &::before {
+      content: '';
+      display: block;
+      width: 30px;
+      height: 5px;
+      margin-bottom: 0.7rem;
+      border-radius: 999px;
+      background: var(--pillar);
+    }
+
+    &:hover {
+      transform: translateY(-3px);
+      border-color: var(--pillar);
+    }
 
     dt {
-      font-weight: 700;
-      font-size: 0.95rem;
-      margin-bottom: 0.25rem;
-      color: var(--hero-accent);
+      margin-bottom: 0.3rem;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: $color-marron;
     }
 
     dd {
       margin: 0;
       font-size: 0.85rem;
-      line-height: 1.45;
-      color: var(--text-muted, #5c5358);
+      font-weight: 500;
+      line-height: 1.5;
+      color: $color-marron-claro;
     }
   }
 }
 
+// ==========================================================================
+// Vitrina
+// ==========================================================================
 .hero-showcase {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.1rem;
+  animation: heroFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+
+// Sello flotante
+.showcase-sticker {
+  position: absolute;
+  z-index: 2;
+  top: -22px;
+  right: -8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  color: $color-marron;
+  background: $color-amarillo;
+  border: 3px solid $color-blanco-crema;
+  outline: 2px dashed rgba($color-marron, 0.35);
+  outline-offset: 2px;
+  box-shadow: 0 16px 26px -12px rgba($color-marron, 0.55);
+  transform: rotate(10deg);
+  animation: heroFloat 5s ease-in-out infinite;
+
+  small {
+    font-size: 0.62rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+  }
+
+  strong {
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
 }
 
 .showcase-card {
   position: relative;
-  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
-  min-height: 240px;
-  background: linear-gradient(135deg, #ffe3ef 0%, #fff3c4 55%, #dff4fc 100%);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.08);
+  border-radius: 28px;
+  background: $color-blanco-crema;
+  border: 1.5px solid rgba($color-beige, 0.9);
+  box-shadow: 0 30px 50px -28px rgba($color-marron, 0.5);
+  transform: rotate(1.2deg);
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+
+  &:hover {
+    transform: rotate(0) translateY(-4px);
+    box-shadow: 0 36px 56px -28px rgba($color-marron, 0.55);
+  }
 
   img {
     display: block;
     width: 100%;
-    height: 280px;
+    aspect-ratio: 4 / 3;
+    height: auto;
     object-fit: cover;
   }
 
   &__caption {
-    padding: 0.9rem 1.15rem;
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
-    background: var(--bg-surface, #fff);
+    gap: 0.2rem;
+    padding: 1rem 1.3rem 1.1rem;
+    background: $color-blanco-crema;
+    border-top: 4px solid $color-amarillo;
 
     span {
-      font-size: 0.78rem;
+      font-size: 0.72rem;
+      font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted, #5c5358);
+      letter-spacing: 0.1em;
+      color: $color-rojo;
     }
 
     strong {
-      font-size: 0.98rem;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: $color-marron;
+    }
+  }
+
+  // Si la imagen no carga
+  &.is-fallback {
+    min-height: 320px;
+    background:
+      radial-gradient(circle at 75% 25%, rgba($color-celeste, 0.4), transparent 50%),
+      radial-gradient(circle at 20% 80%, rgba($color-amarillo, 0.5), transparent 50%),
+      rgba($color-beige, 0.22);
+
+    &::before {
+      content: 'La Rosinelda';
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: $color-marron-claro;
     }
   }
 }
@@ -168,37 +423,80 @@
 .mini-highlight {
   display: flex;
   align-items: flex-start;
-  gap: 0.7rem;
-  padding: 0.85rem 1rem;
-  border-radius: 14px;
-  background: var(--bg-surface, #fff);
-  border: 1px solid var(--border-soft, rgba(31, 26, 29, 0.08));
+  gap: 0.75rem;
+  padding: 0.95rem 1.05rem;
+  border-radius: 16px;
+  background: $color-blanco-crema;
+  border: 1.5px solid rgba($color-beige, 0.7);
+  box-shadow: 0 12px 24px -20px rgba($color-marron, 0.5);
 
   strong {
     display: block;
-    font-size: 0.9rem;
     margin-bottom: 0.15rem;
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: $color-marron;
   }
 
   p {
     margin: 0;
     font-size: 0.82rem;
-    color: var(--text-muted, #5c5358);
+    font-weight: 500;
+    line-height: 1.45;
+    color: $color-marron-claro;
   }
 
   &__dot {
     width: 12px;
     height: 12px;
-    border-radius: 999px;
-    margin-top: 0.25rem;
+    margin-top: 0.28rem;
+    border-radius: 50%;
     flex-shrink: 0;
 
-    &--magenta {
-      background: var(--hero-accent);
+    &--red {
+      background: $color-rojo;
+      box-shadow: 0 0 0 4px rgba($color-rojo, 0.15);
     }
 
     &--yellow {
-      background: var(--hero-gold);
+      background: $color-amarillo;
+      box-shadow: 0 0 0 4px rgba($color-amarillo, 0.35);
     }
   }
+}
+
+// ==========================================================================
+// Móvil y accesibilidad
+// ==========================================================================
+@media (max-width: 520px) {
+  .page-block { padding: 2.25rem 1rem; }
+
+  .hero-actions button {
+    flex: 1 1 100%;
+    text-align: center;
+  }
+
+  .showcase-sticker {
+    width: 78px;
+    height: 78px;
+    top: -16px;
+    right: -4px;
+
+    strong { font-size: 1.3rem; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.page-footer {
+  scroll-margin-top: 84px;
+}
+.one-page {
+  overflow-x: hidden;
+  overflow-x: clip;
 }

@@ -3,7 +3,7 @@
     <div class="hero-grid">
       <div class="hero-content">
         <span class="hero-badge">Desde 1988 · 100% Natural</span>
-        <h1 id="hero-title">El placer de saborear</h1>
+        <h1 id="hero-title">El placer de <span class="hero-title__accent">saborear</span></h1>
         <p class="hero-subtitle">
           <strong>La Rosinelda</strong> — Heladería, Frutería y Cafetería artesanal, preparada con
           ingredientes frescos y frutas escogidas para ofrecer sabores nutritivos y de la más alta
@@ -39,6 +39,11 @@
       </div>
 
       <div class="hero-showcase">
+        <div class="showcase-sticker" aria-hidden="true">
+          <small>Desde</small>
+          <strong>1988</strong>
+        </div>
+
         <div class="showcase-card showcase-card--main">
           <img
             src="assets/portada-rosinelda.jpg"
@@ -53,7 +58,7 @@
 
         <div class="showcase-highlights">
           <div class="mini-highlight">
-            <span class="mini-highlight__dot mini-highlight__dot--magenta"></span>
+            <span class="mini-highlight__dot mini-highlight__dot--red"></span>
             <div>
               <strong>Copas y Helados</strong>
               <p>Clásicos, frutales y helados de palo.</p>
@@ -79,7 +84,7 @@
     <app-promotions-page [initialPromotions]="promotions()" />
   </section>
 
-  <section id="contacto" class="page-block">
+  <footer id="contacto" class="page-footer">
     <app-contact-page [initialContact]="contactInfo()" />
-  </section>
+  </footer>
 </div>

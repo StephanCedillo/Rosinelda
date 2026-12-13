@@ -49,6 +49,13 @@ export class CatalogPage {
     return Array.from(set);
   });
 
+  getWhatsAppUrl(productName: string): string {
+  const phone = '593964144015';
+  const message = `Hola, quiero pedir: ${productName}`;
+
+  return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+}
+
   readonly filteredProducts = computed(() => {
     const activeCat = this.selectedCategory();
     const query = this.searchQuery().trim().toLowerCase();

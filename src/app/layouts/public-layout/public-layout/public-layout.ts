@@ -2,11 +2,12 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { ThemeService } from '../../../core/services/theme';
 import { Logo } from '../../../shared/components/logo/logo';
+import { ContactPage } from '../../../features/public/contact-page/contact-page';
 
 @Component({
   selector: 'app-public-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, Logo],
+  imports: [RouterOutlet, RouterLink, Logo, ContactPage],
   templateUrl: './public-layout.html',
   styleUrl: './public-layout.scss',
 })

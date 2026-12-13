@@ -1,116 +1,354 @@
-.contact-section {
-  --cnt-accent: var(--accent-primary, #e81f76);
-  --cnt-gold: var(--brand-yellow, #f5ce3e);
-  --cnt-navy: var(--brand-navy, #285597);
-  --cnt-surface: var(--bg-surface, #ffffff);
-  --cnt-muted: var(--text-muted, #5c5358);
-  --cnt-border: var(--border-soft, rgba(31, 26, 29, 0.1));
+@use 'sass:color';
+
+// ==========================================================================
+// Paleta Oficial · La Rosinelda
+// ==========================================================================
+$color-marron: #61340e;
+$color-marron-claro: #875c38;
+$color-beige: #d9c090;
+$color-rojo: #bb1f34;
+$color-amarillo: #fbd356;
+$color-celeste: #7dcbe3;
+$color-blanco-crema: #ffffff;
+$color-verde: #2f9e5b;
+
+$footer-top: #f8edd3;
+$footer-bottom: #f2e1ba;
+$wave-height: 72px;
+
+$font-primary: 'Myriad Pro', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+@keyframes pulseDot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba($color-verde, 0.5); }
+  50%      { box-shadow: 0 0 0 6px rgba($color-verde, 0); }
 }
 
-.contact-header {
-  margin-bottom: 1.75rem;
+:host {
+  display: block;
+  width: 100%;
+  font-family: $font-primary;
+  color: $color-marron;
+}
 
-  .contact-badge {
-    display: inline-block;
-    padding: 0.28rem 0.75rem;
-    border-radius: 999px;
-    font-size: 0.78rem;
-    font-weight: 700;
-    background: color-mix(in srgb, var(--cnt-accent) 13%, transparent);
-    color: var(--cnt-accent);
-    margin-bottom: 0.5rem;
+// ==========================================================================
+// Footer a todo el ancho
+// ==========================================================================
+.contact-footer {
+  position: relative;
+  box-sizing: border-box;
+  width: 100vw;
+  max-width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-top: $wave-height;
+  background:
+    radial-gradient(circle at 100% 100%, rgba($color-amarillo, 0.3), transparent 42%),
+    radial-gradient(circle at 0% 100%, rgba($color-celeste, 0.26), transparent 44%),
+    linear-gradient(180deg, $footer-top 0%, $footer-bottom 100%);
+
+  // Borde superior ondulado
+  &__wave {
+    position: absolute;
+    left: 0;
+    bottom: 100%;
+    display: block;
+    width: 100%;
+    height: $wave-height;
+    margin-bottom: -1px;
+    fill: $footer-top;
+    pointer-events: none;
   }
 
-  h2 {
-    margin: 0 0 0.3rem;
-    font-size: clamp(1.65rem, 3vw, 2.25rem);
+  &__inner {
+    box-sizing: border-box;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: clamp(1.5rem, 4vw, 2.5rem) 1.25rem 1.25rem;
   }
+}
+
+// ==========================================================================
+// Intro
+// ==========================================================================
+.footer-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1.5px dashed rgba($color-marron-claro, 0.3);
 
   p {
     margin: 0;
-    color: var(--cnt-muted);
-  }
-}
-
-.contact-layout {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.35rem;
-
-  @media (min-width: 840px) {
-    grid-template-columns: 0.9fr 1.1fr;
-    align-items: start;
-  }
-}
-
-.contact-card {
-  background: var(--cnt-surface);
-  border: 1px solid var(--cnt-border);
-  border-radius: 20px;
-  padding: 1.45rem;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.04);
-
-  h3 {
-    margin: 0 0 1.1rem;
-    font-size: 1.15rem;
+    max-width: 42ch;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.55;
+    color: $color-marron-claro;
   }
 
-  &--info {
-    background: linear-gradient(
-      170deg,
-      var(--cnt-surface) 65%,
-      color-mix(in srgb, var(--cnt-gold) 14%, var(--cnt-surface)) 100%
-    );
-  }
-}
+  h2 {
+    position: relative;
+    margin: 0.7rem 0 0;
+    padding-bottom: 0.8rem;
+    font-size: clamp(1.9rem, 4vw, 2.7rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: $color-marron;
 
-.contact-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-  margin: 0;
-}
-
-.contact-item {
-  padding-bottom: 0.75rem;
-  border-bottom: 1px dashed var(--cnt-border);
-
-  &:last-child {
-    padding-bottom: 0;
-    border-bottom: 0;
-  }
-
-  dt {
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--cnt-accent);
-    margin-bottom: 0.2rem;
-  }
-
-  dd {
-    margin: 0;
-    font-size: 0.95rem;
-    line-height: 1.45;
-
-    a {
-      color: inherit;
-      text-decoration: none;
-      font-weight: 600;
-
-      &:hover {
-        color: var(--cnt-accent);
-        text-decoration: underline;
-      }
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 64px;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, $color-rojo 0%, $color-amarillo 55%, $color-celeste 100%);
     }
   }
 }
 
+.footer-badge {
+  display: inline-block;
+  padding: 0.38rem 0.95rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: $color-blanco-crema;
+  background: $color-rojo;
+  border-radius: 999px;
+  box-shadow: 0 8px 16px -8px rgba($color-rojo, 0.7);
+}
+
+// ==========================================================================
+// Columnas
+// ==========================================================================
+.footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.25rem;
+
+  @media (min-width: 760px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 1040px) {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) minmax(0, 1.1fr);
+    gap: 2.75rem;
+  }
+}
+
+.footer-col {
+  min-width: 0;
+
+  &--form {
+    @media (min-width: 760px) and (max-width: 1039px) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  &--brand {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.9rem;
+  }
+}
+
+.footer-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: $color-marron-claro;
+
+  &::before {
+    content: '';
+    width: 22px;
+    height: 5px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, $color-rojo, $color-amarillo);
+  }
+}
+
+// ==========================================================================
+// Marca
+// ==========================================================================
+.footer-brand {
+  font-size: clamp(1.9rem, 3.2vw, 2.4rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: $color-marron;
+}
+
+.footer-tagline {
+  margin: 0;
+  max-width: 34ch;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.6;
+  color: $color-marron-claro;
+}
+
+.open-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.32rem 0.8rem;
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  border-radius: 999px;
+
+  &::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  &.is-open {
+    color: color.adjust($color-verde, $lightness: -12%);
+    background: rgba($color-verde, 0.15);
+
+    &::before { animation: pulseDot 1.8s infinite; }
+  }
+
+  &.is-closed {
+    color: $color-rojo;
+    background: rgba($color-rojo, 0.1);
+  }
+}
+
+.footer-social {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.6rem 1.15rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-decoration: none;
+  color: $color-marron;
+  background: $color-blanco-crema;
+  border: 1.5px solid rgba($color-beige, 0.95);
+  border-radius: 999px;
+  transition: transform 0.15s ease, background-color 0.18s ease, color 0.18s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    color: $color-blanco-crema;
+    background: $color-rojo;
+    border-color: $color-rojo;
+  }
+
+  &:focus-visible {
+    outline: 3px solid rgba($color-celeste, 0.85);
+    outline-offset: 2px;
+  }
+}
+
+// ==========================================================================
+// Lista de datos
+// ==========================================================================
+.contact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contact-item {
+  --ic: #{$color-rojo};
+
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.55rem 0.4rem;
+  border-radius: 16px;
+  transition: background-color 0.18s ease;
+
+  &:nth-child(4n + 2) { --ic: #{color.adjust($color-celeste, $lightness: -26%)}; }
+  &:nth-child(4n + 3) { --ic: #{color.adjust($color-amarillo, $lightness: -34%)}; }
+  &:nth-child(4n + 4) { --ic: #{$color-marron-claro}; }
+
+  &:hover {
+    background: rgba($color-blanco-crema, 0.55);
+  }
+
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    color: var(--ic);
+    background: $color-blanco-crema;
+    box-shadow: 0 8px 16px -10px rgba($color-marron, 0.5);
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+
+  &__label {
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: $color-marron-claro;
+  }
+
+  &__value {
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: $color-marron;
+    overflow-wrap: anywhere;
+  }
+
+  a.contact-item__value {
+    text-decoration: none;
+    transition: color 0.16s ease;
+
+    &:hover {
+      color: $color-rojo;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    &:focus-visible {
+      outline: 3px solid rgba($color-celeste, 0.8);
+      outline-offset: 3px;
+      border-radius: 6px;
+    }
+  }
+}
+
+// ==========================================================================
+// Formulario
+// ==========================================================================
 .contact-form {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.95rem;
 }
 
 .field-group {
@@ -119,50 +357,70 @@
   gap: 0.38rem;
 
   label {
-    font-size: 0.86rem;
-    font-weight: 600;
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: $color-marron;
   }
 
   input,
   textarea {
     width: 100%;
     box-sizing: border-box;
-    padding: 0.65rem 0.85rem;
-    border-radius: 12px;
-    border: 1px solid var(--cnt-border);
-    background: var(--cnt-surface);
-    color: inherit;
-    font-family: inherit;
-    font-size: 0.92rem;
+    padding: 0.72rem 1rem;
+    font-family: $font-primary;
+    font-size: 0.95rem;
+    color: $color-marron;
+    background: $color-blanco-crema;
+    border: 1.5px solid rgba($color-beige, 0.95);
+    border-radius: 14px;
     outline: none;
-    transition: border-color 0.18s ease;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+
+    &::placeholder {
+      color: rgba($color-marron-claro, 0.7);
+    }
 
     &:focus {
-      border-color: var(--cnt-accent);
+      border-color: color.adjust($color-celeste, $lightness: -16%);
+      box-shadow: 0 0 0 3px rgba($color-celeste, 0.35);
     }
   }
 
   textarea {
     resize: vertical;
-    min-height: 105px;
+    min-height: 96px;
+    line-height: 1.5;
   }
 }
 
-.submit-btn,
-.contact-retry-btn {
+.submit-btn {
   align-self: flex-start;
-  padding: 0.65rem 1.35rem;
+  margin-top: 0.15rem;
+  padding: 0.8rem 1.7rem;
+  font-family: $font-primary;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: $color-blanco-crema;
+  background: $color-rojo;
+  border: none;
   border-radius: 999px;
-  border: 0;
-  background: var(--cnt-accent);
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 0.9rem;
   cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.2s ease;
+  box-shadow: 0 14px 24px -12px rgba($color-rojo, 0.85);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 
   &:hover:not(:disabled) {
-    transform: translateY(-1px);
+    transform: translateY(-2px);
+    background: color.adjust($color-rojo, $lightness: -6%);
+    box-shadow: 0 18px 28px -12px rgba($color-rojo, 0.9);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+  }
+
+  &:focus-visible {
+    outline: 3px solid rgba($color-celeste, 0.85);
+    outline-offset: 2px;
   }
 
   &:disabled {
@@ -171,42 +429,203 @@
   }
 }
 
-.contact-muted {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--cnt-muted);
-}
-
 .contact-feedback {
   margin: 0;
-  padding: 0.7rem 0.9rem;
-  border-radius: 12px;
-  font-size: 0.88rem;
-  font-weight: 600;
+  padding: 0.75rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  border-radius: 14px;
 
   &--success {
-    background: rgba(22, 163, 74, 0.12);
-    color: #15803d;
+    color: color.adjust($color-verde, $lightness: -16%);
+    background: rgba($color-verde, 0.14);
+    border: 1.5px solid rgba($color-verde, 0.35);
   }
 
   &--error {
-    background: rgba(225, 29, 72, 0.12);
-    color: #be123c;
+    color: $color-rojo;
+    background: rgba($color-rojo, 0.08);
+    border: 1.5px solid rgba($color-rojo, 0.4);
   }
 }
 
-.contact-skeleton {
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
+// ==========================================================================
+// Mapa
+// ==========================================================================
+.footer-map {
+  position: relative;
+  margin-top: 2.5rem;
+  overflow: hidden;
+  background: rgba($color-beige, 0.3);
+  border: 1.5px solid rgba($color-beige, 0.9);
+  border-radius: 24px;
+  box-shadow: 0 18px 32px -22px rgba($color-marron, 0.45);
 
-  &__line {
-    height: 16px;
-    border-radius: 8px;
-    background: rgba(0, 0, 0, 0.06);
+  &__frame {
+    display: block;
+    width: 100%;
+    height: 300px;
+    border: 0;
+  }
 
-    &--sm {
-      width: 55%;
+  &__btn {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.65rem 1.2rem;
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-decoration: none;
+    color: $color-marron;
+    background: $color-amarillo;
+    border-radius: 999px;
+    box-shadow: 0 14px 24px -12px rgba($color-marron, 0.6);
+    transition: background-color 0.18s ease, color 0.18s ease, gap 0.18s ease;
+
+    &:hover {
+      gap: 0.75rem;
+      color: $color-amarillo;
+      background: $color-marron;
+    }
+
+    &:focus-visible {
+      outline: 3px solid rgba($color-celeste, 0.85);
+      outline-offset: 2px;
     }
   }
+}
+
+// ==========================================================================
+// Barra inferior
+// ==========================================================================
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-top: 2rem;
+  padding-top: 1.15rem;
+  border-top: 1.5px dashed rgba($color-marron-claro, 0.3);
+
+  p {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: $color-marron-claro;
+  }
+}
+
+.footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.1rem;
+
+  button {
+    padding: 0.2rem 0;
+    font-family: $font-primary;
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: $color-marron;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    transition: color 0.16s ease;
+
+    &:hover {
+      color: $color-rojo;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    &:focus-visible {
+      outline: 3px solid rgba($color-celeste, 0.85);
+      outline-offset: 3px;
+      border-radius: 6px;
+    }
+  }
+}
+
+// Línea de tres colores al final
+.footer-strip {
+  height: 8px;
+  background: linear-gradient(
+    90deg,
+    $color-rojo 0 34%,
+    $color-amarillo 34% 67%,
+    $color-celeste 67% 100%
+  );
+}
+
+// ==========================================================================
+// Móvil y accesibilidad
+// ==========================================================================
+@media (max-width: 640px) {
+  .contact-footer {
+    margin-top: 44px;
+
+    &__wave { height: 44px; }
+    &__inner { padding-left: 1rem; padding-right: 1rem; }
+  }
+
+  .footer-intro {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.25rem;
+  }
+
+  .footer-grid { gap: 1.75rem; }
+
+  // 16px evita el zoom automático de iOS al tocar un campo
+  .field-group input,
+  .field-group textarea { font-size: 16px; }
+
+  .submit-btn {
+    align-self: stretch;
+    padding: 0.9rem 1.5rem;
+    text-align: center;
+  }
+
+  .footer-social {
+    align-self: stretch;
+    justify-content: center;
+  }
+
+  // El botón pasa debajo del mapa para no tapar los controles de Google
+  .footer-map {
+    display: flex;
+    flex-direction: column;
+
+    &__frame { height: 240px; }
+
+    &__btn {
+      position: static;
+      justify-content: center;
+      margin: 0.75rem;
+      box-shadow: none;
+    }
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.contact-footer {
+  position: relative;
+  box-sizing: border-box;
+  width: 100vw;
+  margin-left: calc(50% - 50vw); // sale del contenedor y ocupa toda la pantalla
+  margin-top: $wave-height;
+  
 }

@@ -1,14 +1,15 @@
+
 <div class="catalog-section">
   <header class="catalog-header">
-    <div>
-      <span class="catalog-badge">Carta y menú</span>
+    <div class="catalog-header__text">
+      <span class="catalog-badge">🍨 Carta y menú</span>
       <h2>Nuestro Catálogo</h2>
       <p>Productos disponibles en tiempo real desde nuestra cocina y heladería.</p>
     </div>
 
     @if (!loading() && !error()) {
       <span class="catalog-count">
-        {{ filteredProducts().length }}
+        <strong>{{ filteredProducts().length }}</strong>
         {{ filteredProducts().length === 1 ? 'producto' : 'productos' }}
       </span>
     }
@@ -59,50 +60,50 @@
   } @else if (error()) {
     <div class="status-box status-box--error">
       <p>{{ error() }}</p>
-      <button type="button" class="retry-btn" (click)="fetchCatalog()">Reintentar</button>
+      <button type="button" class="retry-btn" (click)="fetchCatalog()">
+        Reintentar
+      </button>
     </div>
   } @else if (filteredProducts().length === 0) {
     <div class="status-box">
       <p>No se encontraron productos con ese filtro.</p>
+
       @if (selectedCategory() !== 'Todos' || searchQuery().trim() !== '') {
-        <button type="button" class="retry-btn" (click)="clearFilters()">Limpiar filtros</button>
+        <button type="button" class="retry-btn" (click)="clearFilters()">
+          Limpiar filtros
+        </button>
       }
     </div>
   } @else {
     <div class="catalog-grid">
-      @for (product of filteredProducts(); track product.id) {
+      @for (product of filteredProducts(); track product.id; let i = $index) {
         @let img = getImageUrl(product);
-        <article class="product-card">
-          <div class="product-card__media" [class.is-no-image]="!img">
-            @if (img) {
-              <img
-                class="product-card__img"
-                [src]="img"
-                [alt]="product.name"
-                (error)="onImageError($event)"
-              />
-            } @else {
-              <div class="product-card__placeholder" aria-hidden="true">
-                <span>{{ product.category || 'Rosinelda' }}</span>
-              </div>
-            }
-          </div>
 
-          <div class="product-card__body">
-            <div class="product-card__top">
-              @if (product.category) {
-                <span class="product-card__tag">{{ product.category }}</span>
-              }
-              <strong class="product-card__price">{{ getPriceDollars(product) | currency }}</strong>
-            </div>
+       <article class="product-card" [style.--i]="i">
+  <div class="product-card__media">
+    @if (img) {
+      <img class="product-card__img" [src]="img" [alt]="product.name"
+           (error)="onImageError($event)" />
+    } @else {
+      <div class="product-card__placeholder" aria-hidden="true">
+        <span>{{ product.category || 'Rosinelda' }}</span>
+      </div>
+    }
 
-            <h3 class="product-card__title">{{ product.name }}</h3>
+    @if (product.category) {
+      <span class="product-card__tag">{{ product.category }}</span>
+    }
+    <strong class="product-card__price">{{ getPriceDollars(product) | currency }}</strong>
+  </div>
 
-            @if (product.description) {
-              <p class="product-card__desc">{{ product.description }}</p>
-            }
-          </div>
-        </article>
+  <div class="product-card__body">
+    <h3 class="product-card__title">{{ product.name }}</h3>
+
+    @if (product.description) {
+      <p class="product-card__desc">{{ product.description }}</p>
+    }
+  </div>
+</article>
       }
     </div>
   }
